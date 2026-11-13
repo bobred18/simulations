@@ -2,7 +2,7 @@
 
 Design file 2 of 4 (seed person, town, prompts, contracts). Written 2026-11-13 by hand.
 
-**Status.** Proposed. Jakub has not read it. Decided before this file: an invented town in present-day Poland, with real texture (VISION 4). Everything else here is a proposal: the region, the name of the exam city, day 1, every place, person, price and time.
+**Status.** Accepted by Jakub on 2026-11-13 (session 1, `design/decisions-1.md`): the region, day 1 on Wednesday 11 November 2026, the changed sample line, and the rest as written. Details stay open to his notes until session 4 reads the file. Where a section below still says "proposed", read "accepted".
 
 **What this file is.** The world file of VISION 4. The person's local questions are answered from it (VISION 4.1), so it holds plain facts that can be checked against each other: addresses, opening hours, prices in zł, distances, bus times. It is also the stock of places and named people that the event rules and the beat prompts draw on.
 

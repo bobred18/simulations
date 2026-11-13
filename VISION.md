@@ -21,7 +21,7 @@ The end goal is an ideation engine. The first use is game ideas; later the same 
 4. **Consequences persist.** A stolen bike means two weeks of walking and different streets. An event that changes no state is a random prompt seed with extra steps.
 5. **A day is a pure function.** State + seed + events in, new state + log out. That gives replay, forking and fast-forward.
 6. **Silence is allowed.** No idea quota. Most days produce nothing.
-7. **Nobody in the life asks for ideas; the lens is the domain.** The first seed person works outside any idea domain and has a hands-on craft, so a spark that appears is owed to the life and not to the job. Turning what a life produced into ideas for a given domain is the job of a lens outside the life, and other lenses can reuse the same lives later. (proposed)
+7. **Nobody in the life asks for ideas; the lens is the domain.** The first seed person works outside any idea domain and has a hands-on craft, so a spark that appears is owed to the life and not to the job. Turning what a life produced into ideas for a given domain is the job of a lens outside the life, and other lenses can reuse the same lives later. (decided 2026-11-13)
 
 ## 3. Time (decided)
 
@@ -34,20 +34,20 @@ Simulation time, not real time. Four weeks of life should run in about four hour
 - **Why not a town the model invents:** it comes out generic. The town is authored once, as a **world file**: places, institutions, around 30 named inhabitants, how people earn money, local quirks, a calendar of recurring things (market day, rent day, a festival).
 - **Real texture:** local events are taken from real small-town news and real records, with names swapped for the town's. Real life is stranger than generated life.
 - **The world is a variable.** Swap the world file and it is a different experiment.
-- **The first world file is written** (`design/town.md`, 2026-11-13, proposed, not yet read by Jakub): Sulmierz, a powiat seat of 9,380 people in northern Wielkopolska, and Mirogoszcz, the invented former voivodeship capital 34 km away where the exam centre is. The real calendar of 2026 gives the weekdays; day 1 is Wednesday 11 November 2026.
+- **The first world file is accepted** (`design/town.md`, written and accepted 2026-11-13): Sulmierz, a powiat seat of 9,380 people in northern Wielkopolska, and Mirogoszcz, the invented former voivodeship capital 34 km away where the exam centre is. The real calendar of 2026 gives the weekdays; day 1 is Wednesday 11 November 2026, so the sample's journal entry is the eve of day 1 and reads "It is the 10th. The transfer went this morning." Also accepted with the file: Jakub's letters arrive on Monday 16 and Monday 30 November (days 6 and 20), the harness draws the day-2 exam results, and Zofia Grzelak's death on day 7 is a seed event.
 - **Weather** is a body-and-constraint variable, one line in the morning: rain cancels the allotment, a hot night means bad sleep. It is cheap and it is not news. Season and the weekly rhythm matter more.
 - **Language:** English (decided).
 
 ### 4.1 The internet: a place in the world, not a tool on the model
 
-Decided that the person can go online (Jakub: "very important"). The mechanics below are proposed.
+Decided that the person can go online (Jakub: "very important"). The number of lookups is decided (2026-11-13); the other mechanics below are proposed.
 
 **Why:** the real web is the richest outside entropy there is. A person who decides to become a rock star to impress someone at work should find real albums and a real article about aliens, not the model's memory of them.
 
 **How it works:**
 - **Going online is an action in the world**, at the computer at home or in the town library. The person says what they are looking for; a separate **librarian** step in the harness searches, fetches and hands back what they read. The person's model never holds a search tool.
 - **One real page excerpt per lookup**, a few hundred words of the actual text. Not a list of results and not a model's digest: a digest is the model's prior again.
-- **Scarce.** One to three lookups a day (the Intellect and Openness dials move the number). The connection can be down; the library has opening hours. Scarcity gives each lookup weight and protects boredom: a phone that is always there kills the bored state where recombination happens, for people too.
+- **Scarce.** Up to two lookups a day for Dorota (decided 2026-11-13). Later seeds can get one to three from the Intellect and Openness dials. The connection can be down; the library has opening hours. Web on against web off is compared in the repeat cycle on the same seeds, not in cycle 1. Scarcity gives each lookup weight and protects boredom: a phone that is always there kills the bored state where recombination happens, for people too.
 - **Serendipity is built in.** The librarian sometimes returns the neighbouring result, or follows one link from the page. Most lookups hit, some land next door, a few land far away. Ideas come from the detour more than from the hit.
 - **Reading becomes memory.** What they read is stored as fragments like anything else: it fades, it can surface later, it can enter dreams. The dream's noun-stripping is what turns a looked-up thing into material.
 - **Lookups feed doing.** The value of the rock-star day is what follows: a second-hand guitar (money), two chords by day three (a skill that grows slowly), a neighbour who complains (an event). Skills and projects are state, and learning takes time.
@@ -94,7 +94,7 @@ A person is four layers. Only the last three reach the model.
 | Volatility | How hard events swing the mood |
 | Withdrawal | After a bad event: chance that social slots are skipped and bad memories resurface |
 
-One mechanic the table lacks, found while writing the seed person (proposed): tension in a relationship record decays at a rate set by Compassion. A grudge is open tension that does not fade, which is different from swallowed friction, and without a slow decay the harness itself would reconcile her.
+One mechanic the table lacks, found while writing the seed person (decided 2026-11-13): tension in a relationship record decays at a rate set by Compassion. A grudge is open tension that does not fade, which is different from swallowed friction, and without a slow decay the harness itself would reconcile her.
 
 **b. Biography (fixed).** Concrete facts, never traits: age, work, money, home, family, body. Ten to fifteen specific memories with sensory detail, including failures and embarrassments. Tastes with specifics (which three records, and why). Things they are bad at. An unpopular opinion. At least two places where behaviour contradicts self-image.
 
@@ -235,14 +235,14 @@ A useful test of distance: what survives of an event should be its feeling and s
 
 **Phase 1 design:** one person, one shared week, then five forks for three more weeks, isolated from each other.
 
-- **Fork diets (proposed):** give each fork a different event diet, so the open question (headlines or personal friction?) is answered by data:
+- **Fork diets (decided 2026-11-13):** give each fork a different event diet, so the open question (headlines or personal friction?) is answered by data:
   - A: routine only, almost no perturbation (control)
   - B: heavy on personal events
   - C: heavy on social and relationship events
   - D: heavy on world news
   - E: the full mix
 - **Baseline arm, from day one:** no life at all. Same token budget, same lens: persona plus a random pair of real stimuli, then an idea. If lives cannot beat this, the life is decoration.
-- **Blind rating:** ideas from the lives and from the baseline go into one sheet, shuffled and unlabeled. Jakub marks "would I steal this".
+- **Blind rating:** ideas from the lives and from the baseline go into one sheet, shuffled and unlabeled. Jakub marks "would I steal this". His reading load per cycle (decided 2026-11-13): a report of about 15 minutes and a blind sheet of about 20 ideas.
 - **Divergence curve:** distance between the forks' journals, letters and ideas over time. It starts at zero and should climb. Flat means one mind in five costumes.
 - **Persona integrity:** the probes in 5.4, at the end of each simulated week. A falling score means the person is dissolving into the model's default, whatever the ideas look like.
 - **Repeats:** one life per diet is an anecdote. A cycle is cheap, so repeat with new seeds before believing a difference.
@@ -289,16 +289,12 @@ A useful test of distance: what survives of an event should be its feeling and s
 
 ## 16. Open questions
 
-1. Reading load: a cycle report of about 15 minutes plus a blind sheet of about 20 ideas?
-2. How the simulation reaches the API on the VPS. (section 14)
-3. Fork diets, or the full mix for all five? (section 12)
-4. How to measure distance for the divergence curve and the banality filter: embeddings (needs a provider), a judge call, or a plain lexical measure first.
-5. The lens outside the life (principle 7): accepted?
-6. The internet: how many lookups a day, and whether a repeat cycle compares web on against web off. (section 4.1)
-7. Tension that decays by Compassion, so a grudge can last (5.2): accepted?
-8. The town file (`design/town.md`): is northern Wielkopolska the right region, is day 1 on Wednesday 11 November 2026 accepted, and does the one changed line of the voice sample stand ("It is the 10th. The transfer went this morning.")?
+The numbers are kept, because `PLAN.md` refers to them.
 
-Settled on 2026-11-13 and moved to the decision log: the seed person (a driving instructor) and who builds the harness (section 18).
+2. How the simulation reaches the API on the VPS. (section 14; decided in session 5, before session 9)
+4. How to measure distance for the divergence curve and the banality filter: embeddings (needs a provider), a judge call, or a plain lexical measure first. (decided in session 2)
+
+Settled on 2026-11-13 and moved to the decision log: the seed person (a driving instructor), who builds the harness (section 18), and in session 1 questions 1, 3, 5, 6, 7 and 8. The session-1 digest with the reasons is `design/decisions-1.md`.
 
 ## 17. Decision log
 
@@ -323,6 +319,12 @@ Settled on 2026-11-13 and moved to the decision log: the seed person (a driving 
 | 2026-11-13 | The seed person's sheet (Dorota Gawlik, 48, repairs sewing machines): the Polish texture reads true; the heavy memory of the pupil who died stays ("life is heavy in itself"); Jakub's own facts as her former pupil are filled in; the voice stays dry but must show heat, appetite and her evidence; the rewritten sample, the memory built from his facts and her notebook verdict for him are kept. The sheet is accepted | Jakub |
 | 2026-11-13 | Implementation, as a trial: Fable 5.2 orchestrates and dsh (DeepSeek V4.1 Flash, the 1017 checkpoint, max effort) executes. Replaces "Opus with dsh delegation implements" | Jakub |
 | 2026-11-13 | Fable uses the Pro quota too fast to orchestrate. New split: Fable (high) writes only the prompts and reads the first three days; Opus xhigh writes the contracts and reviews the core once; Opus high orchestrates dsh and does the rest; dsh writes the code. Sessions in `PLAN.md`. Replaces the row above for who orchestrates | Jakub (Opus proposed the split) |
+| 2026-11-13 | The town file is accepted: northern Wielkopolska; day 1 is Wednesday 11 November 2026 on the real calendar; the sample line becomes "It is the 10th. The transfer went this morning."; the rest as written, including letters on days 6 and 20, dice for the day-2 exams and Zofia Grzelak's death on day 7 (Q8) | Jakub (session 1) |
+| 2026-11-13 | Reading load per cycle: a report of about 15 minutes and a blind sheet of about 20 ideas (Q1) | Jakub (session 1) |
+| 2026-11-13 | Phase 1 forks get diets A to E; a difference is believed only after repeats with new seeds (Q3) | Jakub (session 1) |
+| 2026-11-13 | The lens works outside the life (principle 7, Q5) | Jakub (session 1) |
+| 2026-11-13 | Up to two web lookups a day for Dorota; web off is compared in the repeat cycle, not in cycle 1 (Q6) | Jakub (session 1) |
+| 2026-11-13 | Relationship tension decays at a rate set by Compassion, so a grudge can last (Q7) | Jakub (session 1) |
 
 ## 18. Who does what (decided)
 
@@ -339,7 +341,7 @@ The line between design and implementation is unchanged: **what the model reads*
 - **Design comes back twice:** to read the first three simulated days and say where they go bland, and to read the phase 1 results.
 - **A design question that comes up during implementation is parked** in a list for the next design session. It is not settled in passing.
 
-Design files, in order: the seed person (accepted 2026-11-13, `design/seed-person.md`), the town (written 2026-11-13, `design/town.md`, proposed, waiting for Jakub to read), the prompts, the contracts.
+Design files, in order: the seed person (accepted 2026-11-13, `design/seed-person.md`), the town (accepted 2026-11-13, `design/town.md`), the prompts, the contracts.
 
 **How implementation is staffed (a trial, decided 2026-11-13; not measured on this project):**
 - **dsh writes the code, the harness core included** (day loop, state, replay and fork, the night, the measurements). Jakub's reason: in his use, dsh at max effort on V4.1 Flash does better than Sonnet 5.5 in Claude Code, and reviews of its work come back with fewer findings. This replaces the earlier proposal (Sonnet writing, Opus advising).

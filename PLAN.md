@@ -32,7 +32,7 @@ Each session reads `PLAN.md` and `HANDOFF.md` first. Before it ends, it updates 
 
 | # | Model, effort | Session | Needs | Status |
 |---|---|---|---|---|
-| 1 | Opus high | Decisions | — | not started |
+| 1 | Opus high | Decisions | — | done 2026-11-13 |
 | 2 | Opus **xhigh** | Contracts | 1 | not started |
 | 3 | Fable high | Prompts | 2 | not started |
 | 4 | Opus high | The other people | 2 (runs in parallel with 3) | not started |
