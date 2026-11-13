@@ -1,5 +1,36 @@
 # Handoff
 
+## After session 3 (prompts), 2026-11-13, Fable 5.2
+
+**Done.**
+- `design/prompts.md` (about 11,500 words). It holds:
+  - Part A: how a template is written and compiled (slots, `[[ ]]` spans that vanish with an empty slot, `<<block>>` includes, the `@@@` split into system and user message);
+  - Part B: the identity card (699 words), the voice slot's assembly, the shared `frame`, `referee` and `judge` blocks, the wording of every person slot, the preoccupation texts in the second person, what-she-read framing, the world's answers, the nothing lines, the gate lines, the re-ask lines, the 25 quiz questions and the trap readings;
+  - Part C: 39 purposes, each with template, output (parse regex) and limits: the seven `person.*`, `other.<id>`, six `referee.*`, `fragmenter`, `dream.strip`, `dream.recombine`, `librarian.query`, `world.fact`, `world.render`, `others.advance`, `skill.ladder`, `probe.questionnaire`, `probe.quiz`, `judge.quiz`, `judge.near`, six `judge.voice.*`, `judge.explained`, `harvest.scan`, `harvest.collide`, `cold.ideas`, `lens.games`, `baseline.spark`, `cold.diary`;
+  - Part D: twelve reasons behind the wording, each tied to a failure mode;
+  - Part E: 13 points where the file read the contracts one way, and what session 7 reads first.
+- `PLAN.md`: session 3 marked done.
+
+**Verified** (script `check_prompts.py`, run with `py -3.11` from the session scratchpad):
+- the identity card has 699 words and holds the nine planted facts of seed §3 (quiz items 1 to 5, 20, 21, 22, 24);
+- the voice pieces plus two separators are 559 words, inside the slot's 560;
+- every `person.*` template begins `{identity}{voice}`; `other.<id>` begins `{o_life}{o_talk}`;
+- the slot order of all eight matches contracts 6.4;
+- no idea word (6.1 rule 4) and no word from a 60-word feeling list in the person and other templates or in the Part B wordings;
+- no template holds "at least one"; every span has exactly one slot; all 39 purposes have their three parts; the file has LF endings.
+
+**Assumed, not checked.**
+- `world/feelings.txt` and `world/forbidden.txt` do not exist yet. The script used its own word lists. Run I14 and I12 again when B4 builds the real lists.
+- No model has read a single prompt. Every wording is a first guess for session 7.
+- The regexes in the `output` sections were written by hand and not run against sample outputs. B2 and B4 test them.
+
+**Open, for other sessions** (the table in prompts Part E has the details).
+- Session 4: the delivery cards for the letters (point 2); the facts cut from the identity card belong on person and place cards (point 13).
+- Session 5: I14's scope (point 1); the answer to the last free-time step never reaches her (point 3); the new compile rules (point 7); `judge.explained` and the six `judge.voice.*` names (points 5, 11).
+- Jakub: the web's language, English for now (point 6); the lens's domain brief, a three-line draft (point 12); whether the identity card may grow to about 1,000 words (point 13).
+
+**Next: session 4 (Opus high, the other people), then session 5.** Starter prompts in `PLAN.md`.
+
 ## After session 2 (contracts), 2026-11-13, Opus 5.5
 
 **Done.**
