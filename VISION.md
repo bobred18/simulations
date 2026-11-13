@@ -292,7 +292,7 @@ A useful test of distance: what survives of an event should be its feeling and s
 The numbers are kept, because `PLAN.md` refers to them.
 
 2. How the simulation reaches the API on the VPS. (section 14; decided in session 5, before session 9)
-4. How to measure distance for the divergence curve and the banality filter: embeddings (needs a provider), a judge call, or a plain lexical measure first. (decided in session 2)
+4. How to measure distance for the divergence curve and the banality filter: embeddings (needs a provider), a judge call, or a plain lexical measure first. (Proposed in session 2, waiting for Jakub's yes: `design/contracts.md` section 8.4. A lexical measure for the divergence curve and habituation, a calibrated judge call for the banality filter, embeddings later behind the same function.)
 
 Settled on 2026-11-13 and moved to the decision log: the seed person (a driving instructor), who builds the harness (section 18), and in session 1 questions 1, 3, 5, 6, 7 and 8. The session-1 digest with the reasons is `design/decisions-1.md`.
 
@@ -341,7 +341,7 @@ The line between design and implementation is unchanged: **what the model reads*
 - **Design comes back twice:** to read the first three simulated days and say where they go bland, and to read the phase 1 results.
 - **A design question that comes up during implementation is parked** in a list for the next design session. It is not settled in passing.
 
-Design files, in order: the seed person (accepted 2026-11-13, `design/seed-person.md`), the town (accepted 2026-11-13, `design/town.md`), the prompts, the contracts.
+Design files, in order: the seed person (accepted 2026-11-13, `design/seed-person.md`), the town (accepted 2026-11-13, `design/town.md`), the prompts (session 3, `design/prompts.md`), the contracts (written 2026-11-13 in session 2, `design/contracts.md`; three proposals in its section 13 wait for Jakub's yes).
 
 **How implementation is staffed (a trial, decided 2026-11-13; not measured on this project):**
 - **dsh writes the code, the harness core included** (day loop, state, replay and fork, the night, the measurements). Jakub's reason: in his use, dsh at max effort on V4.1 Flash does better than Sonnet 5.5 in Claude Code, and reviews of its work come back with fewer findings. This replaces the earlier proposal (Sonnet writing, Opus advising).

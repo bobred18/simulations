@@ -1,5 +1,47 @@
 # Handoff
 
+## After session 2 (contracts), 2026-11-13, Opus 5.5
+
+**Done.**
+- `design/contracts.md` (14 sections, about 13,800 words). It holds:
+  - the program shape, ports and run directory (1);
+  - keyed draws, recorded model calls, replay and forks (2);
+  - every state record (3);
+  - the day, the beats, the referee and the room (4);
+  - the night in 9 steps (5);
+  - the context slots with budgets, recall rules and slot tables per purpose (6);
+  - the world: cards, diets, fixed and probe events, facts, the others, letters, the librarian and fetcher, projects (7);
+  - probes and measurements, with the Q4 proposal (8);
+  - harvester, filter, lens and baseline (9);
+  - 19 invariants, each with a test (10);
+  - the constants (11);
+  - B1 to B7 with done checks, and the data to mine (12);
+  - open items (13);
+  - the context pack for session 3 (14).
+- `VISION.md`: section 16 Q4 marked proposed, pointing to contracts 8.4. Section 18 lists the contracts file.
+- `PLAN.md`: session 2 marked done.
+
+**Verified.**
+- A script (`py -3.11`, scratchpad `check_contracts.py`) recomputed the hand numbers in the file:
+  - strength e^-1 = 0.3679;
+  - the tension half-life is 60 days at Compassion 38 and 7 days at 70, so 0.7 falls to 0.35 in 60 days;
+  - morning energy is 0.55; routine variations 1.2 a lesson day; the social beat p 0.62; free-time steps 4; shelf weights 0.17 and 0.51.
+- The same script checked every day-to-date pair in 7.2 and 7.4 against the 2026 calendar.
+- It found 2 wrong invariant references and one wrong number (5 dream noise words, not 4). All three are fixed.
+- The file has LF endings.
+
+**Assumed, not checked.**
+- The IPIP BFAS item count (100) is from memory. B6 checks it.
+- Whether DeepSeek offers embeddings is unconfirmed. The design does not depend on it.
+- Every *tune* number in section 11 is a first guess for the phase 0 read.
+
+**Open.**
+- Jakub's yes or no on three proposals (contracts 13): Q4, the distance measure (8.4); the twin fork E′ for a noise floor, about 17% more cost (8.3); baseline matching (9.4). Write the answers into VISION's decision log and section 16.
+- Drafts for session 4 to keep or change: the overlock's truth (3.10), the hour-before table (3.9), Weronika's tension split (3.5), the transfer pupil (7.4), the roadworks start day (7.2), the queue machines, the want cards (7.1).
+- Parked: identity revision, the search provider and Q2, the model and thinking per purpose, a second model family, the prior-art check.
+
+**Next: sessions 3 (Fable, prompts) and 4 (Opus high, the other people), in parallel.** Starter prompts in `PLAN.md`. Session 3 reads only the pack in contracts section 14.
+
 ## After session 1 (decisions), 2026-11-13, Opus 5.5 high
 
 **Done.**
