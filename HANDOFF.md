@@ -20,6 +20,7 @@
   - the context pack for session 3 (14).
 - `VISION.md`: section 16 Q4 marked proposed, pointing to contracts 8.4. Section 18 lists the contracts file.
 - `PLAN.md`: session 2 marked done.
+- Jakub accepted the three proposals in chat the same day: Q4, the distance measure (8.4); the twin fork E′ (8.3); baseline matching (9.4). They are in VISION's decision log; Q4 left section 16. PLAN session 9 now names the twin fork.
 
 **Verified.**
 - A script (`py -3.11`, scratchpad `check_contracts.py`) recomputed the hand numbers in the file:
@@ -36,7 +37,6 @@
 - Every *tune* number in section 11 is a first guess for the phase 0 read.
 
 **Open.**
-- Jakub's yes or no on three proposals (contracts 13): Q4, the distance measure (8.4); the twin fork E′ for a noise floor, about 17% more cost (8.3); baseline matching (9.4). Write the answers into VISION's decision log and section 16.
 - Drafts for session 4 to keep or change: the overlock's truth (3.10), the hour-before table (3.9), Weronika's tension split (3.5), the transfer pupil (7.4), the roadworks start day (7.2), the queue machines, the want cards (7.1).
 - Parked: identity revision, the search provider and Q2, the model and thinking per purpose, a second model family, the prior-art check.
 

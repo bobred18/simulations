@@ -292,9 +292,8 @@ A useful test of distance: what survives of an event should be its feeling and s
 The numbers are kept, because `PLAN.md` refers to them.
 
 2. How the simulation reaches the API on the VPS. (section 14; decided in session 5, before session 9)
-4. How to measure distance for the divergence curve and the banality filter: embeddings (needs a provider), a judge call, or a plain lexical measure first. (Proposed in session 2, waiting for Jakub's yes: `design/contracts.md` section 8.4. A lexical measure for the divergence curve and habituation, a calibrated judge call for the banality filter, embeddings later behind the same function.)
 
-Settled on 2026-11-13 and moved to the decision log: the seed person (a driving instructor), who builds the harness (section 18), and in session 1 questions 1, 3, 5, 6, 7 and 8. The session-1 digest with the reasons is `design/decisions-1.md`.
+Settled on 2026-11-13 and moved to the decision log: the seed person (a driving instructor), who builds the harness (section 18), in session 1 questions 1, 3, 5, 6, 7 and 8, and in session 2 question 4. The session-1 digest with the reasons is `design/decisions-1.md`; session 2's reasons are in `design/contracts.md` sections 8.3, 8.4 and 9.4.
 
 ## 17. Decision log
 
@@ -325,6 +324,9 @@ Settled on 2026-11-13 and moved to the decision log: the seed person (a driving 
 | 2026-11-13 | The lens works outside the life (principle 7, Q5) | Jakub (session 1) |
 | 2026-11-13 | Up to two web lookups a day for Dorota; web off is compared in the repeat cycle, not in cycle 1 (Q6) | Jakub (session 1) |
 | 2026-11-13 | Relationship tension decays at a rate set by Compassion, so a grudge can last (Q7) | Jakub (session 1) |
+| 2026-11-13 | Distance (Q4): a lexical measure (TF-IDF cosine, names masked) for the divergence curve and the attractor distance; a count cosine for habituation; a judge call for the banality filter, calibrated on 30 labelled pairs before cycle 1; embeddings later, behind the same function. `design/contracts.md` 8.4 | Jakub (session 2, Opus proposed) |
+| 2026-11-13 | A twin fork E′ (E's diet and salt) runs beside the five forks, so the divergence curve is read against a noise floor; about 17% more cost per cycle. Contracts 8.3 | Jakub (session 2, Opus proposed) |
+| 2026-11-13 | The baseline arm is matched on spark count and input size and goes through the same filter and lens; the blind sheet takes half from each arm, picked at random among the survivors. Contracts 9.4 | Jakub (session 2, Opus proposed) |
 
 ## 18. Who does what (decided)
 
@@ -341,7 +343,7 @@ The line between design and implementation is unchanged: **what the model reads*
 - **Design comes back twice:** to read the first three simulated days and say where they go bland, and to read the phase 1 results.
 - **A design question that comes up during implementation is parked** in a list for the next design session. It is not settled in passing.
 
-Design files, in order: the seed person (accepted 2026-11-13, `design/seed-person.md`), the town (accepted 2026-11-13, `design/town.md`), the prompts (session 3, `design/prompts.md`), the contracts (written 2026-11-13 in session 2, `design/contracts.md`; three proposals in its section 13 wait for Jakub's yes).
+Design files, in order: the seed person (accepted 2026-11-13, `design/seed-person.md`), the town (accepted 2026-11-13, `design/town.md`), the prompts (session 3, `design/prompts.md`), the contracts (written 2026-11-13 in session 2, `design/contracts.md`; its three proposals accepted the same day).
 
 **How implementation is staffed (a trial, decided 2026-11-13; not measured on this project):**
 - **dsh writes the code, the harness core included** (day loop, state, replay and fork, the night, the measurements). Jakub's reason: in his use, dsh at max effort on V4.1 Flash does better than Sonnet 5.5 in Claude Code, and reviews of its work come back with fewer findings. This replaces the earlier proposal (Sonnet writing, Opus advising).

@@ -2,7 +2,7 @@
 
 Design file 4 of 4 (seed person, town, prompts, contracts). Written 2026-11-13 by Opus 5.5 in session 2 of `PLAN.md`. No code.
 
-**Status.** Written, not yet read by Jakub. Three proposals wait for his yes (section 13): the distance measure (Q4, section 8.4), the twin fork that measures the noise floor (8.3), and how the baseline arm is matched (9.4). The rest follows from decided text in VISION, the seed sheet and the town file, or it is an implementation choice that the core review may change. A number marked *tune* is a first guess; reset it after the phase 0 read. All tunable numbers are collected in section 11.
+**Status.** Written 2026-11-13. Jakub accepted the three proposals the same day (section 13): the distance measure (Q4, section 8.4), the twin fork that measures the noise floor (8.3), and how the baseline arm is matched (9.4). The rest follows from decided text in VISION, the seed sheet and the town file, or it is an implementation choice that the core review may change. A number marked *tune* is a first guess; reset it after the phase 0 read. All tunable numbers are collected in section 11.
 
 **Who reads what.**
 - dsh builds from sections 1 to 12. Each build brief in session 5 cites sections by number.
@@ -954,11 +954,11 @@ A garage step: her prose, then `referee.project` maps it to at most 2 actions. F
 
 - **Texts:** journal entries by day; the day-6 letter reply (one, shared) and the day-20 replies; sparks per week (9.1); probe answers to the same questions.
 - **The curve:** for each day from 8 on, the mean pairwise `d_lex` (8.4) among the five forks' journal entries of that day.
-- **The noise floor: a twin fork** (proposed; section 13). E′ forks from `S` at day 7 with E's diet and salt, so only model sampling separates them. `floor(day) = d_lex(E_day, E′_day)`. Read the curve against the floor. Above it, the lives differ beyond chance. At it, the five are one mind in five costumes plus dice. Cost: one more fork, about 17% more per cycle.
+- **The noise floor: a twin fork** (accepted 2026-11-13). E′ forks from `S` at day 7 with E's diet and salt, so only model sampling separates them. `floor(day) = d_lex(E_day, E′_day)`. Read the curve against the floor. Above it, the lives differ beyond chance. At it, the five are one mind in five costumes plus dice. Cost: one more fork, about 17% more per cycle.
 - **The cleanest measures** use the same stimulus: the day-20 replies, pairwise and each against the day-6 reply; and the probe answers.
 - **Distance to the attractor:** `d_lex` of each journal entry to 10 cold diaries. `new-run` makes them once: the cold model, with no identity, asked for "the diary of a person in a small Polish town". A falling distance means drift toward the default.
 
-### 8.4 Q4: how distance is measured (proposed)
+### 8.4 Q4: how distance is measured (accepted 2026-11-13)
 
 One measure for each use:
 
@@ -1004,7 +1004,7 @@ For each spark, the cold model gets the raw stimuli behind it (the card texts an
 
 `lens.games` turns each surviving spark into a game idea: a title, a pitch of at most 120 words, and the core loop in 3 lines. It sees the spark's quotes and restatement and the domain brief, not the life. No web.
 
-### 9.4 The baseline arm (proposed matching; section 13)
+### 9.4 The baseline arm (matching accepted 2026-11-13)
 
 - **Count matched:** the baseline makes as many sparks as all the life forks' harvesters made in the cycle.
 - **Input matched:** each `baseline.spark` call gets the identity card plus a random pair of real stimuli (two cards or shelf excerpts, world draws), padded with more of the seed sheet (the voice sample, then memories) to the mean input size of the harvester calls.
@@ -1131,7 +1131,7 @@ dsh builds each phase from a brief that cites this file. Opus reviews the phase 
 
 ## 13. For Jakub, for session 4, and parked
 
-**For Jakub's yes.**
+**Accepted by Jakub on 2026-11-13** (in VISION's decision log).
 1. **Q4, the distance measure (8.4).** A lexical measure for the divergence curve and habituation; a judge call for the banality filter, calibrated on 30 pairs before cycle 1; embeddings later, behind the same function.
 2. **The twin fork E′ (8.3).** It measures how far sampling alone pushes two copies apart, so a flat curve can be told from chance. About 17% more cost per cycle.
 3. **Baseline matching (9.4).** The same number of sparks, the same input size, the same filter and lens; the blind sheet takes half from each arm, picked at random among the survivors.

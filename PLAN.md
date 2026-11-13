@@ -33,7 +33,7 @@ Each session reads `PLAN.md` and `HANDOFF.md` first. Before it ends, it updates 
 | # | Model, effort | Session | Needs | Status |
 |---|---|---|---|---|
 | 1 | Opus high | Decisions | — | done 2026-11-13 |
-| 2 | Opus **xhigh** | Contracts | 1 | done 2026-11-13 (3 proposals wait for your yes) |
+| 2 | Opus **xhigh** | Contracts | 1 | done 2026-11-13 |
 | 3 | Fable high | Prompts | 2 | not started |
 | 4 | Opus high | The other people | 2 (runs in parallel with 3) | not started |
 | 5 | Opus high | Build orchestration (can split into 5a and 5b) | 2; 3 and 4 by build phase B4 | not started |
@@ -135,7 +135,7 @@ Loads the revised prompts, re-runs the same three days with the same seeds, and 
 ### 9. Phase 1 cycle (Opus high)
 
 - You write one or two letters before the run.
-- The run is the shared week, then five forks for three weeks, plus the baseline arm.
+- The run is the shared week, then five forks and the twin fork E′ for three weeks, plus the baseline arm.
 - Opus builds the blind sheet: shuffled, without labels.
 
 ### 10. Results and the kill test (Opus high)
