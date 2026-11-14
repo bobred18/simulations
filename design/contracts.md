@@ -119,6 +119,7 @@ u = int.from_bytes(sha256(f"{root_seed}|{scope}|{key}".encode()).digest()[:8], "
 
 - Model sampling cannot be seeded. A model response is outside entropy, like a web page.
 - Every call has `call_id = f"{fork_id}/{day:02d}/{beat}/{step}/{attempt}"` and `request_hash = sha256(canonical({model, params, messages}))`.
+  `attempt` is 0 for the first try and 1 for the re-ask (4.3). A harness-side call made inside a beat step takes `step` 1000 and up, so it never shares a call id with the person call of that step (B2: the referee for a free-time step is `1000 + step`; a verdict is `1000 + 10 × block + index`). The night (B3) uses beat `night`.
 - **Live:** call the API and log `{call_id, request_hash, response}`.
 - **Replay:** rebuild the request, hash it, find the call id, and stop with an error if the hash differs. A differing hash means the context builder is not deterministic or the code changed. Return the recorded response. A missing call id is an error. Replay never calls the network (I2).
 - A failed network call is retried up to 3 times with backoff. Only the final success is a `model_call` entry; failures are `error` entries that replay skips.
@@ -739,6 +740,7 @@ EventCard
   cooldown_days: int
   max_uses: int
   salience_bonus: int             0..2
+  tags: list[str]                 for the repeat damping of 7.3; default []
 
 Option
   id, label: str                  the label is for the referee
@@ -762,6 +764,8 @@ Option
 {"schedule": {"card": "id", "after_days": 5, "p": 0.3}}
 {"other": {"who": "rysiek", "want": "be_asked", "status": "granted"}}
 {"other": {"who": "rysiek", "secret": "manual", "readiness": "+M"}}
+{"other": {"who": "rysiek", "secret": "manual", "revealed": true}}    the event itself reveals it; the card's day is revealed_day (decisions-5 P7)
+{"social": {"who": "bogusia", "now": true}}                       the card opens a social beat at once, outside the daily draw (decisions-5 P7)
 ```
 
 - Valence and energy changes are scaled when applied: `× (0.5 + Volatility/100)`, so × 0.85 for her.
@@ -1048,7 +1052,7 @@ The prior-art check on surviving ideas (VISION 4.1) is not in the phase 1 build.
 | I11 | Fragments are verbatim | VISION 8 | Every fragment that is not a seed memory or a dream equals its source text at its span. |
 | I12 | Hidden facts never reach her model | seed §8, town §13 | Scan every person request in a run's log for every secret's tells; a hit is allowed only after that secret's `revealed_day`. Scan for every line of `forbidden.txt`. |
 | I13 | Dials reach no model | VISION 5.2a | Scan every request for aspect names next to a number ("Compassion 38") and for the dial table. |
-| I14 | No harness text names a feeling | P3 | Render every template, cue, line and card text with fixture state; scan against `feelings.txt`. |
+| I14 | No harness text names a feeling | P3 | Render every template, cue, line and card text with fixture state; scan against `feelings.txt`. The scan covers text that can reach a person or other call; referee, fragmenter, strip, judge, harvester and lens templates may name feelings (decisions-5 E1). |
 | I15 | Forks share only the run-wide stores | VISION 5.1 | With the fact store and the web cache frozen, fork A's days give the same bytes whether fork B runs or not. Change a child's state: the parent's snapshot hash does not change. |
 | I16 | The fetcher is safe | 4.1 | It refuses 127.0.0.1, ::1, 10/8, 172.16/12, 192.168/16, 169.254/16, 100.64/10, 0.0.0.0, fc00::/7, fe80::/10; a host that resolves to any of them (fake resolver); a redirect to any of them; a method other than GET; a port other than 80 or 443; a body over 2 MB; a response slower than 10 s. |
 | I17 | Every call is logged with its cost, and the budget cap stops a run | VISION 14 | In a fake run the `model_call` entries equal the client's call count, and their costs sum to the meter. A $0.01 cap with a priced fake stops the run after the last complete day, with its snapshot written. |

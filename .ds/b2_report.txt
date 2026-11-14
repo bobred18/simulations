@@ -1,0 +1,25 @@
+session: session-caaaa93c-0735-4dfa-89d1-527c7bcb2036  exit: 0  2194 s  log: C:\dev\simulations\.ds\b2.jsonl
+events: {'session': 1, 'status': 646, 'thinking': 322, 'text': 3, 'tool_call': 337, 'tool_result': 337, 'final': 1}
+tokens: {'inputTokens': 583917, 'outputTokens': 290538, 'cacheReadTokens': 69478144, 'cacheWriteTokens': 0, 'totalTokens': 70352599}
+
+## B2 report
+
+Added the day stack: `sim/core/ops.py`; `sim/world/{world,day0,plan,select}.py`; `sim/day/{templates,stub_templates,slots,parse,referee,effects,beats,runner}.py`; `sim/night/stub.py`; `sim/model/fake_day.py`; `sim/cli/{run_day,replay_day}.py`; `world_src/{timetable.json,pupils.json,feelings.txt}`; B2 fixtures and tests. Changed `sim/README.md`, `sim/cli/{__main__,new_run}.py`, `sim/model/{fake,port}.py`, `config/default.json`, `tests/support.py`, `tests/test_imports.py`.
+
+`py -3.11 -m unittest discover -s tests` → **150 tests OK**. Done check:
+
+```
+created runs\b2fake
+day 1: wrote ...day-01.state.json (8 fake calls)
+day 2: wrote ...day-02.state.json (12 fake calls)
+day 3: wrote ...day-03.state.json (10 fake calls)
+replay-day day 2: OK
+```
+
+Day-2 log has **8** `beat_output` entries. Person/referee calls: day 1 **7/1**, day 2 **8/4**, day 3 **5/5**; no `other` calls (no `world/people/`). The run copied the in-flight `world_src/deck.jsonl`, so events fired.
+
+Other readings: Tue/Thu Mirogoszcz is two 13:00 rows, not one null-pupil block; verdicts fire for any taught pupil lacking a verdict, not only at hours 0; `identity_hash` is the exact identity slot incl. trailing blank lines; referee calls use reserved step 1000+ and attempt 0; tag damping counts distinct recent cards sharing any tag; the other may open, then turns alternate; card effects precede option effects; the fake beds at free step ≥3 because it cannot see planned K; `body.hours_driven` is reset daily and +1 per taught pupil; replay writes no plan or snapshot.
+
+Later phases: recall, real night, letter delivery, project causes, arrivals, real prompts/people, room feeds, and the decisions-5 `social` card scene (logged deferred; `other.revealed` sets the state flag). No live calls.
+
+[exited with code 0]

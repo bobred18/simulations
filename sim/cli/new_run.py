@@ -11,6 +11,8 @@ from typing import Any
 
 from sim.core import calendar, config as config_module, run, schema
 from sim.core.fsutil import write_json_atomic
+from sim.world import day0
+from sim.world.world import World
 
 _SEED_RE = re.compile(r"^[0-9a-fA-F]+$")
 _RUN_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
@@ -112,6 +114,13 @@ def create_run(runs_dir: str | Path, seed: str, budget_usd: float,
 
     run.write_fork(run.fork_dir(target, "S"), fork_record)
     run.write_run(target, run_record)
+
+    world = World.load(target)
+    state = day0.initial_state(world, versions)
+    errors = schema.validate("ForkState", state)
+    if errors:
+        raise ValueError("invalid day-0 state: " + "; ".join(errors))
+    run.write_snapshot(run.fork_dir(target, "S"), 0, state)
     return target
 
 

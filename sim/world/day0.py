@@ -1,0 +1,347 @@
+"""The day-0 ForkState from seed-person sections 2 and 7."""
+
+from __future__ import annotations
+
+from typing import Any, Mapping
+
+from sim.core import canon, schema
+
+DIALS: dict[str, int] = {
+    "openness": 30,
+    "intellect": 68,
+    "industriousness": 72,
+    "orderliness": 80,
+    "enthusiasm": 28,
+    "assertiveness": 70,
+    "compassion": 38,
+    "politeness": 22,
+    "volatility": 35,
+    "withdrawal": 60,
+}
+
+START_HOURS: dict[str, int] = {
+    "oliwia": 14,
+    "damian": 6,
+    "szymon": 30,
+    "natalia": 30,
+    "teresa": 52,
+    "oksana": 9,
+    "wiktor": 22,
+    "julia": 2,
+    "banas": 17,
+}
+
+START_FILES: dict[str, str] = {
+    "overlock.md": (
+        "The overlock. The fault, the photocopied page, the list of tries so far. "
+        "The left needle skips on thick cloth."
+    ),
+    "queue.md": (
+        "A Łucznik 466 from Mrs Jadzia, seized solid, promised for the 20th. "
+        "A treadle Singer that needs a belt, 40 zł."
+    ),
+    "notebook-hours.md": "The 212 lessons of the good hour and the bad hour.",
+}
+
+PROJECTS: dict[str, dict[str, Any]] = {
+    "overlock": {
+        "title": "The overlock",
+        "file": "overlock.md",
+        "deadline": "2026-12-01",
+    },
+    "queue": {
+        "title": "The queue machines",
+        "file": "queue.md",
+        "deadline": None,
+    },
+    "notebook-hours": {
+        "title": "The notebook hours",
+        "file": "notebook-hours.md",
+        "deadline": None,
+    },
+}
+
+# Seed section 8: her record of each person.  Only people loaded from
+# world/people/ get a record in B2.
+PERSON_START: dict[str, dict[str, Any]] = {
+    "marek": {
+        "closeness": 0.65, "tension": 0.25, "hidden": 0.0,
+        "unresolved": [
+            "he wants the garage back for the Octavia before winter",
+            "he has not driven with her in the car since 2012",
+        ],
+        "last": -1, "kind": "note",
+    },
+    "weronika": {
+        "closeness": 0.55, "tension": 0.1, "hidden": 0.5, "hidden_halflife": 365.0,
+        "unresolved": ["the sentence in the car park"],
+        "last": -11, "kind": "call",
+    },
+    "zbigniew": {
+        "closeness": 0.35, "tension": 0.7, "hidden": 0.0,
+        "unresolved": ["the i20"],
+        "last": 0, "kind": "in_person",
+    },
+    "bogusia": {
+        "closeness": 0.5, "tension": 0.1, "hidden": 0.0,
+        "unresolved": [],
+        "last": -3, "kind": "in_person",
+    },
+    "rysiek": {
+        "closeness": 0.3, "tension": 0.45, "hidden": 0.0,
+        "unresolved": ["he says she does it wrong"],
+        "last": -1, "kind": "fence",
+    },
+    "teresa": {
+        "closeness": 0.3, "tension": 0.15, "hidden": 0.0,
+        "unresolved": ["Teresa wants her in the back seat for the next exam"],
+        "last": -4, "kind": "in_person",
+    },
+    "halina": {
+        "closeness": 0.7, "tension": 0.1, "hidden": 0.0,
+        "unresolved": [],
+        "last": -3, "kind": "in_person",
+    },
+}
+
+OVERLOCK_TEXT = (
+    "The overlock. A three-thread Textima overlock from the Sulmtex liquidation, "
+    "heavy as a child, the plate with the serial number half worn off. Bogusia "
+    "brought it from her shop in February. On thin cloth it sews. On thick cloth "
+    "the left needle skips every sixth or seventh stitch. So it is the timing of "
+    "the lower looper, or the looper is worn, or both. You have no service manual "
+    "for it, only a photocopy for a different model. Every other machine you have "
+    "taken in, you have returned working. This one has been on the bench for 9 "
+    "months. You have moved the looper in both directions and put it back."
+)
+
+WERONIKA_TEXT = (
+    "Weronika. You have not driven together since 17 August 2023. The calls last "
+    "three minutes and are about the weather in Poznań and whether the money "
+    "arrived. You have not said anything about that day and she has not asked you to."
+)
+
+GOOD_HOUR_TEXT = (
+    "The good hour and the bad hour. The same pupil drives well on Tuesday and "
+    "like a sack of potatoes on Thursday. Same car, same route, same instructor. "
+    "Something happens in the hour before the lesson. You have 212 lessons written "
+    "down and no answer yet. Food is not it. Sleep is part of it. You suspect it "
+    "is who they last spoke to."
+)
+
+
+def _lingering(name: str, obj: str, strength: float, clock: str) -> dict[str, Any]:
+    return schema.new(
+        "Lingering",
+        id=f"{name}_{obj}",
+        name=name,
+        object=obj,
+        strength=strength,
+        clock=clock,
+    )
+
+
+def _skills() -> dict[str, dict[str, Any]]:
+    rows = (
+        ("machine_repair", "machine repair", 0.7, 0.01),
+        ("teaching_driving", "teaching driving", 0.9, 0.01),
+        ("sewing", "sewing", 0.05, 0.01),
+        ("public_speaking", "public speaking", 0.05, 0.02),
+        ("computer", "computer", 0.15, 0.01),
+        ("swimming", "swimming", 0.0, 0.01),
+    )
+    return {
+        skill_id: schema.new(
+            "Skill",
+            id=skill_id,
+            name=name,
+            level=level,
+            rate=rate,
+            sessions=0,
+            last_day=0,
+            ladder=[],
+        )
+        for skill_id, name, level, rate in rows
+    }
+
+
+def _pupils(world: Any) -> dict[str, dict[str, Any]]:
+    pupils: dict[str, dict[str, Any]] = {}
+    for pupil in world.pupils:
+        pupils[pupil["id"]] = schema.new(
+            "PupilState",
+            hours=START_HOURS.get(pupil["id"], 0),
+            exams=[],
+            status="active",
+        )
+    return pupils
+
+
+def _project(project_id: str) -> dict[str, Any]:
+    spec = PROJECTS[project_id]
+    return schema.new(
+        "ProjectRecord",
+        id=project_id,
+        title=spec["title"],
+        file=spec["file"],
+        status="open",
+        causes=[],
+        actions=[],
+        observe="",
+        tries=[],
+        deadline=spec["deadline"],
+    )
+
+
+def _relationships(world: Any) -> dict[str, dict[str, Any]]:
+    relationships: dict[str, dict[str, Any]] = {}
+    for person_id in world.people:
+        start = PERSON_START.get(person_id, {})
+        relationships[person_id] = schema.new(
+            "Relationship",
+            person_id=person_id,
+            closeness=float(start.get("closeness", 0.3)),
+            tension=float(start.get("tension", 0.1)),
+            hidden_tension=float(start.get("hidden", 0.0)),
+            hidden_halflife=start.get("hidden_halflife"),
+            last_contact_day=int(start.get("last", -1)),
+            last_contact_kind=start.get("kind", "in_person"),
+            unresolved=list(start.get("unresolved", [])),
+        )
+    return relationships
+
+
+def _others(world: Any) -> dict[str, dict[str, Any]]:
+    others: dict[str, dict[str, Any]] = {}
+    for person_id, person in world.people.items():
+        start = PERSON_START.get(person_id, {})
+        others[person_id] = schema.new(
+            "OtherState",
+            mood=0.0,
+            today="",
+            wants={want["id"]: "open" for want in person.get("wants", [])},
+            secrets={
+                secret["id"]: schema.new(
+                    "OtherSecretState",
+                    readiness=float(secret.get("readiness0", 0.0)),
+                    revealed_day=None,
+                    how=None,
+                )
+                for secret in person.get("secrets", [])
+            },
+            memory=[],
+            offscreen=[],
+            last_contact_day=int(start.get("last", -1)),
+        )
+    return others
+
+
+def initial_state(world: Any, versions: Mapping[str, Any] | Any) -> dict[str, Any]:
+    identity = world.identity_slot_text()
+    person = schema.new(
+        "Person",
+        identity_hash=canon.sha256_hex(identity.encode("utf-8")),
+        dials=dict(DIALS),
+        mood=schema.new(
+            "Mood",
+            valence=-0.15,
+            baseline=-0.15,
+            energy=0.55,
+            lingering=[
+                _lingering("resentment", "zbigniew", 0.6, "grudge"),
+                _lingering("unease", "weronika", 0.4, "monthly"),
+                _lingering("stubbornness", "overlock", 0.5, "project"),
+            ],
+        ),
+        body=schema.new(
+            "Body",
+            sleep_hours=6.0,
+            woke_at="04:00",
+            back=3,
+            shoulder=2,
+            health="good",
+            hours_driven=0.0,
+        ),
+        money=schema.new(
+            "Money",
+            deposit=23400,
+            tin=2150,
+            account=0,
+            earned_month=0,
+            dated=[
+                schema.new("DatedMoney", day_of_month=10, amount=-600,
+                           what="the transfer to Weronika"),
+                schema.new("DatedMoney", day_of_month=15, amount=-640,
+                           what="the loan instalment"),
+            ],
+        ),
+        relationships=_relationships(world),
+        memory=[],
+        skills=_skills(),
+        files=dict(START_FILES),
+        preoccupations=[
+            schema.new(
+                "Preoccupation",
+                id="overlock",
+                text=OVERLOCK_TEXT,
+                facts={"months_on_bench": 9, "days_on_bench": 270,
+                       "last_try_line": ""},
+            ),
+            schema.new(
+                "Preoccupation",
+                id="weronika",
+                text=WERONIKA_TEXT,
+                facts={"last_call_day": -11},
+            ),
+            schema.new(
+                "Preoccupation",
+                id="good_hour",
+                text=GOOD_HOUR_TEXT,
+                facts={"lessons_logged": 212},
+            ),
+        ],
+        pupil_notebook=[],
+        flags={"rio_ok": True, "works_at_wiraz": True, "window_open": False},
+    )
+
+    state = schema.new(
+        "ForkState",
+        versions=dict(versions) if isinstance(versions, Mapping) else versions,
+        fork_id="S",
+        day=0,
+        date=world.date(1),
+        person=person,
+        others=_others(world),
+        pupils=_pupils(world),
+        projects={project_id: _project(project_id) for project_id in PROJECTS},
+        consequences=[],
+        deck_use={},
+        scheduled=[],
+        letters=[],
+        lookups=[],
+        habituation=schema.new("Habituation", recent=[], things={}),
+        next_morning=schema.new(
+            "NextMorning",
+            dream=None,
+            sleep_hours=6.0,
+            woke_at="04:00",
+            back=3,
+        ),
+    )
+    errors = schema.validate("ForkState", state)
+    if errors:
+        raise ValueError("invalid day-0 state: " + "; ".join(errors))
+    return state
+
+
+__all__ = [
+    "DIALS",
+    "GOOD_HOUR_TEXT",
+    "OVERLOCK_TEXT",
+    "PERSON_START",
+    "PROJECTS",
+    "START_FILES",
+    "START_HOURS",
+    "WERONIKA_TEXT",
+    "initial_state",
+]

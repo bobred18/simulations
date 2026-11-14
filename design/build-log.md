@@ -5,6 +5,7 @@ PLAN session 5 asks for the trial's numbers (VISION 18): findings per review, br
 | Phase | Brief | dsh time | dsh tokens (in / out / cache read) | Tests | Review findings | Sent twice | Fixed by |
 |---|---|---|---|---|---|---|---|
 | B1 skeleton | `.ds/brief_b1.md` | 20 min | 74k / 185k / 13.6M | 74 pass | 3 | no | Opus, about 40 lines |
+| B2 the day | `.ds/brief_b2.md` | 37 min | 584k / 291k / 69.5M | 150 pass (151 after review) | 2 | no | Opus, about 70 lines and 1 deck card |
 
 ## B1 review findings (2026-11-14)
 
@@ -42,3 +43,20 @@ PLAN session 5 asks for the trial's numbers (VISION 18): findings per review, br
 1. 32 routine cards name Szymon or Natalia with windows past day 2. A card whose `people` holds a pupil may only go into a block where that pupil is taught that day and is `active`.
 2. 215 P, S and W cards have beat `wake`, `free` or `social`. Contracts 4.2: such a card shows inside its own beat through the `event` slot. Selection must offer them there, not only at the event beat.
 3. Cards set 1,320 distinct flags, and `needs` read 6 of them. The flags meet I7 but mostly record that a card was shown. That is acceptable; the person never sees flags.
+
+## B2 review findings (2026-11-14)
+
+1. **A verdict call for every pupil without one.** The worker ran `referee.verdict` for each taught pupil with no notebook entry. The nine starting pupils have 2 to 52 hours, so that cost 4 referee calls a day for nothing. Contracts 4.2 says "after a pupil's first lesson". Fix: the call runs only when the pupil had 0 hours before the lesson; new test `tests/test_verdict_rule.py`.
+2. **`feelings.txt` was thin (brief error, Opus).** The brief asked for the seed §9.1 words and their kin, and the worker gave 70 words. glad, upset, worried, nervous and frustrated were missing. Fix: 121 words. The deck checker then found one card (`r_julia_fri_mother_office_call`, "worries"); its sentence is rewritten.
+
+**Also recorded.** Contracts 2 now states the step numbers for harness-side calls inside a beat (1000 and up), which B2 chose and B3 follows.
+
+**Checked by Opus.** `py -3.11 -m unittest discover -s tests`: 151 pass. Done check on `runs/b2check1`: days 1 to 3 made 8, 12 and 10 fake calls; `replay-day` day 2 printed OK; the day-2 log has 8 `beat_output` entries. `check_deck.py`: 0 failures. Read in full: `ops.py`, `runner.py`, `plan.py`, the routine, event, social and free-time beats, the slot budgets and the I1/I2/I6/I10 tests.
+
+**For B3 and later.**
+- The night stub restores nothing, so energy falls each day and day 3 has no free time. B3's night fixes this.
+- The Mirogoszcz block counts 1 hour per pupil; town §11 has it run to 16:00 or 17:00 (B4, with the exam days).
+- No earnings per lesson yet (`earned_month` stays 0); B4 with money.
+- The E3 closing step of free time is not hooked in; B5 adds it.
+- `config/default.json` holds both `free_time` (B2) and `free_time_steps` plus `energy_per_step` (B1); the code reads `free_time` first. Merge them in B4.
+- Tag damping counts each card once per 7 days (from `deck_use.last_day`), not each showing.

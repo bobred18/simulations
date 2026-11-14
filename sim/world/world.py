@@ -1,0 +1,257 @@
+"""The frozen run world: calendar, timetable, pupils, deck, people, prompts."""
+
+from __future__ import annotations
+
+import json
+from datetime import date as date_type, timedelta
+from pathlib import Path
+from typing import Any, Mapping
+
+from sim.core import config as config_module
+from sim.core import draws as draws_module
+from sim.core import run, schema
+from sim.day import stub_templates, templates
+
+
+def _read_json(path: Path) -> Any:
+    with path.open("r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def _read_jsonl(path: Path) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    with path.open("r", encoding="utf-8") as handle:
+        for line_number, line in enumerate(handle, 1):
+            if not line.strip():
+                continue
+            try:
+                item = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"{path}:{line_number}: invalid JSON: {exc}") from exc
+            if not isinstance(item, dict):
+                raise ValueError(f"{path}:{line_number}: expected an object")
+            items.append(item)
+    return items
+
+
+class World:
+    """Everything the day reads that was frozen at new-run time."""
+
+    def __init__(self, run_dir: str | Path, *, run_record: dict[str, Any],
+                 config: dict[str, Any], config_hash: str,
+                 calendar: list[dict[str, Any]],
+                 timetable: dict[str, Any], pupils: list[dict[str, Any]],
+                 feelings: set[str], deck: list[dict[str, Any]],
+                 people: dict[str, dict[str, Any]],
+                 prompts: dict[str, Any], letters: dict[str, str]):
+        self.run_dir = Path(run_dir)
+        self.run_record = run_record
+        self.root_seed = str(run_record["root_seed"])
+        self.config = config
+        self.config_hash = config_hash
+        self.calendar = {int(item["day"]): item for item in calendar}
+        self.timetable = timetable
+        self.pupils = pupils
+        self.pupils_by_id = {item["id"]: item for item in pupils}
+        self.feelings = feelings
+        self.deck = deck
+        self.deck_by_id = {item["id"]: item for item in deck}
+        self.people = people
+        self.prompts = prompts
+        self.letters = letters
+
+    # -- loading ---------------------------------------------------------
+    @classmethod
+    def load(cls, run_dir: str | Path) -> "World":
+        root = Path(run_dir)
+        world_dir = root / "world"
+        run_record = run.read_run(root)
+        if (world_dir / "config.json").is_file():
+            config, config_hash = config_module.load_run_config(root)
+        else:
+            config, config_hash = config_module.load_config(None)
+
+        calendar_path = world_dir / "calendar.json"
+        if not calendar_path.is_file():
+            raise FileNotFoundError(f"missing world calendar: {calendar_path}")
+        calendar_obj = _read_json(calendar_path)
+        calendar = calendar_obj["days"] if isinstance(calendar_obj, dict) else calendar_obj
+
+        timetable_path = world_dir / "timetable.json"
+        timetable = _read_json(timetable_path) if timetable_path.is_file() else {}
+
+        pupils_path = world_dir / "pupils.json"
+        pupils: list[dict[str, Any]] = []
+        if pupils_path.is_file():
+            data = _read_json(pupils_path)
+            pupils = data["pupils"] if isinstance(data, dict) else data
+            for pupil in pupils:
+                errors = schema.validate("Pupil", pupil)
+                if errors:
+                    raise ValueError(f"{pupils_path}: {pupil.get('id')}: " + "; ".join(errors))
+
+        feelings_path = world_dir / "feelings.txt"
+        feelings: set[str] = set()
+        if feelings_path.is_file():
+            feelings = {
+                line.strip().lower()
+                for line in feelings_path.read_text(encoding="utf-8").splitlines()
+                if line.strip()
+            }
+
+        deck_path = world_dir / "deck.jsonl"
+        deck = _read_jsonl(deck_path) if deck_path.is_file() else []
+
+        people: dict[str, dict[str, Any]] = {}
+        people_dir = world_dir / "people"
+        if people_dir.is_dir():
+            for path in sorted(people_dir.glob("*.json")):
+                person = _read_json(path)
+                errors = schema.validate("OtherFile", person)
+                if errors:
+                    raise ValueError(f"{path}: " + "; ".join(errors))
+                people[person["id"]] = person
+
+        prompts = cls._load_prompts(world_dir / "prompts.json")
+        letters: dict[str, str] = {}
+        letters_dir = world_dir / "letters"
+        if letters_dir.is_dir():
+            for path in sorted(letters_dir.glob("*.md")):
+                letters[path.stem] = path.read_text(encoding="utf-8")
+
+        return cls(root, run_record=run_record, config=config,
+                   config_hash=config_hash, calendar=calendar,
+                   timetable=timetable, pupils=pupils, feelings=feelings,
+                   deck=deck, people=people, prompts=prompts, letters=letters)
+
+    @staticmethod
+    def _load_prompts(path: Path) -> dict[str, Any]:
+        stub = stub_templates.STUB_PROMPTS
+        prompts: dict[str, Any] = {
+            "slots": dict(stub["slots"]),
+            "blocks": dict(stub["blocks"]),
+            "purposes": {key: dict(value) for key, value in stub["purposes"].items()},
+        }
+        if not path.is_file():
+            return prompts
+        data = _read_json(path)
+        for key in ("slots", "blocks"):
+            if isinstance(data.get(key), dict):
+                prompts[key].update(data[key])
+        if isinstance(data.get("purposes"), dict):
+            for purpose, spec in data["purposes"].items():
+                prompts["purposes"][purpose] = dict(spec)
+        return prompts
+
+    # -- prompts ---------------------------------------------------------
+    def prompt_spec(self, purpose: str) -> dict[str, Any]:
+        purposes = self.prompts["purposes"]
+        if purpose in purposes:
+            return purposes[purpose]
+        if purpose.startswith("other.") and "other.<id>" in purposes:
+            return purposes["other.<id>"]
+        raise KeyError(f"no prompt for purpose {purpose!r}")
+
+    def render_prompt(self, purpose: str, slots: Mapping[str, Any]) -> list[dict[str, str]]:
+        spec = self.prompt_spec(purpose)
+        return templates.render(spec["template"], slots, self.prompts["blocks"])
+
+    def identity_slot_text(self) -> str:
+        return self.prompts["slots"].get("identity", "")
+
+    def voice_slot_text(self) -> str:
+        return self.prompts["slots"].get("voice", "")
+
+    def identity_text(self) -> str:
+        return self.identity_slot_text().strip()
+
+    def voice_text(self) -> str:
+        return self.voice_slot_text().strip()
+
+    def identity_prefix(self) -> str:
+        return self.identity_slot_text() + self.voice_slot_text()
+
+    # -- calendar --------------------------------------------------------
+    def day(self, day: int) -> dict[str, Any]:
+        if day not in self.calendar:
+            raise KeyError(f"calendar has no day {day}")
+        return self.calendar[day]
+
+    def date(self, day: int) -> str:
+        return str(self.day(day)["date"])
+
+    def weekday(self, day: int) -> str:
+        return str(self.day(day)["weekday"])
+
+    def days(self) -> int:
+        return len(self.calendar)
+
+    # -- forks -----------------------------------------------------------
+    def fork(self, fork_id: str) -> dict[str, Any]:
+        path = run.fork_dir(self.run_dir, fork_id) / "fork.json"
+        if not path.is_file():
+            return schema.new("Fork", fork_id=fork_id)
+        return run.read_fork(run.fork_dir(self.run_dir, fork_id))
+
+    def salt(self, fork_id: str) -> str:
+        return str(self.fork(fork_id).get("salt", ""))
+
+    # -- names and texts -------------------------------------------------
+    def person_name(self, person_id: str) -> str:
+        person = self.people.get(person_id)
+        if person and person.get("name"):
+            return str(person["name"])
+        return person_id[:1].upper() + person_id[1:]
+
+    def pupil_name(self, pupil_id: str) -> str:
+        pupil = self.pupils_by_id.get(pupil_id)
+        if pupil and pupil.get("name"):
+            return str(pupil["name"])
+        return pupil_id[:1].upper() + pupil_id[1:]
+
+    def letter_text(self, letter_id: str) -> str:
+        if letter_id in self.letters:
+            return self.letters[letter_id]
+        stem = letter_id.split(":", 1)[-1]
+        return self.letters.get(stem, "")
+
+
+class Draws:
+    """Keyed draws that are also logged as ``draw`` entries (2.1, 2.2)."""
+
+    def __init__(self, root_seed: str, salt: str, log: Any, day: int):
+        self.root_seed = root_seed
+        self.salt = salt
+        self.log = log
+        self.day = day
+
+    def _draw(self, scope: str, key: str, used_for: str,
+              beat: str, step: int) -> float:
+        u = draws_module.draw(self.root_seed, scope, key)
+        if self.log is not None:
+            self.log.write(self.day, beat, step, "draw", {
+                "scope": scope,
+                "key": key,
+                "u": u,
+                "used_for": used_for,
+            })
+        return u
+
+    def world(self, key: str, used_for: str, beat: str = "plan",
+              step: int = 0) -> float:
+        return self._draw("world", key, used_for, beat, step)
+
+    def life(self, key: str, used_for: str, beat: str = "plan",
+             step: int = 0) -> float:
+        return self._draw(f"life:{self.salt}", key, used_for, beat, step)
+
+    @staticmethod
+    def choose(weights: Mapping[str, float], u: float) -> str:
+        return draws_module.choose(weights, u)
+
+
+def day_date(world: World, day: int) -> date_type:
+    return date_type.fromisoformat(world.date(day))
+
+
+__all__ = ["Draws", "World", "day_date"]

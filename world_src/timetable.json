@@ -1,0 +1,43 @@
+{
+  "Monday": [
+    {"time": "07:00", "pupil_id": "banas", "place": "Sulmierz"},
+    {"time": "09:00", "pupil_id": "natalia", "place": "Sulmierz"},
+    {"time": "11:00", "pupil_id": "damian", "place": "Sulmierz"},
+    {"time": "13:00", "pupil_id": "julia", "place": "Sulmierz"},
+    {"time": "15:00", "pupil_id": "oksana", "place": "Sulmierz"}
+  ],
+  "Tuesday": [
+    {"time": "07:00", "pupil_id": "oliwia", "place": "Sulmierz"},
+    {"time": "09:00", "pupil_id": "damian", "place": "Sulmierz"},
+    {"time": "11:00", "pupil_id": "teresa", "place": "Sulmierz"},
+    {"time": "13:00", "pupil_id": "szymon", "place": "Mirogoszcz"},
+    {"time": "13:00", "pupil_id": "natalia", "place": "Mirogoszcz"}
+  ],
+  "Wednesday": [
+    {"time": "07:00", "pupil_id": "banas", "place": "Sulmierz"},
+    {"time": "09:00", "pupil_id": "szymon", "place": "Sulmierz"},
+    {"time": "11:00", "pupil_id": null, "place": "Sulmierz"},
+    {"time": "13:00", "pupil_id": "wiktor", "place": "Sulmierz"},
+    {"time": "15:00", "pupil_id": "oksana", "place": "Sulmierz"}
+  ],
+  "Thursday": [
+    {"time": "07:00", "pupil_id": "oliwia", "place": "Sulmierz"},
+    {"time": "09:00", "pupil_id": null, "place": "Sulmierz"},
+    {"time": "11:00", "pupil_id": "damian", "place": "Sulmierz"},
+    {"time": "13:00", "pupil_id": "szymon", "place": "Mirogoszcz"},
+    {"time": "13:00", "pupil_id": "natalia", "place": "Mirogoszcz"}
+  ],
+  "Friday": [
+    {"time": "07:00", "pupil_id": "banas", "place": "Sulmierz"},
+    {"time": "09:00", "pupil_id": "julia", "place": "Sulmierz"},
+    {"time": "11:00", "pupil_id": "teresa", "place": "Sulmierz"},
+    {"time": "13:00", "pupil_id": "wiktor", "place": "Sulmierz"},
+    {"time": "15:00", "pupil_id": null, "place": "Sulmierz"}
+  ],
+  "Saturday": [
+    {"time": "09:00", "pupil_id": null, "place": "Halina's shopping, then Igiełka"}
+  ],
+  "Sunday": [
+    {"time": "09:00", "pupil_id": null, "place": "the garage"}
+  ]
+}

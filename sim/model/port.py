@@ -88,6 +88,12 @@ class ModelPort:
             self._writers[self._fixed_path] = self._fixed_writer
 
     # -- targets ----------------------------------------------------------
+    def bind_writer(self, writer: LogWriter) -> None:
+        """Share one LogWriter with the caller so seq numbers never collide."""
+        self._fixed_writer = writer
+        self._fixed_path = writer.path
+        self._writers[writer.path] = writer
+
     def _log_path_for(self, fork_id: str, day: int) -> Path:
         if self._fixed_path is not None:
             return self._fixed_path
@@ -128,7 +134,11 @@ class ModelPort:
             raise ToolsRefused(forbidden)
 
         purposes = self.config.get("purposes", {})
-        purpose_config = purposes.get(purpose) or purposes.get("default")
+        purpose_config = (
+            purposes.get(purpose)
+            or purposes.get(purpose.split(".", 1)[0])
+            or purposes.get("default")
+        )
         if not purpose_config or "model" not in purpose_config:
             raise ValueError(f"no model purpose configured for {purpose!r}")
         merged = copy.deepcopy(purpose_config.get("params") or {})

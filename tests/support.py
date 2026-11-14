@@ -2,19 +2,26 @@
 
 from __future__ import annotations
 
+import json
+import shutil
 from pathlib import Path
 from typing import Any
 
-from sim.core import run, schema
+from sim.core import calendar, config as config_module, run, schema
+from sim.core.fsutil import write_json_atomic
+
+REPO = Path(__file__).resolve().parents[1]
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 
-def make_run_dir(base: Path, run_id: str = "t", budget: float = 1.0) -> Path:
+def make_run_dir(base: Path, run_id: str = "t", budget: float = 1.0,
+                 seed: str = "5eed0001") -> Path:
     root = base / run_id
     run.ensure_run_layout(root, forks=("S",))
     record = schema.new(
         "Run",
         run_id=run_id,
-        root_seed="5eed0001",
+        root_seed=seed,
         day1=run.DAY1,
         days=run.DAYS,
         versions=schema.new(
@@ -40,6 +47,65 @@ def make_run_dir(base: Path, run_id: str = "t", budget: float = 1.0) -> Path:
     return root
 
 
+def make_world_run(base: Path, run_id: str = "w", seed: str = "5eed0002",
+                   deck: Path | None = FIXTURES / "deck_b2.jsonl",
+                   people: Path | None = FIXTURES / "people",
+                   budget: float = 1.0) -> Path:
+    """A B2 fixture run: world_src data, a deck, one person, day-0 snapshot."""
+    root = make_run_dir(base, run_id=run_id, budget=budget, seed=seed)
+    world_dir = root / "world"
+    for name in ("timetable.json", "pupils.json", "feelings.txt"):
+        shutil.copyfile(REPO / "world_src" / name, world_dir / name)
+    shutil.copyfile(REPO / "config" / "default.json", world_dir / "config.json")
+    write_json_atomic(world_dir / "calendar.json", calendar.build_calendar(seed))
+    if deck is not None:
+        shutil.copyfile(deck, world_dir / "deck.jsonl")
+    if people is not None:
+        (world_dir / "people").mkdir(parents=True, exist_ok=True)
+        for path in sorted(people.glob("*.json")):
+            shutil.copyfile(path, world_dir / "people" / path.name)
+
+    from sim.world import day0
+    from sim.world.world import World
+
+    world = World.load(root)
+    record = run.read_run(root)
+    state = day0.initial_state(world, record["versions"])
+    errors = schema.validate("ForkState", state)
+    if errors:
+        raise AssertionError("; ".join(errors))
+    run.write_snapshot(run.fork_dir(root, "S"), 0, state)
+    return root
+
+
+def run_fake_day(root: Path, day: int, registry: dict[str, Any] | None = None,
+                 backend: Any = None):
+    """Run one fake day; return (state, backend)."""
+    from sim.core.log import LogWriter
+    from sim.day.runner import run_day
+    from sim.model.fake import FakeBackend
+    from sim.model.fake_day import day_registry
+    from sim.model.meter import CostMeter
+    from sim.model.port import ModelPort
+    from sim.world.world import World
+
+    world = World.load(root)
+    config, _ = config_module.load_run_config(root)
+    if backend is None:
+        backend = FakeBackend(config, registry or day_registry())
+    port = ModelPort(config, backend, meter=CostMeter(float("inf")),
+                     run_dir=root)
+    log = LogWriter(run.day_log_path(run.fork_dir(root, "S"), day))
+    state = run_day(root, "S", day, port, world, log=log)
+    return state, backend
+
+
+def log_entries(root: Path, day: int, fork_id: str = "S") -> list[dict[str, Any]]:
+    from sim.core.log import read_log
+
+    return read_log(run.day_log_path(run.fork_dir(root, fork_id), day))
+
+
 def all_log_entries(run_dir: Path) -> list[dict[str, Any]]:
     from sim.core.log import read_log
 
@@ -47,3 +113,8 @@ def all_log_entries(run_dir: Path) -> list[dict[str, Any]]:
     for path in sorted(run_dir.glob("forks/*/day-*.log.jsonl")):
         entries.extend(read_log(path))
     return entries
+
+
+def read_json(path: Path) -> Any:
+    with path.open("r", encoding="utf-8") as handle:
+        return json.load(handle)

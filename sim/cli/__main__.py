@@ -6,7 +6,7 @@ import argparse
 import sys
 from typing import Sequence
 
-from sim.cli import new_run, ping
+from sim.cli import new_run, ping, replay_day, run_day
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -16,6 +16,11 @@ def build_parser() -> argparse.ArgumentParser:
     new_run.add_arguments(new_parser)
     ping_parser = subparsers.add_parser("ping", help="one live DeepSeek call")
     ping.add_arguments(ping_parser)
+    run_parser = subparsers.add_parser("run-day", help="run one simulated day")
+    run_day.add_arguments(run_parser)
+    replay_parser = subparsers.add_parser(
+        "replay-day", help="replay a day from its log and compare bytes")
+    replay_day.add_arguments(replay_parser)
     return parser
 
 
@@ -26,6 +31,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return new_run.command(args)
     if args.command == "ping":
         return ping.command(args)
+    if args.command == "run-day":
+        return run_day.command(args)
+    if args.command == "replay-day":
+        return replay_day.command(args)
     parser.error(f"unknown command: {args.command}")
     return 2
 

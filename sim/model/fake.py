@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import inspect
 from typing import Any, Callable, Mapping
 
 from sim.model.pricing import price_usage
 from sim.model.types import Generation
 
-FakeFunction = Callable[[list[dict[str, Any]]], str]
+FakeFunction = Callable[..., str]
 
 
 def _words(messages: list[dict[str, Any]]) -> int:
@@ -45,10 +46,16 @@ class FakeBackend:
                  **_: Any) -> Generation:
         messages = request["messages"]
         function = self.registry.get(purpose)
+        if function is None and purpose.startswith("other."):
+            function = self.registry.get("other.<id>")
         if function is None:
             text = f"FAKE:{purpose}:{request_hash[:8]}"
         else:
-            text = function(messages)
+            parameters = inspect.signature(function).parameters
+            if "call_id" in parameters:
+                text = function(messages, call_id=call_id)
+            else:
+                text = function(messages)
             if not isinstance(text, str):
                 raise TypeError(f"fake function for {purpose!r} did not return text")
         usage = {

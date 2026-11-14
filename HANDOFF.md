@@ -6,6 +6,18 @@
 
 **Verified.** `py -3.11 -m unittest discover -s tests`: 74 pass. `py -3.11 -m sim new-run --runs-dir runs --seed 5eed0001 --budget 1 --run-id b1check2`, then `py -3.11 -m sim ping --run runs/b1check2`: one live Flash call logged, 4,500 nano-dollars, the key in no file.
 
+**State after the B2 review (2026-11-14).**
+- d1 data (10631c6) and the d2 deck (fc66766) are committed, with build-log rows.
+- B2 (the day) is reviewed and committed with `design/decisions-5.md` and the contracts edits. Opus fixed 2 findings (the verdict rule, the thin `feelings.txt`); `design/build-log.md` has the row and the notes for B3 to B5. 151 tests pass.
+- Next: B3 (the night) from `.ds/brief_b3.md`, then the core review by an Opus xhigh subagent, then B4.
+
+**Finished workers (2026-11-14).** Three dsh workers ran in the background, launched from the repo root:
+- `b2` (`.ds/brief_b2.md`): B2, the day. Review it against contracts 4 and 6 and I1, I2, I6, I10, I14, then commit, then a build-log row.
+- `d1` (`.ds/brief_d1.md`): `world_src/shelf.jsonl`, `radio.jsonl`, `noise.txt`, `ipip_bfas.json`, `check_data.py`. Read 30 items and the noise list whole.
+- `d2` (`.ds/brief_d2.md`): `world_src/deck.jsonl` (about 1,000 cards), `ids.json`, `pupils_arrivals.json`, `check_deck.py`. Read 30 cards.
+Each one's event stream is in `.ds/<tag>.jsonl`; follow up with `ds.py --name <tag> --session-id <id>`.
+- `design/decisions-5.md` settles prompts Part E (1, 3-5, 7-11), people.md P1-P10, and the model and thinking per purpose. Contracts got three edits from it: the I14 scope, the two new effect forms in 7.1 (in the forms `cards-people.md` uses), and the `tags` field in 7.1.
+
 **Facts for the next briefs.**
 - Code layout: `sim/<package>/`, tests in `tests/` (unittest), run `py -3.11 -m sim <cmd>`. State is plain JSON dicts; `sim/core/schema.py` validates every section-3 record.
 - Costs are integer nano-dollars (`cost_nusd`); contracts 3.11 and 3.13 say so.

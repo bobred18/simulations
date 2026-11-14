@@ -1,0 +1,219 @@
+"""The deterministic fake model for a whole day (contracts 12).
+
+The referee answers ``default``.  Every person purpose returns fixture prose in
+the format its parser expects; the output varies with a hash of the request so
+different days give different text.  The fake prose names no feeling.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from typing import Any, Callable
+
+OFFER_RE = re.compile(
+    r"^(notes|radio|shelf|phone|window|tv|computer|bed|"
+    r"project:[a-z0-9-]+|go:[a-z0-9-]+):",
+    re.MULTILINE,
+)
+
+WAKE_PROSE = (
+    "The kettle is on. I scrape the windscreen at the edge and put the bag by "
+    "the door. The fog sits over the yard until the light comes. I write two "
+    "lines on the pad and leave the pen across them.",
+    "The kitchen is cold. I put the water on and stand by the radiator while "
+    "it heats. The car starts at the second turn. I wipe the mirror and write "
+    "the first line of the day on the pad.",
+    "The alarm goes at five. I make coffee in the glass and take it to the "
+    "window. The street is wet and the lamps are still on. I put the pad in "
+    "the bag and the pen in my coat.",
+)
+WAKE_NOTES = (
+    "Marek's sandwiches are in the blue box. The gas man comes on Thursday. "
+    "Check the blue pot before I go.",
+    "Ring the office about the i20. Buy mints. The pad is nearly full.",
+    "The tin is on the shelf. Do not forget the belt for the Singer.",
+)
+
+ROUTINE_PROSE = (
+    "The yard is wet. The first one holds the wheel at the bottom and stops at "
+    "the cross on the bend. We go again. The clutch takes at the top and the "
+    "car is cold for the first hour. Then the next one, and the next.",
+    "Fog on the road out of town. I keep the radio off while the pupil drives. "
+    "Two hours in the yard, then the crossing and the roundabout. The car "
+    "smells of wet coats.",
+    "The morning goes in the car. One brakes late, one looks at the handbrake "
+    "when she lets it go. I say the same line four times and it lands on the "
+    "fourth. We stop at the cross on the bend at hour twenty.",
+)
+ROUTINE_WRITE = (
+    "Oliwia: hill start three times, one roll. Mirror when I say it.\n"
+    "The yard is wet and the clutch is high.",
+    "Mr Banaś: holds the wheel at the bottom. Stops at the cross without being "
+    "told.\nThe fog lifts by nine.",
+    "Mrs Teresa: left side again at the hospital roundabout. I put her in the "
+    "yard and walk round the car.",
+)
+
+EVENT_PROSE = (
+    "I stop the car by the gate and get out. The yard is full of leaves and the "
+    "tap is running. I stand there a moment, then take the thing inside and put "
+    "it on the bench. The cover comes off.",
+    "I hear it from the kitchen. I go out to the drive in my coat and look at "
+    "the car. The tyre is soft at the back. I get the pump from the garage and "
+    "do it there, in the cold, before I go in.",
+    "The office is warm. I put the paper on the desk and say what I came to "
+    "say. He looks at the drawer. I wait until he looks up again.",
+)
+
+SOCIAL_PROSE = (
+    "The light was on in the garage. I saw it from the kitchen window.",
+    "I heard the radio through the wall. It was on after nine again.",
+    "I have the belt on the bench. It came from the shop on Friday.",
+)
+OTHER_PROSE = (
+    "The radio is on. I am not doing anything with it.",
+    "I saw the car go out at seven. The yard is wet enough for it.",
+    "The kettle is on. You can come in if you want.",
+)
+
+LETTER_REPLY = (
+    "Kuba,\n\nThe Rio needs a clutch. Zbyszek says it will last the winter. "
+    "He said that about the last one.\n\nThere is a machine in the garage that "
+    "skips on thick cloth. I have not found it yet. I will write when it stops."
+    "\n\nThe phone works.\n\nDrive properly.\nD.",
+    "Kuba,\n\nThe Rio went through the fog to Mirogoszcz and back. The clutch "
+    "takes at the top. Mrs Teresa has her fifth exam on the 26th.\n\nThe "
+    "overlock is still on the bench. I moved the looper again.\n\nWork. Eat. "
+    "Sleep.\nD.",
+    "Kuba,\n\nYour letter came with the post. The tin is on the shelf. The "
+    "queue at the shop is longer than the queue at the roundabout.\n\nI have "
+    "the belt for the Singer. The rest waits.\n\nDrive properly.\nD.",
+)
+
+FREE_PROSE = (
+    "I put the kettle on and stand at the window. The street is empty. I take "
+    "the pad and write the day's line.",
+    "I take my coat off and put the bag by the door. The garage light is on "
+    "over the bench. I stand there a moment and then sit down.",
+    "The kitchen clock says ten past. I put the radio on low and take the "
+    "notebook out of the bag. The page is where I left it.",
+)
+
+JOURNAL_PROSE = (
+    "Wednesday. 8 hours. Rio. The fog came in at nine and the yard was wet. "
+    "Mr Banaś held the wheel at the bottom and stopped at the cross. Two "
+    "bowls at the bar, with the sausage. The overlock is still on the bench. "
+    "That's that.",
+    "Thursday. 9 hours. Rio. Mrs Teresa went wide at the hospital roundabout "
+    "again. I asked about the hour before. Bread and cheese, same as Friday. "
+    "So it is not the food. The window stays shut. Normal.",
+    "Friday. 6 hours. i20. Patryk left the seat back and a can under it. I put "
+    "the can on his diary. The clutch is lighter than the Rio's. The overlock "
+    "waited. We'll see.",
+)
+
+
+def _digest(messages: list[dict[str, Any]]) -> str:
+    data = json.dumps(messages, sort_keys=True, ensure_ascii=False,
+                      separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(data).hexdigest()
+
+
+def _variant(messages: list[dict[str, Any]], options: tuple[str, ...]) -> str:
+    digest = _digest(messages)
+    return options[int(digest[:8], 16) % len(options)]
+
+
+def _call_step(call_id: str) -> int:
+    try:
+        return int(call_id.split("/")[3])
+    except (IndexError, ValueError):
+        return 0
+
+
+def _wake(messages: list[dict[str, Any]], call_id: str = "") -> str:
+    return _variant(messages, WAKE_PROSE) + "\n\nNOTES:\n" + _variant(
+        messages, WAKE_NOTES)
+
+
+def _routine(messages: list[dict[str, Any]], call_id: str = "") -> str:
+    text = _variant(messages, ROUTINE_PROSE)
+    if _call_step(call_id) == 0:
+        text += "\n\nWRITE notebook-hours.md:\n" + _variant(messages, ROUTINE_WRITE)
+    return text
+
+
+def _event(messages: list[dict[str, Any]], call_id: str = "") -> str:
+    return _variant(messages, EVENT_PROSE)
+
+
+def _social(messages: list[dict[str, Any]], call_id: str = "") -> str:
+    text = _variant(messages, SOCIAL_PROSE)
+    if _call_step(call_id) >= 2:
+        text += "\nEND"
+    return text
+
+
+def _other(messages: list[dict[str, Any]], call_id: str = "") -> str:
+    text = _variant(messages, OTHER_PROSE)
+    if _call_step(call_id) >= 2:
+        text += "\nEND"
+    return text
+
+
+def _free(messages: list[dict[str, Any]], call_id: str = "") -> str:
+    text = "\n".join(
+        str(message.get("content", ""))
+        for message in messages
+        if message.get("role") == "user"
+    )
+    keys: list[str] = []
+    for match in OFFER_RE.finditer(text):
+        key = match.group(1)
+        if key not in keys:
+            keys.append(key)
+    step = _call_step(call_id)
+    if step >= 3 or not keys:
+        action = "bed"
+        prose = "I turn the light off and go up. The car is on the drive."
+    else:
+        action = next((key for key in keys if key != "bed"), "bed")
+        prose = _variant(messages, FREE_PROSE)
+    return prose + "\nACTION: " + action
+
+
+def _letter(messages: list[dict[str, Any]], call_id: str = "") -> str:
+    return _variant(messages, LETTER_REPLY)
+
+
+def _journal(messages: list[dict[str, Any]], call_id: str = "") -> str:
+    return _variant(messages, JOURNAL_PROSE)
+
+
+def _referee(messages: list[dict[str, Any]], call_id: str = "") -> str:
+    return "default"
+
+
+def day_registry() -> dict[str, Callable[..., str]]:
+    """Purpose -> fake function, for ``FakeBackend(config, day_registry())``."""
+    return {
+        "person.wake": _wake,
+        "person.routine": _routine,
+        "person.event": _event,
+        "person.social": _social,
+        "person.free": _free,
+        "person.letter": _letter,
+        "person.journal": _journal,
+        "other.<id>": _other,
+        "referee.event": _referee,
+        "referee.social": _referee,
+        "referee.free": _referee,
+        "referee.verdict": _referee,
+        "referee.project": _referee,
+        "referee.buy": _referee,
+    }
+
+
+__all__ = ["day_registry"]

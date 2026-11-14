@@ -186,6 +186,15 @@
   "cancellations": {
     "p_per_lesson": 0.06
   },
+  "cancel_p": 0.06,
+  "free_time": {
+    "base": 2,
+    "per_industriousness": 4,
+    "holiday_sunday_bonus": 2,
+    "maximum": 7,
+    "energy_cost": 0.08,
+    "stop_below": 0.15
+  },
   "arrivals": {
     "p_per_week_per_free_slot": 0.5
   },
@@ -278,6 +287,58 @@
           "type": "disabled"
         }
       }
+    },
+    "person.wake": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 1.0, "max_tokens": 300, "thinking": {"type": "disabled"}}
+    },
+    "person.routine": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 1.0, "max_tokens": 500, "thinking": {"type": "disabled"}}
+    },
+    "person.event": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 1.0, "max_tokens": 360, "thinking": {"type": "disabled"}}
+    },
+    "person.social": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 1.0, "max_tokens": 120, "thinking": {"type": "disabled"}}
+    },
+    "person.free": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 1.0, "max_tokens": 240, "thinking": {"type": "disabled"}}
+    },
+    "person.letter": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 1.0, "max_tokens": 700, "thinking": {"type": "disabled"}}
+    },
+    "person.journal": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 1.0, "max_tokens": 1000, "thinking": {"type": "disabled"}}
+    },
+    "other": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 1.0, "max_tokens": 160, "thinking": {"type": "disabled"}}
+    },
+    "referee": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 0.0, "max_tokens": 40, "thinking": {"type": "disabled"}}
+    },
+    "referee.event": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 0.0, "max_tokens": 10, "thinking": {"type": "disabled"}}
+    },
+    "referee.social": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 0.0, "max_tokens": 40, "thinking": {"type": "disabled"}}
+    },
+    "referee.free": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 0.0, "max_tokens": 10, "thinking": {"type": "disabled"}}
+    },
+    "referee.verdict": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 0.0, "max_tokens": 10, "thinking": {"type": "disabled"}}
     }
   }
 }

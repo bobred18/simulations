@@ -1,0 +1,255 @@
+"""Event selection (7.3) and the social cast (7.8)."""
+
+from __future__ import annotations
+
+from datetime import date as date_type, timedelta
+from typing import Any, Mapping
+
+from sim.core import run
+
+KIND_TO_CARD = {"personal": "P", "social": "S", "world": "W"}
+
+
+def _weekday(day: int) -> str:
+    return (date_type.fromisoformat(run.DAY1) + timedelta(days=day - 1)).strftime("%A")
+
+
+def _log_note(log: Any, day: int, payload: dict[str, Any], beat: str = "plan") -> None:
+    if log is not None:
+        log.write(day, beat, 0, "note", payload)
+
+
+def needs_hold(card: Mapping[str, Any], state: Mapping[str, Any], day: int,
+               log: Any = None, beat: str = "plan", step: int = 0) -> bool:
+    """B2 supports flag/value and weekday only; B4 replaces this."""
+    for predicate in card.get("needs") or []:
+        if not isinstance(predicate, dict):
+            _log_note(log, day, {"unsupported_needs": predicate,
+                                 "card": card.get("id")}, beat)
+            return False
+        keys = set(predicate)
+        if keys == {"flag", "value"}:
+            if state["person"]["flags"].get(predicate["flag"]) != predicate["value"]:
+                return False
+        elif keys == {"weekday"}:
+            weekdays = predicate["weekday"]
+            if isinstance(weekdays, str):
+                weekdays = [weekdays]
+            names = {str(item).lower() for item in weekdays}
+            today = _weekday(day)
+            if today.lower() not in names and today[:3].lower() not in names:
+                return False
+        else:
+            if log is not None:
+                log.write(day, beat, step, "note", {
+                    "unsupported_needs": predicate,
+                    "card": card.get("id"),
+                })
+            return False
+    return True
+
+
+def window_holds(card: Mapping[str, Any], day: int) -> bool:
+    window = card.get("window") or {}
+    if not window:
+        return True
+    if "from_day" in window and day < int(window["from_day"]):
+        return False
+    if "to_day" in window and day > int(window["to_day"]):
+        return False
+    weekdays = window.get("weekdays") or []
+    if weekdays:
+        today = _weekday(day)
+        names = {str(item).lower() for item in weekdays}
+        if today.lower() not in names and today[:3].lower() not in names:
+            return False
+    return True
+
+
+def card_eligible(card: Mapping[str, Any], state: Mapping[str, Any], day: int,
+                  log: Any = None) -> bool:
+    if not window_holds(card, day):
+        return False
+    use = state.get("deck_use", {}).get(card["id"], {})
+    max_uses = card.get("max_uses")
+    if max_uses is not None and int(use.get("uses", 0)) >= int(max_uses):
+        return False
+    cooldown = int(card.get("cooldown_days", 0) or 0)
+    if cooldown > 0 and "last_day" in use and day - int(use["last_day"]) < cooldown:
+        return False
+    return needs_hold(card, state, day, log)
+
+
+def _weight(card: Mapping[str, Any], world: Any, state: Mapping[str, Any],
+            day: int) -> float:
+    """card.weight, halved for each recent card that shares a tag (7.3)."""
+    tags = {str(tag) for tag in (card.get("tags") or [])}
+    same = 0
+    if tags:
+        recent: set[str] = set()
+        for card_id, use in state.get("deck_use", {}).items():
+            last = use.get("last_day")
+            if last is None:
+                continue
+            gap = day - int(last)
+            if 0 <= gap <= 7:
+                recent.add(card_id)
+        for card_id in recent:
+            shown = world.deck_by_id.get(card_id)
+            if shown is None:
+                continue
+            shown_tags = {str(tag) for tag in (shown.get("tags") or [])}
+            if tags & shown_tags:
+                same += 1
+    return float(card.get("weight", 0) or 0) * (0.5 ** same)
+
+
+def select_event(world: Any, state: Mapping[str, Any], day: int, diet: str,
+                 draws: Any, log: Any = None) -> str | None:
+    """The three 7.3 draw lines; returns the event card id or None."""
+    if not world.deck:
+        return None
+    config = world.config
+    p_event = float(config.get("P_EVENT", {}).get(diet, 0.6))
+    u_is = draws.life(f"events:{day}:is", "event is", beat="plan", step=0)
+    if u_is >= p_event:
+        return None
+    kind_weights = dict(config.get("KIND_WEIGHTS", {}).get(diet, {}))
+    if not kind_weights:
+        return None
+    u_kind = draws.life(f"events:{day}:kind", "event kind", beat="plan", step=0)
+    first_kind = draws.choose(kind_weights, u_kind)
+    order = [first_kind] + [
+        kind for kind in config.get("KIND_ORDER", ["personal", "social", "world"])
+        if kind != first_kind
+    ]
+    u_card = draws.life(f"events:{day}:card", "event card", beat="plan", step=0)
+    for kind in order:
+        wanted = KIND_TO_CARD.get(kind)
+        if wanted is None:
+            continue
+        eligible = [
+            card for card in world.deck
+            if card.get("kind") == wanted and card.get("beat") == "event"
+            and card_eligible(card, state, day, log)
+        ]
+        if not eligible:
+            _log_note(log, day, {"no_eligible_event_kind": kind})
+            continue
+        weights = {card["id"]: _weight(card, world, state, day) for card in eligible}
+        weights = {key: value for key, value in weights.items() if value > 0}
+        if not weights:
+            _log_note(log, day, {"no_weighted_event_kind": kind})
+            continue
+        return draws.choose(weights, u_card)
+    return None
+
+
+def _available(person: Mapping[str, Any], day: int, world: Any) -> bool:
+    availability = person.get("availability") or {}
+    weekday = world.weekday(day)
+    short = weekday[:3]
+    if isinstance(availability, dict):
+        if not availability:
+            return False
+        for key in ("every_day", "daily", "always"):
+            if availability.get(key):
+                return True
+        for key, value in availability.items():
+            if str(key).lower() in (weekday.lower(), short.lower()) and value:
+                return True
+        for key in ("weekdays", "days"):
+            values = availability.get(key)
+            if isinstance(values, str):
+                values = [values]
+            if isinstance(values, list):
+                names = {str(item).lower() for item in values}
+                if weekday.lower() in names or short.lower() in names:
+                    return True
+        return False
+    if isinstance(availability, list):
+        names = {str(item).lower() for item in availability}
+        return weekday.lower() in names or short.lower() in names
+    return False
+
+
+def _dial(person: Mapping[str, Any], name: str, default: float) -> float:
+    value = float((person.get("dials") or {}).get(name, default))
+    if value > 1.0:
+        value /= 100.0
+    return max(0.0, min(1.0, value))
+
+
+def select_social(world: Any, state: Mapping[str, Any], day: int,
+                  draws: Any, log: Any = None) -> dict[str, Any] | None:
+    if not world.people:
+        return None
+    enthusiasm = float(state["person"]["dials"].get("enthusiasm", 28))
+    p = 0.45 + 0.6 * enthusiasm / 100.0
+    u = draws.life(f"social:{day}:is", "social is", beat="social", step=0)
+    if u >= p:
+        return None
+    available = [
+        person_id for person_id, person in world.people.items()
+        if _available(person, day, world)
+    ]
+    if not available:
+        return None
+    assertiveness = float(state["person"]["dials"].get("assertiveness", 70)) / 100.0
+    weights: dict[str, float] = {}
+    for person_id in available:
+        person = world.people[person_id]
+        relationship = state["person"]["relationships"].get(person_id, {})
+        unresolved = len(relationship.get("unresolved", []))
+        open_wants = sum(
+            1 for want in person.get("wants", [])
+            if state["others"].get(person_id, {}).get("wants", {}).get(want["id"]) == "open"
+        )
+        weights[person_id] = (
+            1.0 + unresolved * assertiveness
+            + open_wants * _dial(person, "assertiveness", 0.5)
+        )
+    who = draws.choose(weights, draws.life(
+        f"social:{day}:who", "social who", beat="social", step=0))
+    relationship = state["person"]["relationships"].get(who, {})
+    opens = (
+        bool(relationship.get("unresolved"))
+        and float(relationship.get("tension", 0.0)) >= 0.3
+        and draws.life(f"social:{day}:opens", "social opener",
+                       beat="social", step=0) < assertiveness
+    )
+    if opens:
+        opener = "she speaks first"
+    else:
+        person = world.people[who]
+        open_want = next(
+            (want.get("text", want["id"]) for want in person.get("wants", [])
+             if state["others"].get(who, {}).get("wants", {}).get(want["id"]) == "open"),
+            "they speak first",
+        )
+        opener = open_want
+    person = world.people[who]
+    return {
+        "who": who,
+        "opener": opener,
+        "where": person.get("where") or person.get("role") or "the street",
+        "when": "the evening",
+    }
+
+
+def withdrawal(state: Mapping[str, Any], day: int, draws: Any,
+               config: Mapping[str, Any]) -> bool:
+    p = float(state["person"]["dials"].get("withdrawal", 60)) / 100.0
+    u = draws.life(f"withdraw:{day}", "withdrawal", beat="social", step=0)
+    return u < p
+
+
+__all__ = [
+    "KIND_TO_CARD",
+    "card_eligible",
+    "needs_hold",
+    "select_event",
+    "select_social",
+    "window_holds",
+    "withdrawal",
+]
