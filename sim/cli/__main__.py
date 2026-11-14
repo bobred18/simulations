@@ -6,7 +6,7 @@ import argparse
 import sys
 from typing import Sequence
 
-from sim.cli import fork, new_run, ping, replay_day, run_day
+from sim.cli import fork, new_run, ping, replay_day, run_day, scan
 from sim.world import build_src
 
 
@@ -25,6 +25,9 @@ def build_parser() -> argparse.ArgumentParser:
     fork_parser = subparsers.add_parser(
         "fork", help="start a fork from a parent's saved day")
     fork.add_arguments(fork_parser)
+    scan_parser = subparsers.add_parser(
+        "scan", help="scan a fork's requests for I12 and I13 hits")
+    scan.add_arguments(scan_parser)
     build_parser = subparsers.add_parser(
         "build-src", help="rebuild world_src from the design files")
     build_src.add_arguments(build_parser)
@@ -44,6 +47,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return replay_day.command(args)
     if args.command == "fork":
         return fork.command(args)
+    if args.command == "scan":
+        return scan.command(args)
     if args.command == "build-src":
         return build_src.command(args)
     parser.error(f"unknown command: {args.command}")

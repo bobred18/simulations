@@ -8,16 +8,54 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from sim.core import config as config_module
-from sim.core import draws as draws_module
+from sim.core import canon, draws as draws_module
 from sim.core import run, schema
 from sim.day import stub_templates, templates
+from sim.world import day0
 from sim.world import deck as deck_module
+from sim.world import triggers as triggers_module
+
+# Every purpose the code calls.  A real world/prompts.json must hold them all
+# (B4b choice 1); a fixture world without prompts.json uses the stub registry.
+CALLED_PURPOSES = (
+    "person.wake",
+    "person.routine",
+    "person.event",
+    "person.social",
+    "person.free",
+    "person.letter",
+    "person.journal",
+    "other.<id>",
+    "referee.event",
+    "referee.social",
+    "referee.free",
+    "referee.verdict",
+    "fragmenter",
+    "dream.strip",
+    "dream.recombine",
+    "others.advance",
+)
 
 # ``fx_overlock_buyer`` names Mrs Fabiś, who has no OtherFile, pupil record or
 # town-index entry.  The design spells her name but the mined ids file omits
 # her; keep the card and count her as known so the loader is still the gate for
 # every other people id.
 CARD_ONLY_PEOPLE = frozenset({"fabis"})
+
+
+def identity_bundle_hash(world: "World") -> str:
+    """The hash of the static identity bundle (contracts 3.2, I10).
+
+    It covers the identity card, the voice sample, the seed memories as
+    written and the day-0 dials.  None of the four may change inside a run.
+    """
+    payload = {
+        "identity": world.identity_slot_text(),
+        "voice": world.voice_slot_text(),
+        "seed_memories": world.seed_memories,
+        "dials": dict(day0.DIALS),
+    }
+    return canon.canonical_hash(payload)
 
 
 def _read_json(path: Path) -> Any:
@@ -54,7 +92,8 @@ class World:
                  seed_memories: list[dict[str, Any]] | None = None,
                  noise: list[str] | None = None,
                  arrival_pupils: list[dict[str, Any]] | None = None,
-                 known_people: set[str] | None = None):
+                 known_people: set[str] | None = None,
+                 triggers: dict[str, dict[str, list[dict[str, Any]]]] | None = None):
         self.run_dir = Path(run_dir)
         self.run_record = run_record
         self.root_seed = str(run_record["root_seed"])
@@ -81,6 +120,8 @@ class World:
         self.known_people.update(CARD_ONLY_PEOPLE)
         self.known_people.add("jakub")
         self.prompts = prompts
+        self.triggers = dict(triggers or {})
+        self.trigger_index = triggers_module.build_index(people, self.triggers)
         self.letters = letters
         self.seed_memories = list(seed_memories or [])
         self.noise = list(noise or [])
@@ -169,6 +210,10 @@ class World:
                 people[person["id"]] = person
 
         prompts = cls._load_prompts(world_dir / "prompts.json")
+        triggers_table: dict[str, dict[str, list[dict[str, Any]]]] = {}
+        triggers_path = world_dir / "triggers.json"
+        if triggers_path.is_file():
+            triggers_table = triggers_module.load_triggers(triggers_path, people)
         letters: dict[str, str] = {}
         letters_dir = world_dir / "letters"
         if letters_dir.is_dir():
@@ -197,7 +242,8 @@ class World:
                     timetable=timetable, pupils=pupils, feelings=feelings,
                     deck=deck, people=people, prompts=prompts, letters=letters,
                     seed_memories=seed_memories, noise=noise,
-                    arrival_pupils=arrival_pupils, known_people=known_people)
+                    arrival_pupils=arrival_pupils, known_people=known_people,
+                    triggers=triggers_table)
         errors = deck_module.validate_cards(deck, world)
         if errors:
             raise deck_module.DeckError(errors)
@@ -205,22 +251,45 @@ class World:
 
     @staticmethod
     def _load_prompts(path: Path) -> dict[str, Any]:
-        stub = stub_templates.STUB_PROMPTS
-        prompts: dict[str, Any] = {
-            "slots": dict(stub["slots"]),
-            "blocks": dict(stub["blocks"]),
-            "purposes": {key: dict(value) for key, value in stub["purposes"].items()},
-        }
         if not path.is_file():
-            return prompts
+            return {
+                "slots": dict(stub_templates.STUB_PROMPTS["slots"]),
+                "blocks": dict(stub_templates.STUB_PROMPTS["blocks"]),
+                "purposes": {key: dict(value)
+                             for key, value in stub_templates.STUB_PROMPTS["purposes"].items()},
+                "lines": {group: dict(values)
+                          for group, values in stub_templates.STUB_PROMPTS["lines"].items()},
+            }
         data = _read_json(path)
-        for key in ("slots", "blocks"):
-            if isinstance(data.get(key), dict):
-                prompts[key].update(data[key])
-        if isinstance(data.get("purposes"), dict):
-            for purpose, spec in data["purposes"].items():
-                prompts["purposes"][purpose] = dict(spec)
+        if not isinstance(data, dict):
+            raise ValueError(f"{path}: expected an object")
+        prompts: dict[str, Any] = {
+            "slots": dict(data.get("slots") or {}),
+            "blocks": dict(data.get("blocks") or {}),
+            "purposes": dict(data.get("purposes") or {}),
+        }
+        # The lines are the Part B wordings the day reads; a fixture prompts
+        # file may leave them out, so the stub copies stay as the fallback.
+        lines = {group: dict(values)
+                 for group, values in stub_templates.STUB_PROMPTS["lines"].items()}
+        for group, values in (data.get("lines") or {}).items():
+            if not isinstance(values, dict):
+                raise ValueError(f"{path}: lines.{group} must be an object")
+            lines.setdefault(group, {}).update(values)
+        prompts["lines"] = lines
+        missing = [purpose for purpose in CALLED_PURPOSES
+                   if purpose not in prompts["purposes"]]
+        if missing:
+            raise ValueError(
+                f"{path}: missing purpose(s) the code calls: " + ", ".join(missing))
         return prompts
+
+    def line(self, group: str, key: str) -> str:
+        """One of the Part B wordings (gate, mood, re-ask)."""
+        value = (self.prompts.get("lines") or {}).get(group, {}).get(key)
+        if value:
+            return str(value)
+        return str(stub_templates.STUB_PROMPTS["lines"][group][key])
 
     # -- prompts ---------------------------------------------------------
     def prompt_spec(self, purpose: str) -> dict[str, Any]:

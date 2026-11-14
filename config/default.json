@@ -187,6 +187,15 @@
     "p_per_lesson": 0.06
   },
   "cancel_p": 0.06,
+  "others": {
+    "mood_step": 0.1
+  },
+  "letters": {
+    "cards": {
+      "fx_letter_1": "day-06",
+      "fx_letter_2": "day-20"
+    }
+  },
   "free_time": {
     "base": 2,
     "per_industriousness": 4,
@@ -374,6 +383,10 @@
       "model": "deepseek-flash",
       "params": {"temperature": 1.0, "max_tokens": 160, "thinking": {"type": "disabled"}}
     },
+    "other.<id>": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 1.0, "max_tokens": 160, "thinking": {"type": "disabled"}}
+    },
     "referee": {
       "model": "deepseek-flash",
       "params": {"temperature": 0.0, "max_tokens": 40, "thinking": {"type": "disabled"}}
@@ -394,17 +407,29 @@
       "model": "deepseek-flash",
       "params": {"temperature": 0.0, "max_tokens": 10, "thinking": {"type": "disabled"}}
     },
+    "referee.project": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 0.0, "max_tokens": 20, "thinking": {"type": "disabled"}}
+    },
+    "referee.buy": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 0.0, "max_tokens": 10, "thinking": {"type": "disabled"}}
+    },
     "fragmenter": {
       "model": "deepseek-flash",
       "params": {"temperature": 0, "max_tokens": 1600, "thinking": {"type": "disabled"}}
     },
     "dream.strip": {
       "model": "deepseek-flash",
-      "params": {"temperature": 0, "max_tokens": 600, "thinking": {"type": "disabled"}}
+      "params": {"temperature": 0, "max_tokens": 80, "thinking": {"type": "disabled"}}
     },
     "dream.recombine": {
       "model": "deepseek-flash",
       "params": {"temperature": 1.5, "max_tokens": 300, "thinking": {"type": "disabled"}}
+    },
+    "others.advance": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 0.7, "max_tokens": 80, "thinking": {"type": "disabled"}}
     }
   }
 }

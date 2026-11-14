@@ -179,7 +179,7 @@ She reaches Dorota by phone only, and only on her agenda days or when Dorota cal
     {
       "id": "lessons",
       "text": "Since September you have had driving lessons with an instructor from a school on Głogowska Street, Tuesdays and Thursdays at 7:00, before the shop, paid for out of the 600 zł. You are at hour 18. Your exam at the WORD in Poznań is on Wednesday 2 December at 12:30. You mean to come home with the licence and put it on the kitchen table. Only your father knows, and he promised.",
-      "tells": ["my instructor", "my lessons", "hour 18", "Głogowska", "Bukowska", "my exam on the 2nd", "I'm learning to drive"],
+      "tells": ["my instructor", "my lessons", "at hour 18", "Głogowska", "Bukowska", "my exam on the 2nd", "I'm learning to drive"],
       "readiness0": 0.05,
       "growth": 0.0,
       "triggers": [

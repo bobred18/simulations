@@ -9,6 +9,7 @@ PLAN session 5 asks for the trial's numbers (VISION 18): findings per review, br
 | B3 the night | `.ds/brief_b3.md` | 25 min | 622k / 198k / 50.7M | 218 pass (219 after review) | 1 | no | Opus, about 60 lines |
 | Core review | Opus xhigh subagent | 20 min (Claude) | 195k subagent tokens, 145 tool uses | 219 pass | 20: 1 blocker, 4 major, 9 minor, 6 nits | no | dsh `fixcore` (`.ds/brief_fixcore.md`, 16 min, 150k / 67k / 12.6M): 12 findings, 237 pass; Opus: 4 in contract wording; 5 carried to B4, 1 to B7 |
 | B4a the world, part 1 | `.ds/brief_b4a.md` | 34 min | 566k / 195k / 57.3M | 287 pass | 0 to fix; 3 notes (below) | no | none |
+| B4b the world, part 2 | `.ds/brief_b4b.md` | 38 min | 632k / 177k / 63.5M | 388 pass | 1 to fix (data, by Opus); 4 notes (below) | no | none |
 
 ## B1 review findings (2026-11-14)
 
@@ -93,3 +94,9 @@ Opus checked: diff stat inside the allowed files; 287 tests pass (rerun, 157 s);
 - Constraints with no plan change (TEXT_ONLY): `back_bad`, `yard_closed`, `roadworks_poznanska`, `overlock_claimed`. Their text still reaches the `consequences` slot. `phone_broken` maps to `no_phone`.
 - `fabis` is a card-only person (`CARD_ONLY_PEOPLE` in `sim/world/world.py`): she has no people file. The flag `zb_lecture_given` is read by a card and set by none, so that card logs `not_applicable`. Booked one-off lessons are never cancelled.
 
+## B4b review notes (2026-11-14)
+
+- **Fixed by Opus:** Weronika's tell `hour 18` (people.md §3) also matched the pupils slot's `(hour 18)` for Mr Banaś on day 6, so `sim scan` failed on S. The tell is now `at hour 18`; build-src rebuilt `world_src/people/weronika.json`. Fresh run b4b2 (seed 5eed0007, S 1-10, A from 7, 8-10): `sim scan` 0 hits on S and A; replays S 6, S 10, A 10 OK; 388 tests pass.
+- I12 matches tells as whole words: as substrings, the identity card's "the other instructor" would contain "her instructor". Accepted.
+- Prompt wording the worker added: the revealed-secret line "She knows this now." in `o_state` (I14 clean), and the letter slot names the weekday of delivery. `max_tokens` added for `other.<id>` 160, `referee.project` 20, `referee.buy` 10, `others.advance` 80; `dream.strip` 600 -> 80 (2 x limit_words).
+- `forbidden.txt` (26 lines, read whole) and `triggers.json` (32 triggers, 34 alternatives, 0 unmapped, read whole) accepted. Their memory fragments use kind `said` (salience 2, stability 8). `KNOWN_I14_HITS` is empty.

@@ -1,0 +1,120 @@
+{
+  "bogusia.lease": {
+    "agenda:birthday": [
+      {"kind": "agenda", "label": "birthday"}
+    ],
+    "she asks why the shop is so quiet or what Bogusia will do": [
+      {"kind": "asked_about", "id": "asked_about:bogusia.shop", "label": "she asks why the shop is so quiet or what Bogusia will do"}
+    ],
+    "she comes to the party": [
+      {"kind": "option", "card": "fx_party", "option": "goes"}
+    ]
+  },
+  "bogusia.overlock_sold": {
+    "agenda:deadline passed with the overlock not solved": [
+      {"kind": "agenda", "label": "deadline", "needs": ["project:overlock!=solved"]}
+    ],
+    "outcome:project.overlock = solved": [
+      {"kind": "project", "id": "overlock", "status": "solved"}
+    ],
+    "she comes to the party": [
+      {"kind": "option", "card": "fx_party", "option": "goes"}
+    ],
+    "she tells Bogusia it will not be ready by the 1st": [
+      {"kind": "asked_about", "id": "asked_about:bogusia.overlock_ready", "label": "she tells Bogusia it will not be ready by the 1st"}
+    ]
+  },
+  "marek.hanover": {
+    "a social beat in person with him of 2 or more exchanges and no friction_aloud": [
+      {"kind": "scene", "who": "marek", "in_person": true, "min_exchanges": 2, "without": "friction_aloud"}
+    ],
+    "agenda:leave_request": [
+      {"kind": "agenda", "label": "leave_request"}
+    ],
+    "outcome:granted:garage": [
+      {"kind": "outcome", "id": "granted:garage"}
+    ],
+    "she asks him about the end of the night shift, his pay or the plant": [
+      {"kind": "asked_about", "id": "asked_about:marek.night_shift", "label": "she asks him about the end of the night shift, his pay or the plant"}
+    ]
+  },
+  "marek.weronika_lessons": {
+    "agenda:weronika.exam = pass": [
+      {"kind": "agenda", "label": "weronika.exam", "result": "pass"}
+    ],
+    "secret_told:weronika.lessons": [
+      {"kind": "secret_told", "secret": "weronika.lessons"}
+    ],
+    "she asks him straight whether Weronika is learning to drive": [
+      {"kind": "asked_about", "id": "asked_about:marek.weronika_learning", "label": "she asks him straight whether Weronika is learning to drive"}
+    ]
+  },
+  "rysiek.hands": {
+    "outcome:rs_coal.helps": [
+      {"kind": "option", "card": "rs_coal", "option": "helps"}
+    ],
+    "secret_told:rysiek.manual": [
+      {"kind": "secret_told", "secret": "rysiek.manual"}
+    ],
+    "she asks him to set the looper himself": [
+      {"kind": "asked_about", "id": "asked_about:rysiek.set_looper", "label": "she asks him to set the looper himself"}
+    ]
+  },
+  "rysiek.manual": {
+    "outcome:asked:be_asked": [
+      {"kind": "outcome", "id": "asked:be_asked"}
+    ],
+    "outcome:granted:grinder": [
+      {"kind": "outcome", "id": "granted:grinder"}
+    ],
+    "outcome:rs_coal.helps": [
+      {"kind": "option", "card": "rs_coal", "option": "helps"}
+    ],
+    "she shows him the test strip or brings him into the garage": [
+      {"kind": "asked_about", "id": "asked_about:rysiek.test_strip", "label": "she shows him the test strip or brings him into the garage"}
+    ]
+  },
+  "teresa.cataract": {
+    "agenda:teresa.exam = fail": [
+      {"kind": "agenda", "label": "teresa.exam", "result": "fail"}
+    ],
+    "agenda:yard_walkround (day 3, if she puts her in the yard and walks round the car)": [
+      {"kind": "agenda", "label": "yard_walkround"}
+    ],
+    "she asks about Teresa's eyes or her sight": [
+      {"kind": "asked_about", "id": "asked_about:teresa.eyes", "label": "she asks about Teresa's eyes or her sight"}
+    ]
+  },
+  "teresa.son": {
+    "agenda:teresa.exam = fail": [
+      {"kind": "agenda", "label": "teresa.exam", "result": "fail"}
+    ]
+  },
+  "weronika.lessons": {
+    "agenda:weronika.exam = pass": [
+      {"kind": "agenda", "label": "weronika.exam", "result": "pass"}
+    ],
+    "outcome:apology_her": [
+      {"kind": "outcome", "id": "apology_her"}
+    ],
+    "she asks straight whether Weronika is driving or learning": [
+      {"kind": "asked_about", "id": "asked_about:weronika.learning", "label": "she asks straight whether Weronika is driving or learning"}
+    ]
+  },
+  "zbigniew.sale": {
+    "agenda:visit": [
+      {"kind": "agenda", "label": "visit"}
+    ],
+    "outcome:granted:lectures or outcome:granted:saturdays": [
+      {"kind": "outcome", "id": "granted:lectures"},
+      {"kind": "outcome", "id": "granted:saturdays"}
+    ],
+    "outcome:p1.takes or outcome:p1.takes_silent": [
+      {"kind": "option", "card": "p1", "option": "takes"},
+      {"kind": "option", "card": "p1", "option": "takes_silent"}
+    ],
+    "she asks him about Auto-Lider or the white car": [
+      {"kind": "asked_about", "id": "asked_about:zbigniew.auto_lider", "label": "she asks him about Auto-Lider or the white car"}
+    ]
+  }
+}

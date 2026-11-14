@@ -6,7 +6,12 @@ Put the frozen world inputs here, mirroring the `world/` layout in
 - `deck.jsonl`, `cards.json`, `index.json`, `pupils.json`, `people/<id>.json`
 - `letters/day-06.md`, `letters/day-20.md`
 - `shelf.jsonl`, `radio.jsonl`, `noise.txt`, `prompts.json`
-- `feelings.txt`, `forbidden.txt`
+- `feelings.txt`, `forbidden.txt`, `triggers.json`
+
+`prompts.json` is written by `build-src` from `design/prompts.md` and
+`design/seed-person.md` section 6 (B4b). `triggers.json` maps every secret
+trigger of the people files to its structured alternatives (B4b);
+`forbidden.txt` holds the harness-only phrases the I12 scan refuses.
 
 `py -3.11 -m sim new-run` copies every file under this folder into
 `runs/<run_id>/world/`, adds `config/default.json` as `world/config.json`, and

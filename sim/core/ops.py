@@ -30,6 +30,7 @@ FORMULA_CAUSES = frozenset({
     "body_night",
     "closeness_drift",
     "consequence_tick",
+    "contact",
     "decay_memory",
     "decay_tension",
     "dream",
@@ -37,7 +38,10 @@ FORMULA_CAUSES = frozenset({
     "file_write",
     "fragmenter",
     "mood_night",
+    "others_advance",
     "recall",
+    "secret_growth",
+    "secret_trigger",
     "skill_practice",
     "verdict",
 })

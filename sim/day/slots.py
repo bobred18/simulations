@@ -8,6 +8,7 @@ maximum in words: over it, whole items are dropped, lowest score first.
 from __future__ import annotations
 
 import calendar as calendar_module
+import math
 from datetime import date as date_type, timedelta
 from typing import Any, Iterable, Mapping
 
@@ -30,6 +31,9 @@ BUDGET = {
     "letter": 1000,
     "conversation": 400,
     "files": 150,
+    "o_state": 220,
+    "o_memory": 300,
+    "scene": 60,
 }
 
 BEAT_WORDS = {
@@ -179,7 +183,7 @@ def today(state: Mapping[str, Any], plan: Mapping[str, Any], world: Any,
     woke = _clock_words(body["woke_at"])
     if journal:
         hours = _number(body["hours_driven"])
-        car = "the i20" if state["person"]["flags"].get("rio_ok") is False else "the Rio"
+        car = _car(plan)
         parts = [f"{head}, {clock}. {weather}"]
         if body["hours_driven"] > 0:
             parts.append(f"{hours} hours of lessons, in {car}.")
@@ -192,6 +196,21 @@ def today(state: Mapping[str, Any], plan: Mapping[str, Any], world: Any,
             f"It is {clock}."
         )
     return fit_items([(1.0, text)], BUDGET["today"])
+
+
+def _car(plan: Mapping[str, Any]) -> str:
+    """The car she taught in today (E8), decided by the plan alone.
+
+    A routine block marked ``car: i20`` or the ``no_rio`` constraint means the
+    i20; otherwise she had the Rio.  The ``rio_ok`` flag is not consulted: the
+    plan is the B4a record of which car the lessons used.
+    """
+    for block in plan.get("routine", []) or []:
+        if isinstance(block, Mapping) and block.get("car") == "i20":
+            return "the i20"
+    if "no_rio" in (plan.get("constraints") or []):
+        return "the i20"
+    return "the Rio"
 
 
 def calendar(state: Mapping[str, Any], plan: Mapping[str, Any], world: Any,
@@ -449,9 +468,117 @@ def letter(state: Mapping[str, Any], world: Any, plan: Mapping[str, Any],
     text = world.letter_text(record.get("id", ""))
     if not text:
         return ""
-    when = when_words(int(record["delivered_day"]), day, plan["date"])
-    body = f"From Kuba. It came with the post {when}.\n\n{text}"
+    # B.1: "From Kuba. It came with the post on {relative day}."  The relative
+    # day is the weekday it came, in words.
+    delivered = int(record["delivered_day"])
+    when = when_words(delivered, day, plan["date"])
+    if when in ("today", "yesterday") or " days ago" in when:
+        try:
+            when = _as_date(plan["date"]).strftime("%A")
+        except (TypeError, ValueError):
+            pass
+    body = f"From Kuba. It came with the post on {when}.\n\n{text}"
     return fit_items([(1.0, body)], BUDGET["letter"])
+
+
+def agenda_text(item: Mapping[str, Any]) -> str:
+    """An agenda item without its ``agenda:<label>.`` prefix."""
+    text = str(item.get("what", ""))
+    if text.startswith("agenda:"):
+        body = text[len("agenda:"):]
+        marker = body.find(". ")
+        text = body[marker + 2:] if marker >= 0 else body
+    return text.strip()
+
+
+def _agenda_today(world: Any, person: Mapping[str, Any], day: int) -> str:
+    try:
+        date = world.date(day)
+    except (KeyError, IndexError):
+        return ""
+    for item in person.get("agenda", []) or []:
+        if item.get("date") == date:
+            return agenda_text(item)
+    return ""
+
+
+def other_state(state: Mapping[str, Any], world: Any, who: str, day: int,
+                gates: Mapping[str, str] | None = None) -> str:
+    """``o_state`` for ``other.<id>`` and ``others.advance`` (contracts 6.2)."""
+    person = (getattr(world, "people", {}) or {}).get(who)
+    other = (state.get("others") or {}).get(who)
+    if not person or not isinstance(other, dict):
+        return ""
+    items: list[tuple[float, str]] = []
+    score = 10.0
+    today_line = str(other.get("today") or "")
+    if today_line:
+        items.append((score, today_line))
+        score -= 0.1
+    mood = float(other.get("mood", 0.0))
+    if mood < -0.3:
+        items.append((score, world.line("mood", "below")))
+        score -= 0.1
+    elif mood > 0.3:
+        items.append((score, world.line("mood", "above")))
+        score -= 0.1
+    agenda = _agenda_today(world, person, day)
+    if agenda:
+        items.append((score, agenda))
+        score -= 0.1
+    for want in person.get("wants", []) or []:
+        if (other.get("wants") or {}).get(want["id"]) == "open":
+            items.append((score, str(want.get("text", want["id"]))))
+            score -= 0.1
+    for secret in person.get("secrets", []) or []:
+        secret_id = str(secret["id"])
+        secret_state = (other.get("secrets") or {}).get(secret_id)
+        if not isinstance(secret_state, dict):
+            continue
+        text = str(secret.get("text", "")).strip()
+        if secret_state.get("revealed_day") is not None:
+            items.append((score, text + "\nShe knows this now."))
+        else:
+            gate = (gates or {}).get(secret_id, "hide")
+            items.append((score, text + "\n" + world.line("gate", gate)))
+        score -= 1.0
+    return fit_items(items, BUDGET["o_state"])
+
+
+def other_memory(state: Mapping[str, Any], world: Any, who: str, day: int,
+                 plan: Mapping[str, Any] | None = None) -> str:
+    """``o_memory``: their seed memories of her and their own fragments.
+
+    Rendered like ``recall``: one paragraph each, a bracket in front with the
+    time in words.  At most 5, the most salient first; strength and decay as
+    for her (contracts 5, step 4) and seed stability as for seed memories.
+    """
+    person = (getattr(world, "people", {}) or {}).get(who)
+    other = (state.get("others") or {}).get(who)
+    if not person or not isinstance(other, dict):
+        return ""
+    config = getattr(world, "config", {}) or {}
+    stability_spec = config.get("seed_memory_stability") or {}
+    base = float(stability_spec.get("base_days", 400))
+    per = float(stability_spec.get("per_salience_days", 100))
+    entries: list[tuple[int, float, str]] = []
+    for seed in person.get("memory_of_her", []) or []:
+        salience = int(seed.get("salience", 1))
+        stability = base + per * salience
+        strength = math.exp(-max(0, day) / stability) if stability else 0.0
+        entries.append((salience, strength, f"(years ago) {seed.get('text', '')}"))
+    date = plan["date"] if plan else "2026-11-11"
+    for fragment in other.get("memory", []) or []:
+        text = str(fragment.get("text", "")).strip()
+        if not text:
+            continue
+        prefix = when_words(int(fragment.get("day", day)), day, date)
+        entries.append((int(fragment.get("salience", 1)),
+                        float(fragment.get("strength", 0.0)),
+                        f"({prefix}) {text}"))
+    entries.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    return fit_items([(10.0 - rank, text) for rank, (_s, _st, text) in
+                      enumerate(entries[:5])], BUDGET["o_memory"])
 
 
 def conversation(turns: Iterable[Mapping[str, Any]], scene: str = "",
@@ -496,6 +623,7 @@ __all__ = [
     "BUDGET",
     "CONTACT_WORDS",
     "active_consequences",
+    "agenda_text",
     "answer",
     "base_slots",
     "calendar",
@@ -508,6 +636,8 @@ __all__ = [
     "fit_items",
     "identity",
     "letter",
+    "other_memory",
+    "other_state",
     "people",
     "places",
     "preoccupations",

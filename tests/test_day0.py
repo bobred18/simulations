@@ -69,10 +69,17 @@ class Day0Tests(unittest.TestCase):
         for pupil in self.state["pupils"].values():
             self.assertEqual(pupil["status"], "active")
 
-    def test_identity_hash_is_the_rendered_identity_slot(self) -> None:
-        digest = canon.sha256_hex(self.world.identity_slot_text().encode("utf-8"))
+    def test_identity_hash_is_the_identity_bundle(self) -> None:
+        from sim.world.world import identity_bundle_hash
+
+        digest = identity_bundle_hash(self.world)
         self.assertEqual(self.state["person"]["identity_hash"], digest)
         self.assertEqual(len(digest), 64)
+        # The bundle covers the identity and voice slots, the seed memories
+        # and the day-0 dials (contracts 3.2, B4b choice 2).
+        self.assertNotEqual(
+            digest,
+            canon.sha256_hex(self.world.identity_slot_text().encode("utf-8")))
 
     def test_others_and_relationships_follow_the_people_files(self) -> None:
         self.assertEqual(set(self.state["person"]["relationships"]), {"rysiek"})

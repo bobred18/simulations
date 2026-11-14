@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date as date_type
 from typing import Any, Mapping
 
-from sim.core import canon, schema
+from sim.core import schema
 
 DIALS: dict[str, int] = {
     "openness": 30,
@@ -271,9 +271,14 @@ def _others(world: Any) -> dict[str, dict[str, Any]]:
             secrets={
                 secret["id"]: schema.new(
                     "OtherSecretState",
-                    readiness=float(secret.get("readiness0", 0.0)),
+                    # The gate a day-``d`` scene reads is readiness0 + growth*d
+                    # with no trigger; the night then adds growth again
+                    # (B4b choice 3, people.md section 4).
+                    readiness=float(secret.get("readiness0", 0.0))
+                    + float(secret.get("growth", 0.0)),
                     revealed_day=None,
                     how=None,
+                    fired=[],
                 )
                 for secret in person.get("secrets", [])
             },
@@ -285,11 +290,12 @@ def _others(world: Any) -> dict[str, dict[str, Any]]:
 
 
 def initial_state(world: Any, versions: Mapping[str, Any] | Any) -> dict[str, Any]:
-    identity = world.identity_slot_text()
+    from sim.world.world import identity_bundle_hash
+
     monthly = _monthly_strength(world.config, date_type(2026, 11, 10))
     person = schema.new(
         "Person",
-        identity_hash=canon.sha256_hex(identity.encode("utf-8")),
+        identity_hash=identity_bundle_hash(world),
         dials=dict(DIALS),
         mood=schema.new(
             "Mood",

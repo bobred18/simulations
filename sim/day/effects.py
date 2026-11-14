@@ -298,9 +298,16 @@ def apply_card(state: Any, card: Mapping[str, Any], *, rec: Any,
                config: Mapping[str, Any], drawer: Any = None,
                beat: str = "event", step: int = 0,
                world: Any = None) -> list[dict[str, Any]]:
-    return apply_effects(state, card.get("effects") or [], cause=f"card:{card['id']}",
-                         rec=rec, config=config, drawer=drawer, draw_beat=beat,
-                         draw_step=step, world=world)
+    actions = apply_effects(state, card.get("effects") or [], cause=f"card:{card['id']}",
+                            rec=rec, config=config, drawer=drawer, draw_beat=beat,
+                            draw_step=step, world=world)
+    if world is not None and getattr(world, "trigger_index", None) is not None:
+        from sim.world import triggers
+
+        triggers.fire_card(state, world, rec, rec.log, rec.day, str(card["id"]),
+                           drawer)
+        triggers.fire_secret_told(state, world, rec, rec.log, rec.day, drawer)
+    return actions
 
 
 def apply_option(state: Any, card: Mapping[str, Any], option_id: str, *, rec: Any,
@@ -313,10 +320,17 @@ def apply_option(state: Any, card: Mapping[str, Any], option_id: str, *, rec: An
     )
     if option is None:
         return []
-    return apply_effects(state, option.get("effects") or [],
-                         cause=f"option:{card['id']}:{option_id}", rec=rec,
-                         config=config, drawer=drawer, draw_beat=beat,
-                         draw_step=step, world=world)
+    actions = apply_effects(state, option.get("effects") or [],
+                            cause=f"option:{card['id']}:{option_id}", rec=rec,
+                            config=config, drawer=drawer, draw_beat=beat,
+                            draw_step=step, world=world)
+    if world is not None and getattr(world, "trigger_index", None) is not None:
+        from sim.world import triggers
+
+        triggers.fire_option(state, world, rec, rec.log, rec.day, str(card["id"]),
+                             str(option_id), drawer)
+        triggers.fire_secret_told(state, world, rec, rec.log, rec.day, drawer)
+    return actions
 
 
 def apply_social_outcome(state: Any, outcome_id: str, other_id: str, *,

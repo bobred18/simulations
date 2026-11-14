@@ -70,7 +70,7 @@ class MemoryLogWriter:
         return entry
 
 
-def _check_prev(run_dir: Path, fork_id: str, day: int
+def _check_prev(run_dir: Path, fork_id: str, day: int, world: Any = None
                 ) -> tuple[dict[str, Any], Any, dict[str, Any]]:
     if day < 1:
         raise ValueError("day must be at least 1")
@@ -80,6 +80,21 @@ def _check_prev(run_dir: Path, fork_id: str, day: int
         raise ValueError(
             f"snapshot day-{day - 1:02d} holds day {prev.get('day')!r}, "
             f"not {day - 1}"
+        )
+    # The static identity bundle may never change inside a run (I10, core
+    # review m1).  Recompute it from the frozen world and compare.
+    if world is None:
+        from sim.world.world import World
+
+        world = World.load(run_dir)
+    from sim.world.world import identity_bundle_hash
+
+    expected_identity = identity_bundle_hash(world)
+    stored_identity = (prev.get("person") or {}).get("identity_hash")
+    if stored_identity != expected_identity:
+        raise ValueError(
+            f"fork {fork_id} day {day - 1}: person.identity_hash does not "
+            "match the identity bundle"
         )
     fork_record = run.read_fork(fork_path)
     # Recompute the versions from the current code and the frozen world; the
@@ -114,7 +129,7 @@ def run_day(run_dir: str | Path, fork_id: str, day: int, port: Any, world: Any,
             log: Any = None, *, replay: bool = False) -> Any:
     """Run one day from the day-1 snapshot and write the day snapshot."""
     root = Path(run_dir)
-    prev, fork_path, fork_record = _check_prev(root, fork_id, day)
+    prev, fork_path, fork_record = _check_prev(root, fork_id, day, world)
     state = copy.deepcopy(prev)
     if log is None:
         path = run.day_log_path(fork_path, day)

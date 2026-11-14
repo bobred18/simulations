@@ -13,8 +13,12 @@ class TemplateTests(unittest.TestCase):
         full = templates.render(template, {"x": "the text"})
         self.assertEqual(full[0]["content"], "A\nA heading:\nthe text\nB")
 
-    def test_missing_slot_is_empty_in_a_span(self) -> None:
-        messages = templates.render("[[{not_here}\n]]tail", {})
+    def test_missing_slot_is_refused(self) -> None:
+        # Strict rendering (B4b choice 1): an absent key is a caller bug, while
+        # an empty string is a valid value.
+        with self.assertRaises(templates.TemplateError):
+            templates.render("[[{not_here}\n]]tail", {})
+        messages = templates.render("[[{not_here}\n]]tail", {"not_here": ""})
         self.assertEqual(messages[0]["content"], "tail")
 
     def test_block_is_inlined(self) -> None:

@@ -8,7 +8,8 @@ from typing import Any, Mapping, Sequence
 from sim.core import schema
 from sim.core.ops import StateRecorder
 from sim.day import effects, parse, referee, slots
-from sim.world import select
+from sim.world import secrets as secrets_module
+from sim.world import select, triggers
 from sim.world.world import Draws
 
 CLOCKS = {
@@ -55,6 +56,9 @@ class DayRun:
         self.social_queue: list[str] = []
         self.next_social: dict[str, Any] | None = None
         self.current_social_cards: list[dict[str, Any]] = []
+        self.current_social_person: str | None = None
+        self.current_gates: dict[str, str] = {}
+        self.social_scene = 0
         self.card_call_seq = 0
 
     # -- helpers ---------------------------------------------------------
@@ -107,13 +111,14 @@ class DayRun:
     def record_text(self, clock: str, beat: str, text: str, *, ref: Any = None,
                     kind: str = "beat", label: str | None = None,
                     card_id: Any = None, had_effect: bool = False,
-                    routine_no_card: bool = False) -> None:
+                    routine_no_card: bool = False, who: str | None = None,
+                    speaker: str | None = None) -> None:
         text = (text or "").strip()
         if not text:
             return
         if label is None:
             label = f"{clock}, at home, her words"
-        self.texts.append({
+        entry = {
             "tid": f"t{len(self.texts) + 1}",
             "kind": kind,
             "ref": str(ref) if ref is not None else "",
@@ -123,7 +128,12 @@ class DayRun:
             "had_effect": bool(had_effect),
             "routine_no_card": bool(routine_no_card),
             "text": text,
-        })
+        }
+        if who is not None:
+            entry["who"] = who
+        if speaker is not None:
+            entry["speaker"] = speaker
+        self.texts.append(entry)
 
     def _people_slot(self) -> str:
         return ""
@@ -204,10 +214,32 @@ class DayRun:
             self.state, card, rec=self.rec(beat, step), config=self.config,
             drawer=self.draws, beat=beat, step=step, world=self.world)
         self.applied_cards.add(card_id)
+        self._deliver_letter(card_id, beat, step)
         self._bump_use(card, beat, step)
         self._apply_followups(card, beat, step)
         if queue_social:
             self._queue_social(actions)
+
+    def _deliver_letter(self, card_id: str, beat: str, step: int) -> None:
+        """A delivery card shown with its letter file appends the record."""
+        mapping = (self.config.get("letters") or {}).get("cards") or {}
+        letter_id = mapping.get(card_id)
+        if not letter_id:
+            return
+        if any(str(item.get("id")) == letter_id
+               for item in self.state.get("letters", [])):
+            return
+        text = self.world.letter_text(letter_id)
+        if not text:
+            self.note(beat, step, {"what": "letter_missing", "id": letter_id})
+            return
+        record = schema.new(
+            "LetterRecord",
+            **{"id": letter_id, "from": "jakub",
+               "delivered_day": self.day, "read_day": None,
+               "reply_day": None, "reply_text": ""},
+        )
+        self.rec(beat, step).append("/letters", record, f"card:{card_id}")
 
     def _apply_card_option(self, card: Mapping[str, Any], beat: str, step: int,
                            her_text: str, *, queue_social: bool = True) -> None:
@@ -474,24 +506,30 @@ class DayRun:
                  for card_id in social.get("cards", [])
                  if card_id in self.world.deck_by_id]
         self.current_social_cards = cards
+        self.current_social_person = other_id
+        self.current_gates = secrets_module.gate_for(
+            self.state, self.world, self.draws, self.day, other_id,
+            beat="social", step=0)
         she_opens = social.get("opener") == "she speaks first"
+        base_step = self.social_scene * 10
+        self.social_scene += 1
         turns: list[dict[str, str]] = []
         order = ["her", "them"] if she_opens else ["them", "her"]
         referee_done = False
         texts_start = len(self.texts)
         recall_text = self._recall(
-            "social", 0,
+            "social", base_step,
             {"people": [other_id],
              "places": [social["where"]] if social.get("where") else [],
              "text": self._cards_text(cards)})
         for exchange in range(4):
             for speaker in order:
                 if speaker == "them":
-                    step = exchange * 2 + 1
+                    step = base_step + exchange * 2 + 1
                     result = self._other_call(other_id, person, social, turns,
                                               step, she_opens)
                 else:
-                    step = exchange * 2
+                    step = base_step + exchange * 2
                     result = self._her_social_call(other_id, social, turns, step,
                                                    she_opens, recall_text)
                 if result.fields.get("text"):
@@ -503,14 +541,16 @@ class DayRun:
                         self.record_text(
                             CLOCKS["social"], "social", result.fields["text"],
                             ref=result.call_id, kind="said",
-                            label=f"{self.world.person_name(other_id)}'s words")
+                            label=f"{self.world.person_name(other_id)}'s words",
+                            who=other_id, speaker="them")
                     else:
                         self.record_text(
                             CLOCKS["social"], "social", result.fields["text"],
                             ref=result.call_id, kind="beat",
                             label=(f"{CLOCKS['social']}, "
                                    f"{social.get('where', 'the street')}, "
-                                   "her words"))
+                                   "her words"),
+                            who=other_id, speaker="her")
                 if result.fields.get("cut"):
                     self.note("social", step, {"cut_speaker_label": True})
                 if result.fields.get("ended"):
@@ -518,18 +558,46 @@ class DayRun:
                     break
             if referee_done:
                 break
-        applied = self._social_referee(other_id, social, turns, she_opens)
-        if applied:
-            for entry in self.texts[texts_start:]:
+        applied = self._social_referee(other_id, social, turns, she_opens,
+                                       base_step)
+        for entry in self.texts[texts_start:]:
+            entry["outcomes"] = list(applied)
+            if applied:
                 entry["had_effect"] = True
         her_text = "\n".join(
             turn["text"] for turn in turns if turn["speaker"] == "her"
         )
-        self._apply_planned_cards(cards, "social", 0, her_text,
+        self._apply_planned_cards(cards, "social", base_step, her_text,
                                   queue_social=False)
+        self._after_scene(other_id, person, turns, len(turns) // 2, applied)
         self.social_done.add(other_id)
         self.current_social_cards = []
+        self.current_social_person = None
+        self.current_gates = {}
         self.output(CLOCKS["social"], "social", her_text, record=False)
+
+    def _after_scene(self, other_id: str, person: Mapping[str, Any],
+                     turns: Sequence[Mapping[str, Any]], exchanges: int,
+                     applied: Sequence[str]) -> None:
+        """Contact, the scene trigger, and the triggers of the outcomes."""
+        rec = self.rec("social", 0)
+        in_person = str((person.get("availability") or {}).get("pattern")) != "phone_only"
+        triggers.fire_scene(self.state, self.world, rec, self.log, self.day,
+                            other_id, in_person=in_person,
+                            exchanges=exchanges, without=applied,
+                            draws=self.draws)
+        if turns:
+            rec.set(f"/others/{other_id}/last_contact_day", self.day,
+                    "formula:contact")
+            relationship = self.state["person"]["relationships"].get(other_id)
+            if isinstance(relationship, dict):
+                if "last_contact_day" in relationship:
+                    rec.set(f"/person/relationships/{other_id}/last_contact_day",
+                            self.day, "formula:contact")
+                if "last_contact_kind" in relationship:
+                    rec.set(f"/person/relationships/{other_id}/last_contact_kind",
+                            "in_person" if in_person else "call",
+                            "formula:contact")
 
     def _scene(self, social: Mapping[str, Any], she_opens: bool,
                perspective: str) -> str:
@@ -545,34 +613,17 @@ class DayRun:
     def _other_slots(self, other_id: str, person: Mapping[str, Any],
                      social: Mapping[str, Any], turns: list[dict[str, str]],
                      she_opens: bool) -> dict[str, str]:
-        other_state = self.state["others"].get(other_id, {})
-        state_lines: list[str] = []
-        if other_state.get("today"):
-            state_lines.append(str(other_state["today"]))
-        mood = float(other_state.get("mood", 0.0))
-        if mood < -0.3:
-            state_lines.append(
-                "Today you say less than usual and you let nothing pass."
-            )
-        elif mood > 0.3:
-            state_lines.append("Today you have time and you talk easily.")
-        for want in person.get("wants", []):
-            status = other_state.get("wants", {}).get(want["id"])
-            if status == "open":
-                state_lines.append(f"You have not raised this yet: {want.get('text', want['id'])}.")
-        memory = sorted(other_state.get("memory", []),
-                        key=lambda item: float(item.get("strength", 0.0)),
-                        reverse=True)[:4]
-        memory_lines = [str(item.get("text", "")) for item in memory if item.get("text")]
         scene = self._scene(social, she_opens, "them")
         return {
-            "o_life": slots.fit_items([(1.0, person.get("life", ""))], 300),
+            # The real other template is ``{o_life}{o_talk}``: the two slots
+            # carry their own paragraph break.
+            "o_life": slots.fit_items([(1.0, person.get("life", ""))], 300) + "\n\n",
             "o_talk": slots.fit_items([(1.0, person.get("talk", ""))], 200),
-            "o_state": slots.fit_items(
-                [(10.0 - index, line) for index, line in enumerate(state_lines)], 150),
-            "o_memory": slots.fit_items(
-                [(10.0 - index, line) for index, line in enumerate(memory_lines)], 150),
-            "scene": slots.fit_items([(1.0, scene)], 60),
+            "o_state": slots.other_state(self.state, self.world, other_id,
+                                         self.day, gates=self.current_gates),
+            "o_memory": slots.other_memory(self.state, self.world, other_id,
+                                           self.day, self.plan),
+            "scene": slots.fit_items([(1.0, scene)], slots.BUDGET["scene"]),
             "conversation": slots.conversation(
                 turns, "", perspective="other", world=self.world,
                 other_id=other_id),
@@ -583,7 +634,35 @@ class DayRun:
                     step: int, she_opens: bool) -> parse.ParseResult:
         purpose = f"other.{other_id}"
         extra = self._other_slots(other_id, person, social, turns, she_opens)
-        return self.person_call(purpose, "social", step, extra, parse.parse_other)
+        values = self.current_slots()
+        values.update(extra)
+        messages = self.world.render_prompt(purpose, values)
+        leak_line = self.world.line("reask", "leak")
+        texts = {str(secret["id"]): str(secret.get("text", ""))
+                 for secret in person.get("secrets", [])}
+
+        def after(text: str, _result: parse.ParseResult, attempt: int) -> str | None:
+            hits = secrets_module.tell_hits(text, person, self.current_gates)
+            if not hits:
+                return None
+            if attempt == 0:
+                secret_id, _tell = hits[0]
+                return leak_line.format(secret_text=texts.get(secret_id, ""))
+            for secret_id, tell in hits:
+                self.note("social", step, {
+                    "what": "leak",
+                    "who": other_id,
+                    "secret": secret_id,
+                    "tell": tell,
+                })
+            return None
+
+        return parse.call_with_reask(
+            self.port, self.log,
+            fork_id=self.fork_id, day=self.day, beat="social", step=step,
+            purpose=purpose, messages=messages, parser=parse.parse_other,
+            after=after,
+        )
 
     def _her_social_call(self, other_id: str, social: Mapping[str, Any],
                          turns: list[dict[str, str]], step: int,
@@ -605,7 +684,8 @@ class DayRun:
                                 parse.parse_social)
 
     def _social_referee(self, other_id: str, social: Mapping[str, Any],
-                        turns: list[dict[str, str]], she_opens: bool) -> list[str]:
+                        turns: list[dict[str, str]], she_opens: bool,
+                        step: int = 0) -> list[str]:
         if not turns:
             return []
         options = referee.social_options(self.state, self.world, other_id, self.config)
@@ -614,12 +694,12 @@ class DayRun:
             world=self.world, other_id=other_id)
         chosen = referee.call_social(
             self.port, self.log, self.world,
-            fork_id=self.fork_id, day=self.day, beat="social", step=0,
+            fork_id=self.fork_id, day=self.day, beat="social", step=step,
             slots={"conversation": conversation,
                    "options": referee.option_lines(options)},
             options=options,
         )
-        rec = self.rec("social", 0)
+        rec = self.rec("social", step)
         applied: list[str] = []
         for outcome in chosen:
             if outcome == "nothing":
@@ -628,6 +708,10 @@ class DayRun:
                     self.state, outcome, other_id, rec=rec, config=self.config,
                     day=self.day):
                 applied.append(outcome)
+        triggers.fire_outcomes(self.state, self.world, rec, self.log, self.day,
+                               other_id, chosen, draws=self.draws)
+        triggers.fire_secret_told(self.state, self.world, rec, self.log,
+                                  self.day, draws=self.draws)
         return applied
 
     # -- 5. free time ----------------------------------------------------
@@ -795,22 +879,26 @@ class DayRun:
         return fallback
 
     # -- 6. letter -------------------------------------------------------
-    def letter(self) -> None:
-        if not self.plan.get("letter", {}).get("reply_offered"):
-            return
-        record = None
+    def _open_letter(self) -> Mapping[str, Any] | None:
+        """The unanswered letter still inside its seven evening offers."""
         for item in self.state.get("letters", []):
-            if item.get("delivered_day") is not None and item.get("reply_day") is None:
-                record = item
-                break
+            if item.get("delivered_day") is None or item.get("reply_day") is not None:
+                continue
+            if self.day - int(item["delivered_day"]) < 7:
+                return item
+        return None
+
+    def letter(self) -> None:
+        record = self._open_letter()
         if record is None:
             return
-        if record.get("read_day") is None:
+        unread = record.get("read_day") is None
+        if unread:
             index = self.state["letters"].index(record)
             self.rec("letter", 0).set(f"/letters/{index}/read_day", self.day,
                                       "dated:letter_read")
         letter_text = self.world.letter_text(record.get("id", ""))
-        if int(record.get("delivered_day", -1)) == self.day and letter_text:
+        if unread and letter_text:
             self.record_text(
                 CLOCKS["letter"], "letter", letter_text,
                 ref=record.get("id", ""), kind="letter",

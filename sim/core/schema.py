@@ -329,6 +329,8 @@ SCHEMAS: dict[str, dict[str, dict[str, Any]]] = {
         "readiness": _float(0.0, 1.0),
         "revealed_day": nullable(INT),
         "how": nullable(STR),
+        # The indexes of the triggers that have fired in this fork (B4b 3).
+        "fired": optional(array(_int(0)), []),
     },
     "OffscreenLine": {
         "day": INT,

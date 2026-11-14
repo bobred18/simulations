@@ -17,6 +17,10 @@ from sim.world.world import World
 _SEED_RE = re.compile(r"^[0-9a-fA-F]+$")
 _RUN_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
+MISSING_DAY_06_WARNING = (
+    "new-run: warning: world/letters/day-06.md is missing"
+)
+
 
 def default_run_id(seed: str) -> str:
     day = datetime.now(timezone.utc).strftime("%Y%m%d")
@@ -37,9 +41,29 @@ def _copy_world_src(repo_root: Path, world_dir: Path) -> None:
         shutil.copyfile(path, destination)
 
 
+def _copy_letters(world_dir: Path, letters_dir: str | Path | None) -> None:
+    """Overlay a letters directory on the copied world's ``letters/``.
+
+    Only ``*.md`` files are copied, by stem, so a supplied file replaces a
+    ``world_src/letters/`` file of the same stem and nothing else is removed.
+    """
+    if letters_dir is None:
+        return
+    source = Path(letters_dir)
+    if not source.is_dir():
+        return
+    target = world_dir / "letters"
+    for path in sorted(source.glob("*.md")):
+        if not path.is_file():
+            continue
+        target.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, target / f"{path.stem}.md")
+
+
 def create_run(runs_dir: str | Path, seed: str, budget_usd: float,
                run_id: str | None = None,
-               repo_root: Path | None = None) -> Path:
+               repo_root: Path | None = None,
+               letters_dir: str | Path | None = None) -> Path:
     """Create one run.  Raises FileExistsError before writing if it exists."""
     if not isinstance(seed, str) or not _SEED_RE.fullmatch(seed):
         raise ValueError("seed must be a non-empty hexadecimal string")
@@ -65,6 +89,9 @@ def create_run(runs_dir: str | Path, seed: str, budget_usd: float,
     world_dir = target / "world"
     repo = Path(repo_root) if repo_root is not None else config_module.repo_root()
     _copy_world_src(repo, world_dir)
+    _copy_letters(world_dir, letters_dir)
+    if not (world_dir / "letters" / "day-06.md").is_file():
+        print(MISSING_DAY_06_WARNING)
 
     config_path = repo / "config" / "default.json"
     config_bytes = config_path.read_bytes()
@@ -129,11 +156,16 @@ def add_arguments(parser: Any) -> None:
     parser.add_argument("--seed", required=True, help="hexadecimal root seed")
     parser.add_argument("--budget", required=True, type=float, help="budget cap in USD")
     parser.add_argument("--run-id", default=None, help="run directory name")
+    parser.add_argument(
+        "--letters-dir", default=None,
+        help="directory of *.md letters to freeze into world/letters/",
+    )
 
 
 def command(args: Any) -> int:
     try:
-        target = create_run(args.runs_dir, args.seed, args.budget, args.run_id)
+        target = create_run(args.runs_dir, args.seed, args.budget, args.run_id,
+                           letters_dir=args.letters_dir)
     except (ValueError, FileExistsError) as exc:
         print(f"new-run: {exc}")
         return 2

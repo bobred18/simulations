@@ -8,6 +8,7 @@ degrades (step 5) and applied here (step 7).
 
 from __future__ import annotations
 
+from datetime import date as date_type, timedelta
 from typing import Any, Mapping, Sequence
 
 from sim.core.ops import StateRecorder
@@ -15,8 +16,50 @@ from sim.night import decay
 
 
 def marek_home_tonight(world: Any, state: Any, day: int) -> bool:
-    """B4: people availability decides whether Marek is home tonight."""
-    return False
+    """Whether Marek is home for the night from ``day`` to ``day + 1``.
+
+    The rule is people.md 3.1.  A shift week is keyed by its Monday in
+    ``availability.weeks`` and is ``nights``, ``mornings``, ``afternoons`` or
+    ``nights_monday_then_mornings``.  He is away only when the shift covering
+    the night is nights: in a ``nights`` week the worked nights are Sunday to
+    Thursday, counted by the week of the morning after (so the night of Sunday
+    8 November belongs to the nights week starting Monday 9 November).  In a
+    ``nights_monday_then_mornings`` week only Monday's night is worked.  A
+    night whose evening date is in ``shut`` is at home (11 November 2026).
+    Weeks, mornings and afternoons are home every night.  Without the Marek
+    file (or with no usable availability map) the function cannot show him
+    home, so it returns False.
+
+    ``state`` is part of the night's formula signature and is not read here.
+    """
+    people = getattr(world, "people", None) or {}
+    marek = people.get("marek") if isinstance(people, Mapping) else None
+    if not isinstance(marek, Mapping):
+        return False
+    availability = marek.get("availability")
+    if not isinstance(availability, Mapping):
+        return False
+    weeks = availability.get("weeks")
+    if not isinstance(weeks, Mapping) or not weeks:
+        return False
+
+    night = date_type.fromisoformat(str(world.date(day)))
+    morning = night + timedelta(days=1)
+    week_start = morning - timedelta(days=morning.weekday())
+    shift = weeks.get(week_start.isoformat())
+    if shift not in ("nights", "nights_monday_then_mornings"):
+        return True
+
+    shut = availability.get("shut") or []
+    if isinstance(shut, (list, tuple, set, frozenset)):
+        if night.isoformat() in {str(item) for item in shut}:
+            return True
+
+    if shift == "nights":
+        # Sunday to Thursday nights: the morning after is Monday to Friday.
+        return morning.weekday() > 4
+    # The last night shift of this week: Monday's night only.
+    return night != week_start
 
 
 def compute_body(state: Any, day: int, world: Any, draws: Any,

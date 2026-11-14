@@ -275,6 +275,13 @@ def _dream_recombine(messages: list[dict[str, Any]], call_id: str = "") -> str:
     )
 
 
+def _others_advance(messages: list[dict[str, Any]]) -> str:
+    return (
+        "TODAY: The shift is the same. You fix the light in the shed and put "
+        "the tools back on the hook.\nMOOD: 0"
+    )
+
+
 def day_registry() -> dict[str, Callable[..., str]]:
     """Purpose -> fake function, for ``FakeBackend(config, day_registry())``."""
     return {
@@ -295,6 +302,7 @@ def day_registry() -> dict[str, Callable[..., str]]:
         "fragmenter": _fragmenter,
         "dream.strip": _dream_strip,
         "dream.recombine": _dream_recombine,
+        "others.advance": _others_advance,
     }
 
 

@@ -22,7 +22,7 @@ LOOKUP_RE = re.compile(r"^LOOK UP:\s*(.+)$")
 NOT_TONIGHT_RE = re.compile(r"^\s*NOT TONIGHT\.?\s*$")
 REFEREE_EVENT_RE = re.compile(r"^\s*([a-z0-9_]+)\s*$")
 REFEREE_SOCIAL_RE = re.compile(
-    r"^\s*([a-z_]+(?::[a-z0-9_]+)?)(\s*,\s*[a-z_]+(?::[a-z0-9_]+)?)*\s*$"
+    r"^\s*([a-z_]+(?::[a-z0-9_.]+)?)(\s*,\s*[a-z_]+(?::[a-z0-9_.]+)?)*\s*$"
 )
 REFEREE_VERDICT_RE = re.compile(r"^\s*(first|second|third_or_later|never|none)\s*$")
 
@@ -305,9 +305,16 @@ def call_with_reask(port: Any, log: Any, *, fork_id: str, day: int, beat: str,
                     step: int, purpose: str, messages: list[dict[str, str]],
                     parser: Callable[[str], ParseResult],
                     offers: Sequence[str] | None = None,
-                    fallback: Callable[[str], ParseResult] | None = None
+                    fallback: Callable[[str], ParseResult] | None = None,
+                    reask: str | None = None,
+                    after: Callable[[str, ParseResult, int], str | None] | None = None
                     ) -> ParseResult:
-    """Attempt 0, one re-ask, then the purpose's fallback.  All logged."""
+    """Attempt 0, one re-ask, then the purpose's fallback.  All logged.
+
+    ``reask`` overrides the B.7 line; ``after`` may return another line (the
+    leak re-ask of an other call) and is called after every parse.  At most
+    one re-ask happens.
+    """
     attempts = 0
     text = ""
     for attempt in (0, 1):
@@ -323,11 +330,16 @@ def call_with_reask(port: Any, log: Any, *, fork_id: str, day: int, beat: str,
             "detail": result.detail,
         })
         if result.ok:
+            custom = after(text, result, attempt) if after is not None else None
+            if custom is not None and attempt == 0:
+                messages = append_reask(messages, custom)
+                continue
             _log_output(log, day, beat, step, purpose, call_id, result, False)
             result.call_id = call_id
             return result
         if attempt == 0:
-            messages = append_reask(messages, reask_line(purpose, offers))
+            messages = append_reask(
+                messages, reask or reask_line(purpose, offers))
     if fallback is not None:
         result = fallback(text)
     else:

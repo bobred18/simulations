@@ -279,6 +279,61 @@ PURPOSES: dict[str, dict[str, Any]] = {
         "limit_words": 150,
         "temperature": 1.5,
     },
+    "others.advance": {
+        "template": (
+            "You are one of the other people in a woman's days. Below is "
+            "your life, your state, what passed between you today and what "
+            "tomorrow holds. Write your own day in two lines: first a line "
+            "that reads TODAY: and then one plain sentence about your day; "
+            "then a line that reads MOOD: and then -, 0 or +.\n@@@\n"
+            "Your life:\n{o_life}\n\n"
+            "As things stand:\n{o_state}\n\n"
+            "[[What passed between you today:\n{contact}\n\n]]"
+            "[[Tomorrow:\n{agenda}\n]]"
+        ),
+        "limit_words": 40,
+        "temperature": 0.7,
+    },
+}
+
+# The B.5, B.6 and B.7 wordings, copied so a fixture world without a
+# prompts.json still has every line the day reads (B4b choice 1).
+LINES: dict[str, dict[str, str]] = {
+    "nothing": {
+        "dream_nothing": "You do not remember your dreams.",
+        "phone": "Nothing on the phone. No missed calls.",
+        "computer_down": "The page does not load. The connection is down again.",
+        "computer_no_result": "The search gives nothing that answers it.",
+        "radio_flat": "The radio plays more of the same.",
+        "shelf_flat": "The shelf is the same shelf. You have had all of it in your hands this week.",
+        "window_flat": "From the window: the street, as it was an hour ago.",
+        "computer_flat": "The same pages come up as last time.",
+        "project_flat": "the result line alone, with no other word",
+        "go_flat": "{place}. Nothing there that was not there last time.",
+        "letter_no_reply": "nothing; the beat is no longer offered",
+    },
+    "gate": {
+        "hide": "You do not bring this up today. If she comes near it, you talk about something else or give half an answer.",
+        "if_asked": "You do not raise it yourself. If she asks you straight, you may tell her.",
+        "tell": "You mean to tell her today, in your own words and at your own moment.",
+    },
+    "mood": {
+        "below": "Today you say less than usual and you let nothing pass.",
+        "above": "Today you have time and you talk easily.",
+    },
+    "reask": {
+        "person.free": "The last line must read ACTION: and then one of these words, copied exactly: {keys}",
+        "person.social": "Give only the spoken lines, at most one line in round brackets, and END on its own line if it is over.",
+        "other.<id>": "Give only the spoken lines, at most one line in round brackets, and END on its own line if it is over.",
+        "person.wake": "The page is empty. Write it.",
+        "person.routine": "The page is empty. Write it.",
+        "person.event": "The page is empty. Write it.",
+        "person.journal": "The page is empty. Write it.",
+        "person.letter": "The page is empty. Write it.",
+        "harness": "Answer in the format given and add nothing.",
+        "dream.strip": "These must not appear: {hits}. Give the lines again.",
+        "leak": "You said more than you meant to. You do not bring this up today: {secret_text}. Say your lines again without it.",
+    },
 }
 
 # The identity card ends with a blank line and one blank line follows the
@@ -288,6 +343,7 @@ STUB_PROMPTS: dict[str, Any] = {
     "slots": {"identity": IDENTITY + "\n\n", "voice": VOICE + "\n\n"},
     "blocks": {"frame": FRAME, "referee": REFEREE},
     "purposes": PURPOSES,
+    "lines": LINES,
 }
 
 

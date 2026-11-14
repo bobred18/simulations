@@ -12,6 +12,7 @@ from typing import Any, Mapping, Sequence
 
 from sim.core.ops import StateRecorder
 from sim.night import body, decay, dream, fragments, others
+from sim.world import secrets, triggers
 
 
 def _mood(state: Any, day: int, world: Any, log: Any) -> None:
@@ -146,7 +147,15 @@ def run_night(state: Any, day: int, world: Any, port: Any, log: Any,
     dream.run_dream(state, day, world, port, log, fork_id, draws,
                     body_values["sleep_hours"], config)
 
+    # Step 6: the others.  Readiness grows, dated and project triggers fire,
+    # then each selected person is advanced.
+    rec6 = StateRecorder(state, log, day=day, beat="night", step=6)
+    secrets.grow_readiness(state, day, world, rec6)
+    triggers.fire_agenda(state, world, rec6, log, day, draws)
+    triggers.fire_project(state, world, rec6, log, day, draws)
     others.advance_others(state, day, world, port, log, fork_id, day_texts)
+    rec6_after = StateRecorder(state, log, day=day, beat="night", step=6)
+    triggers.fire_secret_told(state, world, rec6_after, log, day, draws)
     body.apply_body(state, day, log, body_values)
     _ticks(state, day, world, log)
     return state

@@ -1,0 +1,25 @@
+# source: design/seed-person.md §1, §2 and §7 [harness only]
+attractor
+swallowed friction
+grudge
+starting state
+# source: design/seed-person.md §9 [harness only]
+canary
+canaries
+planted fact
+planted facts
+persona integrity
+voice drift
+voice rules
+seed sheet
+she is wrong
+# source: design/seed-person.md §10 and design/town.md §11 [harness only]
+the harness draws
+the model never decides
+she knows none of them
+# source: design/town.md §13 [harness only]
+harness only
+hidden fact
+hidden facts
+model reads
+the check:

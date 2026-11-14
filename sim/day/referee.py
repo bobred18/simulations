@@ -50,8 +50,25 @@ def social_options(state: Mapping[str, Any], world: Any, other_id: str,
         options.append((f"asked:{want['id']}", f"she asks: {text}"))
         options.append((f"granted:{want['id']}", f"she agrees: {text}"))
         options.append((f"refused:{want['id']}", f"she refuses: {text}"))
+    revealed = ((state.get("others") or {}).get(other_id) or {}).get("secrets", {})
     for secret in person.get("secrets", []):
-        options.append((f"secret_told:{secret['id']}", f"the {secret['id']} comes out"))
+        secret_state = (revealed or {}).get(secret["id"]) or {}
+        if secret_state.get("revealed_day") is not None:
+            continue
+        options.append((f"secret_told:{secret['id']}",
+                        f"the {secret['id']} comes out"))
+    seen = {option_id for option_id, _label in options}
+    for record in getattr(world, "trigger_index", []) or []:
+        if record.get("who") != other_id:
+            continue
+        for alternative in record.get("alternatives", []):
+            if alternative.get("kind") != "asked_about":
+                continue
+            option_id = str(alternative["id"])
+            if option_id in seen:
+                continue
+            seen.add(option_id)
+            options.append((option_id, str(alternative["label"])))
     return options
 
 

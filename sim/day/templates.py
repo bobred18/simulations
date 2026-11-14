@@ -22,6 +22,19 @@ class TemplateError(ValueError):
     """A template does not follow the Part A rules."""
 
 
+def _require_slots(compiled: str, slots: Mapping[str, Any]) -> None:
+    """Strict rendering: every slot the template names must be in ``slots``.
+
+    An empty string is a valid value (rule 7 of contracts 6.1); a missing key
+    is a caller bug and must not silently render as nothing.
+    """
+    missing = sorted(set(SLOT_RE.findall(compiled)) - set(slots))
+    if missing:
+        raise TemplateError(
+            "missing slot(s): " + ", ".join(repr(name) for name in missing)
+        )
+
+
 def inline_blocks(text: str, blocks: Mapping[str, str] | None = None) -> str:
     blocks = blocks or {}
 
@@ -57,7 +70,9 @@ def render_part(part: str, slots: Mapping[str, Any]) -> str:
                 f"a span must hold exactly one slot, found {len(names)}: {body!r}"
             )
         name = names[0]
-        value = slots.get(name, "")
+        if name not in slots:
+            raise TemplateError(f"missing slot: {name!r}")
+        value = slots[name]
         if value is None or value == "":
             return ""
         return body.replace("{" + name + "}", str(value))
@@ -66,7 +81,9 @@ def render_part(part: str, slots: Mapping[str, Any]) -> str:
 
     def bare(match: re.Match[str]) -> str:
         name = match.group(1)
-        value = slots.get(name, "")
+        if name not in slots:
+            raise TemplateError(f"missing slot: {name!r}")
+        value = slots[name]
         return "" if value is None else str(value)
 
     return SLOT_RE.sub(bare, rendered)
@@ -74,8 +91,13 @@ def render_part(part: str, slots: Mapping[str, Any]) -> str:
 
 def render(template: str, slots: Mapping[str, Any],
            blocks: Mapping[str, str] | None = None) -> list[dict[str, str]]:
-    """Compile and render a template into chat messages."""
+    """Compile and render a template into chat messages.
+
+    Strict: every slot the template names must be a key of ``slots``.  An
+    empty string is a valid value and renders as nothing (6.1 rule 7).
+    """
     compiled = compile_template(template, blocks)
+    _require_slots(compiled, slots)
     parts = SPLIT_RE.split(compiled, maxsplit=1)
     if len(parts) == 1:
         messages = [{"role": "user", "content": render_part(parts[0], slots).strip()}]
@@ -95,7 +117,9 @@ def render(template: str, slots: Mapping[str, Any],
 def render_text(template: str, slots: Mapping[str, Any],
                 blocks: Mapping[str, str] | None = None) -> str:
     """Render one text part, for static slots such as identity and voice."""
-    return render_part(compile_template(template, blocks), slots).strip()
+    compiled = compile_template(template, blocks)
+    _require_slots(compiled, slots)
+    return render_part(compiled, slots).strip()
 
 
 def fixed_text(template: str, blocks: Mapping[str, str] | None = None) -> str:

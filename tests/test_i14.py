@@ -27,6 +27,10 @@ B5_LINES = [
 IDEA_WORDS = re.compile(r"\b(idea|ideas|game|brainstorm|creative|invent|inspiration)\b",
                         re.IGNORECASE)
 
+# The real prompts scan (B4b choice 1).  A hit here is a design word that can
+# reach her model; Opus decides what to do with it.
+KNOWN_I14_HITS: list[str] = []  # Opus decides
+
 # decisions-5 E1: harness-side templates that map feelings are out of I14's
 # scope.  The fragmenter names the charge list; the dream templates are
 # harness-side too.
@@ -168,6 +172,29 @@ class FeelingScanTests(unittest.TestCase):
             {"pupils": [{"id": "oliwia", "time": "07:00"}]}, 2)
         self.assertIn("brakes late today", text)
         self.assertClean("cue", text)
+
+
+    def test_real_prompts_person_and_other_text_is_clean(self) -> None:
+        prompts = read_json(REPO / "world_src" / "prompts.json")
+        checked = 0
+        for purpose, spec in prompts["purposes"].items():
+            if not (purpose.startswith("person.")
+                    or purpose == "other.<id>"):
+                continue
+            with self.subTest(purpose=purpose):
+                text = templates.fixed_text(spec["template"],
+                                            prompts["blocks"])
+                hits = [match.group(0) for match in self.pattern.finditer(text)]
+                self.assertEqual(hits, [], f"{purpose}: {hits}")
+                checked += 1
+        self.assertEqual(checked, 8)
+        for group, values in prompts["lines"].items():
+            for key, line in values.items():
+                with self.subTest(line=f"{group}.{key}"):
+                    hits = [match.group(0)
+                            for match in self.pattern.finditer(line)]
+                    self.assertEqual(hits, [], f"{group}.{key}: {hits}")
+        self.assertEqual(KNOWN_I14_HITS, [])
 
 
 if __name__ == "__main__":
