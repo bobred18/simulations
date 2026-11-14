@@ -9,7 +9,8 @@
 **State after the B2 review (2026-11-14).**
 - d1 data (10631c6) and the d2 deck (fc66766) are committed, with build-log rows.
 - B2 (the day) is reviewed and committed with `design/decisions-5.md` and the contracts edits. Opus fixed 2 findings (the verdict rule, the thin `feelings.txt`); `design/build-log.md` has the row and the notes for B3 to B5. 151 tests pass.
-- Next: B3 (the night) from `.ds/brief_b3.md`, then the core review by an Opus xhigh subagent, then B4.
+- Next: B3 (the night) is in flight: dsh worker `b3` from `.ds/brief_b3.md`, launched 2026-11-14 (event stream `.ds/b3.jsonl`). Then the B3 review, the core review by an Opus xhigh subagent, then B4.
+- B3 brief choices to check in review: seed memories loaded at day 0 from `world_src/seed_memories.json`; monthly unease 0.6 on days 8 to 11; night call steps 1000/1010/1020; others' advance and Marek's window are B4 hooks; fork ids E and E2 for the same-diet test.
 
 **Finished workers (2026-11-14).** Three dsh workers ran in the background, launched from the repo root:
 - `b2` (`.ds/brief_b2.md`): B2, the day. Review it against contracts 4 and 6 and I1, I2, I6, I10, I14, then commit, then a build-log row.
