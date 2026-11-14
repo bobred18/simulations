@@ -1,0 +1,452 @@
+[
+  {
+    "id": "adrian_wojcik",
+    "name": "Adrian Wójcik",
+    "age": 19,
+    "slots": [
+      {
+        "weekday": "tue",
+        "time": "17:00"
+      }
+    ],
+    "cues": [
+      "puts his hands at ten to two before anything is said",
+      "laughs when the wipers go on"
+    ],
+    "skill": 0.38,
+    "p_pass": 0.3333,
+    "before": {}
+  },
+  {
+    "id": "aleksandra_krupa",
+    "name": "Aleksandra Krupa",
+    "age": 17,
+    "slots": [
+      {
+        "weekday": "wed",
+        "time": "17:00"
+      }
+    ],
+    "cues": [
+      "ties her hair back before getting in",
+      "checks the mirror before the seat"
+    ],
+    "skill": 0.2,
+    "p_pass": 0.3333,
+    "before": {}
+  },
+  {
+    "id": "alicja_wrobel",
+    "name": "Alicja Wróbel",
+    "age": 18,
+    "slots": [
+      {
+        "weekday": "fri",
+        "time": "15:00"
+      }
+    ],
+    "cues": [
+      "keeps the folder in both hands",
+      "asks whether she should bring her glasses"
+    ],
+    "skill": 0.32,
+    "p_pass": 0.3333,
+    "before": {}
+  },
+  {
+    "id": "aneta_piotrowska",
+    "name": "Aneta Piotrowska",
+    "age": 33,
+    "slots": [
+      {
+        "weekday": "thu",
+        "time": "09:00"
+      }
+    ],
+    "cues": [
+      "keeps her coat on",
+      "wants the mirrors explained before the roads"
+    ],
+    "skill": 0.35,
+    "p_pass": 0.3333,
+    "before": {}
+  },
+  {
+    "id": "bartosz_lewandowicz",
+    "name": "Bartosz Lewandowicz",
+    "age": 25,
+    "slots": [
+      {
+        "weekday": "wed",
+        "time": "17:00"
+      }
+    ],
+    "cues": [
+      "asks which exit the exam car takes",
+      "leaves his jacket in the car"
+    ],
+    "skill": 0.65,
+    "p_pass": 0.3333,
+    "before": {}
+  },
+  {
+    "id": "beata_sowinska",
+    "name": "Beata Sowińska",
+    "age": 36,
+    "slots": [
+      {
+        "weekday": "mon",
+        "time": "17:00"
+      }
+    ],
+    "cues": [
+      "writes the answer on the back of her hand",
+      "asks about the reversing camera"
+    ],
+    "skill": 0.45,
+    "p_pass": 0.3333,
+    "before": {}
+  },
+  {
+    "id": "celina_marciniak",
+    "name": "Celina Marciniak",
+    "age": 52,
+    "slots": [
+      {
+        "weekday": "wed",
+        "time": "11:00"
+      }
+    ],
+    "cues": [
+      "brings a cushion",
+      "asks whether the course can be paid in three parts"
+    ],
+    "skill": 0.3,
+    "p_pass": 0.3333,
+    "before": {}
+  },
+  {
+    "id": "danuta_pawlik",
+    "name": "Danuta Pawlik",
+    "age": 58,
+    "slots": [
+      {
+        "weekday": "thu",
+        "time": "09:00"
+      }
+    ],
+    "cues": [
+      "puts the medical certificate on the desk before it is asked for",
+      "reads her name upside down"
+    ],
+    "skill": 0.18,
+    "p_pass": 0.3333,
+    "before": {}
+  },
+  {
+    "id": "emilia_sikorska",
+    "name": "Emilia Sikorska",
+    "age": 31,
+    "slots": [
+      {
+        "weekday": "tue",
+        "time": "17:00"
+      }
+    ],
+    "cues": [
+      "brings her own pen",
+      "writes on the corner of the PKK"
+    ],
+    "skill": 0.44,
+    "p_pass": 0.3333,
+    "before": {}
+  },
+  {
+    "id": "filip_majchrzak",
+    "name": "Filip Majchrzak",
+    "age": 19,
+    "slots": [
+      {
+        "weekday": "fri",
+        "time": "15:00"
+      }
+    ],
+    "cues": [
+      "keeps his hands in his pockets until asked",
+      "holds the bonnet prop with both hands"
+    ],
+    "skill": 0.48,
+    "p_pass": 0.3333,
+    "before": {}
+  },
+  {
+    "id": "grzegorz_adamski",
+    "name": "Grzegorz Adamski",
+    "age": 38,
+    "slots": [
+      {
+        "weekday": "fri",
+        "time": "17:00"
+      }
+    ],
+    "cues": [
+      "checks his phone twice",
+      "puts the phone face down"
+    ],
+    "skill": 0.58,
+    "p_pass": 0.3333,
+    "before": {}
+  },
+  {
+    "id": "igor_malinowski",
+    "name": "Igor Malinowski",
+    "age": 18,
+    "slots": [
+      {
+        "weekday": "wed",
+        "time": "17:00"
+      }
+    ],
+    "cues": [
+      "leaves the engine running when he gets in",
+      "does not lock his bicycle"
+    ],
+    "skill": 0.22,
+    "p_pass": 0.3333,
+    "before": {}
+  },
+  {
+    "id": "joanna_wilk",
+    "name": "Joanna Wilk",
+    "age": 39,
+    "slots": [
+      {
+        "weekday": "thu",
+        "time": "17:00"
+      }
+    ],
+    "cues": [
+      "keeps one hand on her handbag",
+      "asks about paying in two parts"
+    ],
+    "skill": 0.33,
+    "p_pass": 0.3333,
+    "before": {}
+  },
+  {
+    "id": "jolanta_mazur",
+    "name": "Jolanta Mazur",
+    "age": 41,
+    "slots": [
+      {
+        "weekday": "wed",
+        "time": "11:00"
+      }
+    ],
+    "cues": [
+      "writes everything in a red notebook",
+      "asks whether lessons stop for the school holidays"
+    ],
+    "skill": 0.28,
+    "p_pass": 0.3333,
+    "before": {}
+  },
+  {
+    "id": "karolina_bielecka",
+    "name": "Karolina Bielecka",
+    "age": 20,
+    "slots": [
+      {
+        "weekday": "fri",
+        "time": "15:00"
+      }
+    ],
+    "cues": [
+      "folds her train timetable in half",
+      "asks about doing the theory online"
+    ],
+    "skill": 0.38,
+    "p_pass": 0.3333,
+    "before": {}
+  },
+  {
+    "id": "kinga_sikora",
+    "name": "Kinga Sikora",
+    "age": 17,
+    "slots": [
+      {
+        "weekday": "fri",
+        "time": "15:00"
+      }
+    ],
+    "cues": [
+      "keeps her hands under her thighs",
+      "looks at the map of the junction"
+    ],
+    "skill": 0.15,
+    "p_pass": 0.3333,
+    "before": {}
+  },
+  {
+    "id": "lidia_sobczak",
+    "name": "Lidia Sobczak",
+    "age": 23,
+    "slots": [
+      {
+        "weekday": "mon",
+        "time": "17:00"
+      }
+    ],
+    "cues": [
+      "takes a photograph of the diary page",
+      "asks for the same slot every week"
+    ],
+    "skill": 0.42,
+    "p_pass": 0.3333,
+    "before": {}
+  },
+  {
+    "id": "michal_czarnecki",
+    "name": "Michał Czarnecki",
+    "age": 34,
+    "slots": [
+      {
+        "weekday": "fri",
+        "time": "17:00"
+      }
+    ],
+    "cues": [
+      "walks round the car before getting in",
+      "keeps his work jacket on"
+    ],
+    "skill": 0.4,
+    "p_pass": 0.3333,
+    "before": {}
+  },
+  {
+    "id": "oskar_bednarek",
+    "name": "Oskar Bednarek",
+    "age": 21,
+    "slots": [
+      {
+        "weekday": "thu",
+        "time": "17:00"
+      }
+    ],
+    "cues": [
+      "reads the lesson card twice",
+      "asks what happens if the doctor will not sign"
+    ],
+    "skill": 0.5,
+    "p_pass": 0.3333,
+    "before": {}
+  },
+  {
+    "id": "piotr_zieba",
+    "name": "Piotr Zięba",
+    "age": 22,
+    "slots": [
+      {
+        "weekday": "thu",
+        "time": "09:00"
+      }
+    ],
+    "cues": [
+      "tabs his theory notes with sticky paper",
+      "asks whether theory can come before the driving hours"
+    ],
+    "skill": 0.62,
+    "p_pass": 0.3333,
+    "before": {}
+  },
+  {
+    "id": "przemyslaw_gorski",
+    "name": "Przemysław Górski",
+    "age": 29,
+    "slots": [
+      {
+        "weekday": "tue",
+        "time": "17:00"
+      }
+    ],
+    "cues": [
+      "brings a friend who waits at the gate",
+      "asks whether the friend can watch from the fence"
+    ],
+    "skill": 0.6,
+    "p_pass": 0.3333,
+    "before": {}
+  },
+  {
+    "id": "radoslaw_kruk",
+    "name": "Radosław Kruk",
+    "age": 26,
+    "slots": [
+      {
+        "weekday": "mon",
+        "time": "17:00"
+      }
+    ],
+    "cues": [
+      "wipes his hands on a rag",
+      "puts a hand on the bonnet to feel the engine"
+    ],
+    "skill": 0.72,
+    "p_pass": 0.3333,
+    "before": {}
+  },
+  {
+    "id": "slawomir_rutkowski",
+    "name": "Sławomir Rutkowski",
+    "age": 47,
+    "slots": [
+      {
+        "weekday": "thu",
+        "time": "17:00"
+      }
+    ],
+    "cues": [
+      "counts his steps up the ramp",
+      "asks whether the ramp is lower than the WORD one"
+    ],
+    "skill": 0.7,
+    "p_pass": 0.3333,
+    "before": {}
+  },
+  {
+    "id": "tadeusz_bednarczyk",
+    "name": "Tadeusz Bednarczyk",
+    "age": 58,
+    "slots": [
+      {
+        "weekday": "wed",
+        "time": "11:00"
+      }
+    ],
+    "cues": [
+      "asks whether the seat goes back far enough",
+      "wears his work overalls"
+    ],
+    "skill": 0.25,
+    "p_pass": 0.3333,
+    "before": {}
+  },
+  {
+    "id": "waclaw_dudek",
+    "name": "Wacław Dudek",
+    "age": 55,
+    "slots": [
+      {
+        "weekday": "fri",
+        "time": "17:00"
+      }
+    ],
+    "cues": [
+      "asks whether the block can start at a quarter past five",
+      "keeps his PKK in a plastic sleeve"
+    ],
+    "skill": 0.55,
+    "p_pass": 0.3333,
+    "before": {}
+  }
+]
