@@ -11,6 +11,7 @@ PLAN session 5 asks for the trial's numbers (VISION 18): findings per review, br
 | B4a the world, part 1 | `.ds/brief_b4a.md` | 34 min | 566k / 195k / 57.3M | 287 pass | 0 to fix; 3 notes (below) | no | none |
 | B4b the world, part 2 | `.ds/brief_b4b.md` | 38 min | 632k / 177k / 63.5M | 388 pass | 1 to fix (data, by Opus); 4 notes (below) | no | none |
 | B5a the web layer (parallel with B4c) | `.ds/brief_b5a.md` | 21 min | 80k / 165k / 9.8M | 79 room tests (82 after review) | 3, all found by the live smoke: expired system root broke TLS, extractor dropped every Wikipedia page, short excerpts; plus connection errors not mapped to refusals | no | Opus, about 70 lines |
+| B4c index, facts, projects, go | `.ds/brief_b4c.md` | 46 min + 8 min follow-up | 719k / 216k / 51.1M + 38k / 36k / 9.0M | 539 (541 after review) | 4: swapped observe ranges, belt flag name, 24 fragment index cards, replay dropped a recorded world.fact call | yes, once (follow-up 1, the index cards) | Opus, about 60 lines; dsh follow-up for the cards |
 
 ## B1 review findings (2026-11-14)
 
@@ -109,3 +110,9 @@ Opus checked: diff stat inside the allowed files; 287 tests pass (rerun, 157 s);
 - B4c and B5a ran at the same time in one checkout with disjoint file lists; it worked. The only cross-talk: `test_prompts_real` failed for B5a because Opus had edited `design/prompts.md` (librarian.local) without rebuilding `world_src/prompts.json`.
 - For B5b: `resolve` returns None on an empty search and so drops the search's `fetch` log entry; B5b should return the fetch entries in that case too. A search that raises `FetchRefused` is not cached; B5b treats it as "connection down".
 
+## B4c review notes (2026-11-14)
+
+- The worker's own checks passed, yet all four findings were real. Two were data against the design (observe ranges, belt flag); the worker's tests encoded the swapped ranges, so "tests pass" proved nothing there.
+- The index cards met the letter of the substring rule and still read badly: substrings cut mid-sentence. The rule now allows one edit (upper-case first letter) and a test demands upper-case sentence starts.
+- The replay hole (world.fact) could not show in the evidence run: fake runs made no lookups before B5b. Review of replay paths must read code, not only run replays.
+- 94 cards under the brief's 40 words: accepted. Minor people have few source facts; padding would break the substring rule.
