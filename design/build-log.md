@@ -10,6 +10,7 @@ PLAN session 5 asks for the trial's numbers (VISION 18): findings per review, br
 | Core review | Opus xhigh subagent | 20 min (Claude) | 195k subagent tokens, 145 tool uses | 219 pass | 20: 1 blocker, 4 major, 9 minor, 6 nits | no | dsh `fixcore` (`.ds/brief_fixcore.md`, 16 min, 150k / 67k / 12.6M): 12 findings, 237 pass; Opus: 4 in contract wording; 5 carried to B4, 1 to B7 |
 | B4a the world, part 1 | `.ds/brief_b4a.md` | 34 min | 566k / 195k / 57.3M | 287 pass | 0 to fix; 3 notes (below) | no | none |
 | B4b the world, part 2 | `.ds/brief_b4b.md` | 38 min | 632k / 177k / 63.5M | 388 pass | 1 to fix (data, by Opus); 4 notes (below) | no | none |
+| B5a the web layer (parallel with B4c) | `.ds/brief_b5a.md` | 21 min | 80k / 165k / 9.8M | 79 room tests (82 after review) | 3, all found by the live smoke: expired system root broke TLS, extractor dropped every Wikipedia page, short excerpts; plus connection errors not mapped to refusals | no | Opus, about 70 lines |
 
 ## B1 review findings (2026-11-14)
 
@@ -100,3 +101,11 @@ Opus checked: diff stat inside the allowed files; 287 tests pass (rerun, 157 s);
 - I12 matches tells as whole words: as substrings, the identity card's "the other instructor" would contain "her instructor". Accepted.
 - Prompt wording the worker added: the revealed-secret line "She knows this now." in `o_state` (I14 clean), and the letter slot names the weekday of delivery. `max_tokens` added for `other.<id>` 160, `referee.project` 20, `referee.buy` 10, `others.advance` 80; `dream.strip` 600 -> 80 (2 x limit_words).
 - `forbidden.txt` (26 lines, read whole) and `triggers.json` (32 triggers, 34 alternatives, 0 unmapped, read whole) accepted. Their memory fragments use kind `said` (salience 2, stability 8). `KNOWN_I14_HITS` is empty.
+
+## B5a review notes (2026-11-14)
+
+- The worker's unit tests (79, all through fake resolvers and connectors) passed while the live path was broken twice. The one live smoke in the brief found both. Keep a live smoke in every brief that adds a network path, and read its output before accepting.
+- The worker stopped at the TLS error and reported it instead of disabling verification, as the brief required. Good behaviour; the cause (an expired root in this laptop's Windows store) needed machine diagnosis.
+- B4c and B5a ran at the same time in one checkout with disjoint file lists; it worked. The only cross-talk: `test_prompts_real` failed for B5a because Opus had edited `design/prompts.md` (librarian.local) without rebuilding `world_src/prompts.json`.
+- For B5b: `resolve` returns None on an empty search and so drops the search's `fetch` log entry; B5b should return the fetch entries in that case too. A search that raises `FetchRefused` is not cached; B5b treats it as "connection down".
+
