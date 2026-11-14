@@ -82,7 +82,7 @@ def _relationships(state: Any, day: int, world: Any, log: Any) -> None:
         last_contact = int(relationship.get("last_contact_day", 0))
         if day - last_contact > after:
             recorder.add_if_changed(f"{base}/closeness", per_day,
-                                    "formula:decay_tension", lo=0.0, hi=1.0)
+                                    "formula:closeness_drift", lo=0.0, hi=1.0)
 
 
 def _decay(state: Any, day: int, world: Any, log: Any) -> None:
@@ -103,7 +103,15 @@ def _ticks(state: Any, day: int, world: Any, log: Any) -> None:
     recorder = StateRecorder(state, log, day=day, beat="night", step=8)
     for consequence in list(state.get("consequences", [])):
         end_day = consequence.get("end_day")
-        if end_day is not None and int(end_day) <= day:
+        expired = end_day is not None and int(end_day) <= day
+        flag = consequence.get("until_flag")
+        if flag is not None:
+            current = state["person"]["flags"].get(flag)
+            if "start_flag_value" in consequence:
+                expired = expired or current != consequence.get("start_flag_value")
+            else:
+                expired = expired or bool(current)
+        if expired:
             recorder.remove("/consequences", consequence,
                             "formula:consequence_tick")
     loss = float(decay.night_section(config).get("skill_loss_per_day", 0.002))

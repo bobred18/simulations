@@ -50,7 +50,7 @@ class NewRunTests(unittest.TestCase):
         self.assertEqual(run_record["measure_version"], "")
         self.assertEqual(set(run_record["versions"]), set(run.VERSION_FIELDS))
         self.assertIn("prompts.json", run_record["world_missing"])
-        self.assertIn("people/*.json", run_record["world_missing"])
+        self.assertNotIn("people/*.json", run_record["world_missing"])
         self.assertNotIn("calendar.json", run_record["world_missing"])
 
         fork_record = json.loads(

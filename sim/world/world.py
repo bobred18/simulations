@@ -11,6 +11,13 @@ from sim.core import config as config_module
 from sim.core import draws as draws_module
 from sim.core import run, schema
 from sim.day import stub_templates, templates
+from sim.world import deck as deck_module
+
+# ``fx_overlock_buyer`` names Mrs Fabiś, who has no OtherFile, pupil record or
+# town-index entry.  The design spells her name but the mined ids file omits
+# her; keep the card and count her as known so the loader is still the gate for
+# every other people id.
+CARD_ONLY_PEOPLE = frozenset({"fabis"})
 
 
 def _read_json(path: Path) -> Any:
@@ -45,7 +52,9 @@ class World:
                  people: dict[str, dict[str, Any]],
                  prompts: dict[str, Any], letters: dict[str, str],
                  seed_memories: list[dict[str, Any]] | None = None,
-                 noise: list[str] | None = None):
+                 noise: list[str] | None = None,
+                 arrival_pupils: list[dict[str, Any]] | None = None,
+                 known_people: set[str] | None = None):
         self.run_dir = Path(run_dir)
         self.run_record = run_record
         self.root_seed = str(run_record["root_seed"])
@@ -54,11 +63,23 @@ class World:
         self.calendar = {int(item["day"]): item for item in calendar}
         self.timetable = timetable
         self.pupils = pupils
-        self.pupils_by_id = {item["id"]: item for item in pupils}
+        self.arrival_pupils = list(arrival_pupils or [])
+        self.pupils_by_id = {
+            item["id"]: item for item in [*pupils, *self.arrival_pupils]
+        }
         self.feelings = feelings
         self.deck = deck
-        self.deck_by_id = {item["id"]: item for item in deck}
+        self.deck_by_id = {}
+        for card in deck:
+            if card["id"] in self.deck_by_id:
+                raise deck_module.DeckError([f"duplicate card id {card['id']!r}"])
+            self.deck_by_id[card["id"]] = card
         self.people = people
+        self.known_people = set(known_people or set())
+        self.known_people.update(people)
+        self.known_people.update(self.pupils_by_id)
+        self.known_people.update(CARD_ONLY_PEOPLE)
+        self.known_people.add("jakub")
         self.prompts = prompts
         self.letters = letters
         self.seed_memories = list(seed_memories or [])
@@ -93,6 +114,24 @@ class World:
                 if errors:
                     raise ValueError(f"{pupils_path}: {pupil.get('id')}: " + "; ".join(errors))
 
+        arrivals_path = world_dir / "pupils_arrivals.json"
+        arrival_pupils: list[dict[str, Any]] = []
+        if arrivals_path.is_file():
+            data = _read_json(arrivals_path)
+            arrival_pupils = data["pupils"] if isinstance(data, dict) else data
+            for pupil in arrival_pupils:
+                errors = schema.validate("Pupil", pupil)
+                if errors:
+                    raise ValueError(
+                        f"{arrivals_path}: {pupil.get('id')}: " + "; ".join(errors))
+
+        known_people: set[str] = set()
+        ids_path = world_dir / "ids.json"
+        if ids_path.is_file():
+            ids = _read_json(ids_path)
+            if isinstance(ids, dict) and isinstance(ids.get("people"), dict):
+                known_people.update(str(key) for key in ids["people"])
+
         feelings_path = world_dir / "feelings.txt"
         feelings: set[str] = set()
         if feelings_path.is_file():
@@ -104,6 +143,20 @@ class World:
 
         deck_path = world_dir / "deck.jsonl"
         deck = _read_jsonl(deck_path) if deck_path.is_file() else []
+        cards_people_path = world_dir / "cards_people.jsonl"
+        if cards_people_path.is_file():
+            deck.extend(_read_jsonl(cards_people_path))
+        seen: set[str] = set()
+        duplicates: list[str] = []
+        for card in deck:
+            card_id = card.get("id")
+            if isinstance(card_id, str) and card_id in seen:
+                duplicates.append(card_id)
+            elif isinstance(card_id, str):
+                seen.add(card_id)
+        if duplicates:
+            raise deck_module.DeckError(
+                [f"duplicate card id {card_id!r}" for card_id in duplicates])
 
         people: dict[str, dict[str, Any]] = {}
         people_dir = world_dir / "people"
@@ -139,11 +192,16 @@ class World:
                 if line.strip()
             ]
 
-        return cls(root, run_record=run_record, config=config,
-                   config_hash=config_hash, calendar=calendar,
-                   timetable=timetable, pupils=pupils, feelings=feelings,
-                   deck=deck, people=people, prompts=prompts, letters=letters,
-                   seed_memories=seed_memories, noise=noise)
+        world = cls(root, run_record=run_record, config=config,
+                    config_hash=config_hash, calendar=calendar,
+                    timetable=timetable, pupils=pupils, feelings=feelings,
+                    deck=deck, people=people, prompts=prompts, letters=letters,
+                    seed_memories=seed_memories, noise=noise,
+                    arrival_pupils=arrival_pupils, known_people=known_people)
+        errors = deck_module.validate_cards(deck, world)
+        if errors:
+            raise deck_module.DeckError(errors)
+        return world
 
     @staticmethod
     def _load_prompts(path: Path) -> dict[str, Any]:
@@ -231,6 +289,9 @@ class World:
         if pupil and pupil.get("name"):
             return str(pupil["name"])
         return pupil_id[:1].upper() + pupil_id[1:]
+
+    def pupil_data(self, pupil_id: str) -> dict[str, Any]:
+        return self.pupils_by_id.get(pupil_id, {})
 
     def letter_text(self, letter_id: str) -> str:
         if letter_id in self.letters:

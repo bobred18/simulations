@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date as date_type, timedelta
 from typing import Any, Mapping, Sequence
 
 from sim.core import schema
@@ -48,6 +49,13 @@ class DayRun:
         self.shown: set[str] = set()
         self.withdrew = False
         self.draws = Draws(world.root_seed, world.salt(fork_id), log, day)
+        self.applied_cards: set[str] = set()
+        self.applied_options: set[str] = set()
+        self.social_done: set[str] = set()
+        self.social_queue: list[str] = []
+        self.next_social: dict[str, Any] | None = None
+        self.current_social_cards: list[dict[str, Any]] = []
+        self.card_call_seq = 0
 
     # -- helpers ---------------------------------------------------------
     def rec(self, beat: str, step: int = 0) -> StateRecorder:
@@ -137,9 +145,114 @@ class DayRun:
                          self.config)
         return slots.render_recall(picks, self.day, self.plan)
 
+    # -- cards placed by plan_day ---------------------------------------
+    @staticmethod
+    def _cards_text(cards: Sequence[Mapping[str, Any]]) -> str:
+        return "\n\n".join(str(card.get("text", "")) for card in cards if card)
+
+    def _cards_for_block(self, block: Mapping[str, Any]) -> list[dict[str, Any]]:
+        ids: list[str] = list(block.get("cards") or [])
+        for entry in block.get("pupils", []):
+            card_id = entry.get("arrival_card")
+            if card_id and card_id not in ids:
+                ids.insert(0, card_id)
+        return [self.world.deck_by_id[card_id] for card_id in ids
+                if card_id in self.world.deck_by_id]
+
+    def _bump_use(self, card: Mapping[str, Any], beat: str, step: int) -> None:
+        card_id = str(card["id"])
+        use = self.state["deck_use"].get(card_id, {})
+        self.rec(beat, step).set(f"/deck_use/{card_id}", {
+            "uses": int(use.get("uses", 0)) + 1,
+            "last_day": self.day,
+        }, f"card:{card_id}")
+
+    def _queue_social(self, actions: Sequence[Mapping[str, Any]]) -> None:
+        for action in actions:
+            body = action.get("social_now") if isinstance(action, dict) else None
+            if not isinstance(body, dict):
+                continue
+            who = body.get("who")
+            if not isinstance(who, str) or who not in self.world.people:
+                continue
+            if who in self.social_done or who in self.social_queue:
+                continue
+            self.social_queue.append(who)
+
+    def _apply_followups(self, card: Mapping[str, Any], beat: str,
+                         step: int) -> None:
+        for followup in card.get("followups") or []:
+            target = followup.get("card_id")
+            after_days = int(followup.get("after_days", 0))
+            p = float(followup.get("p", 1.0))
+            if not target:
+                continue
+            u = self.draws.life(
+                f"followup:{card['id']}:{target}", "followup", beat=beat, step=step)
+            if u < p:
+                self.rec(beat, step).append("/scheduled", {
+                    "card_id": target,
+                    "day": self.day + after_days,
+                }, f"card:{card['id']}")
+
+    def _apply_card_level(self, card: Mapping[str, Any], beat: str, step: int,
+                          *, queue_social: bool = True) -> None:
+        card_id = str(card["id"])
+        if card_id in self.applied_cards:
+            return
+        actions = effects.apply_card(
+            self.state, card, rec=self.rec(beat, step), config=self.config,
+            drawer=self.draws, beat=beat, step=step, world=self.world)
+        self.applied_cards.add(card_id)
+        self._bump_use(card, beat, step)
+        self._apply_followups(card, beat, step)
+        if queue_social:
+            self._queue_social(actions)
+
+    def _apply_card_option(self, card: Mapping[str, Any], beat: str, step: int,
+                           her_text: str, *, queue_social: bool = True) -> None:
+        card_id = str(card["id"])
+        if card_id in self.applied_options or not card.get("options"):
+            return
+        options = referee.event_options(card)
+        default_id = referee.event_default(card) or options[0][0]
+        self.card_call_seq += 1
+        chosen = referee.call_single(
+            self.port, self.log, self.world,
+            fork_id=self.fork_id, day=self.day, beat=beat, step=step,
+            purpose="referee.event",
+            slots={
+                "situation": str(card.get("text", "")),
+                "her_text": her_text or "",
+                "options": referee.option_lines(options),
+            },
+            options=options, default_id=default_id,
+            call_step=2000 + self.card_call_seq,
+        )
+        actions = effects.apply_option(
+            self.state, card, chosen, rec=self.rec(beat, step),
+            config=self.config, drawer=self.draws, beat=beat, step=step,
+            world=self.world)
+        self.applied_options.add(card_id)
+        if queue_social:
+            self._queue_social(actions)
+
+    def _apply_planned_cards(self, cards: Sequence[Mapping[str, Any]], beat: str,
+                             step: int, her_text: str,
+                             *, queue_social: bool = True) -> None:
+        for card in cards:
+            self._apply_card_level(card, beat, step, queue_social=queue_social)
+            self._apply_card_option(card, beat, step, her_text,
+                                    queue_social=queue_social)
+
     # -- 1. wake ---------------------------------------------------------
     def wake(self) -> None:
         today = slots.today(self.state, self.plan, self.world, CLOCKS["wake"])
+        wake_cards = [self.world.deck_by_id[card_id]
+                      for card_id in self.plan.get("wake_cards", [])
+                      if card_id in self.world.deck_by_id]
+        if wake_cards:
+            today = (today + "\n\n" + self._cards_text(wake_cards)).strip()
         extra = {
             "preoccupations": slots.preoccupations(self.state, self.day, self.world),
             "today": today,
@@ -156,26 +269,81 @@ class DayRun:
         self.output(CLOCKS["wake"], "wake", fields.get("prose", ""),
                     ref=result.call_id,
                     label=f"{CLOCKS['wake']}, at home, her words")
+        self._apply_planned_cards(wake_cards, "wake", 0,
+                                  fields.get("prose", ""))
 
     # -- 2. routine ------------------------------------------------------
     def routine(self) -> None:
         for block_index, block in enumerate(self.plan.get("routine", [])):
             self._routine_block(block_index, block)
 
+    @staticmethod
+    def _card_adds_pupil(card: Mapping[str, Any]) -> bool:
+        return any(
+            isinstance(effect, dict) and isinstance(effect.get("pupil"), dict)
+            and effect["pupil"].get("add")
+            for effect in card.get("effects", [])
+        )
+
+    def _apply_exams(self, block: Mapping[str, Any], beat: str, step: int) -> None:
+        for record in block.get("exams", []):
+            pupil_id = record["pupil_id"]
+            pupil = self.state["pupils"].get(pupil_id)
+            if pupil is None:
+                continue
+            index = next(
+                (position for position, exam in enumerate(pupil.get("exams", []))
+                 if exam.get("date") == record["date"]
+                 and exam.get("result") is None), None)
+            if index is None:
+                continue
+            rec = self.rec(beat, step)
+            rec.set(f"/pupils/{pupil_id}/exams/{index}/result",
+                    record["result"], "dated:exam")
+            if record["result"] == "pass":
+                rec.set(f"/pupils/{pupil_id}/status", "passed", "dated:exam")
+            else:
+                try:
+                    date = (date_type.fromisoformat(record["date"])
+                            + timedelta(days=21))
+                except ValueError:
+                    continue
+                rec.append(f"/pupils/{pupil_id}/exams", schema.new(
+                    "PupilExam", date=date.isoformat(), time=record["time"],
+                    result=None), "dated:exam")
+
     def _routine_block(self, block_index: int, block: Mapping[str, Any]) -> None:
         clock = str(block.get("time", "07:00"))
+        cards = self._cards_for_block(block)
+        # An arrival needs the pupil in state before the pupils slot is built.
+        for card in cards:
+            if self._card_adds_pupil(card):
+                self._apply_card_level(card, "routine", block_index)
+        for entry in block.get("pupils", []):
+            card_id = entry.get("arrival_card")
+            if card_id and card_id in self.world.deck_by_id:
+                self._apply_card_level(
+                    self.world.deck_by_id[card_id], "routine", block_index)
+        self._apply_exams(block, "routine", block_index)
         situation = {
             "people": [entry["id"] for entry in block.get("pupils", [])],
             "places": [block["place"]] if block.get("place") else [],
             "text": "",
         }
+        today = slots.today(self.state, self.plan, self.world, clock)
+        if block.get("car") == "i20":
+            today += "\nYou drive the i20."
+        if self.plan.get("patryk_line") and block_index == 0:
+            today += "\n" + self.plan["patryk_line"]
+        for record in block.get("cancellations", []):
+            today += "\n" + record["line"]
         extra = {
-            "today": slots.today(self.state, self.plan, self.world, clock),
+            "today": today,
             "consequences": slots.consequences(self.state, self.day),
             "places": self._places_slot(),
             "pupils": slots.pupils(self.state, self.world, block, self.day),
             "people": self._people_slot(),
-            "event": "",
+            "event": self._cards_text(cards),
             "recall": self._recall("routine", block_index, situation),
             "earlier_today": slots.earlier_today(self.outputs),
         }
@@ -190,6 +358,7 @@ class DayRun:
         taught = [
             entry["id"] for entry in block.get("pupils", [])
             if entry["id"] in self.state["pupils"]
+            and self.state["pupils"][entry["id"]].get("status") == "active"
         ]
         # contracts 4.2: referee.verdict only after a pupil's FIRST lesson.
         first_lesson = {
@@ -227,6 +396,8 @@ class DayRun:
                     ref=result.call_id,
                     label=f"{clock}, {block.get('place') or 'at home'}, her words",
                     routine_no_card=True)
+        self._apply_planned_cards(cards, "routine", block_index,
+                                  fields.get("prose", ""))
 
     # -- 3. event --------------------------------------------------------
     def event(self) -> None:
@@ -255,33 +426,8 @@ class DayRun:
         result = self.person_call("person.event", "event", 0, extra,
                                   parse.parse_event)
         prose = result.fields.get("prose", "")
-        chosen = None
-        if card.get("options"):
-            options = referee.event_options(card)
-            default_id = referee.event_default(card)
-            chosen = referee.call_single(
-                self.port, self.log, self.world,
-                fork_id=self.fork_id, day=self.day, beat="event", step=0,
-                purpose="referee.event",
-                slots={
-                    "situation": event_text,
-                    "her_text": prose,
-                    "options": referee.option_lines(options),
-                },
-                options=options, default_id=default_id or options[0][0],
-            )
-        rec = self.rec("event", 0)
-        effects.apply_card(self.state, card, rec=rec, config=self.config,
-                           drawer=self.draws, beat="event", step=0)
-        if chosen:
-            effects.apply_option(self.state, card, chosen, rec=rec,
-                                 config=self.config, drawer=self.draws,
-                                 beat="event", step=0)
-        use = self.state["deck_use"].get(card_id, {})
-        rec.set(f"/deck_use/{card_id}", {
-            "uses": int(use.get("uses", 0)) + 1,
-            "last_day": self.day,
-        }, card_id)
+        self._apply_card_level(card, "event", 0)
+        self._apply_card_option(card, "event", 0, prose)
         place = (card.get("places") or ["out"])[0]
         self.output(CLOCKS["event"], "event", prose,
                     ref=result.call_id,
@@ -301,13 +447,33 @@ class DayRun:
             self.withdrew = True
 
     def social(self) -> None:
-        social = self.plan.get("social")
+        social = None
+        if self.social_queue:
+            who = self.social_queue.pop(0)
+            if who not in self.social_done:
+                person = self.world.people.get(who, {})
+                social = {
+                    "who": who,
+                    "opener": "they speak first",
+                    "where": person.get("where") or "the street",
+                    "when": "now",
+                    "cards": [],
+                    "source": "social_now",
+                }
+        if social is None:
+            social = self.plan.get("social")
         if not social or self.withdrew:
             return
         other_id = social["who"]
+        if other_id in self.social_done:
+            return
         person = self.world.people.get(other_id)
         if person is None:
             return
+        cards = [self.world.deck_by_id[card_id]
+                 for card_id in social.get("cards", [])
+                 if card_id in self.world.deck_by_id]
+        self.current_social_cards = cards
         she_opens = social.get("opener") == "she speaks first"
         turns: list[dict[str, str]] = []
         order = ["her", "them"] if she_opens else ["them", "her"]
@@ -317,7 +483,7 @@ class DayRun:
             "social", 0,
             {"people": [other_id],
              "places": [social["where"]] if social.get("where") else [],
-             "text": ""})
+             "text": self._cards_text(cards)})
         for exchange in range(4):
             for speaker in order:
                 if speaker == "them":
@@ -359,6 +525,10 @@ class DayRun:
         her_text = "\n".join(
             turn["text"] for turn in turns if turn["speaker"] == "her"
         )
+        self._apply_planned_cards(cards, "social", 0, her_text,
+                                  queue_social=False)
+        self.social_done.add(other_id)
+        self.current_social_cards = []
         self.output(CLOCKS["social"], "social", her_text, record=False)
 
     def _scene(self, social: Mapping[str, Any], she_opens: bool,
@@ -426,7 +596,7 @@ class DayRun:
             "people": slots.people(self.state, self.world, [other_id],
                                    plan=self.plan, day=self.day),
             "places": self._places_slot(),
-            "event": "",
+            "event": self._cards_text(self.current_social_cards),
             "recall": recall_text,
             "earlier_today": slots.earlier_today(self.outputs),
             "conversation": conversation,
@@ -508,6 +678,13 @@ class DayRun:
                 "recall": self._recall("free", step, situation),
                 "earlier_today": slots.earlier_today(self.outputs),
             }
+            free_cards: list[dict[str, Any]] = []
+            if step == 1:
+                for card_id in self.plan.get("free_time", {}).get("cards", []):
+                    card = self.world.deck_by_id.get(card_id)
+                    if card is not None:
+                        free_cards.append(card)
+                extra["event"] = self._cards_text(free_cards)
             fallback = self._free_fallback(offers, step)
             result = self.person_call(
                 "person.free", "free", step, extra,
@@ -529,6 +706,9 @@ class DayRun:
             self.output(clock, "free", fields.get("prose", ""),
                         ref=result.call_id,
                         label=f"{clock}, at home, her words")
+            if step == 1:
+                self._apply_planned_cards(free_cards, "free", step,
+                                          fields.get("prose", ""))
             rec = self.rec("free", step)
             rec.add("/person/mood/energy", -energy_cost, "formula:energy_per_step",
                     lo=0.0, hi=1.0)
@@ -538,6 +718,7 @@ class DayRun:
                 break
 
     def _offers(self, step: int) -> list[dict[str, str]]:
+        suppressed = set(self.plan.get("suppressed_offers", []))
         offers: list[dict[str, str]] = [
             {"key": "notes", "line": "the pad on the kitchen table, a pen on it"},
             {"key": "radio", "line": "the set on the shelf above the bench"},
@@ -545,7 +726,11 @@ class DayRun:
             {"key": "phone", "line": "the phone on the window sill"},
             {"key": "window", "line": "the street from the window"},
         ]
+        if "phone" in suppressed:
+            offers = [offer for offer in offers if offer["key"] != "phone"]
         for project_id in sorted(self.state.get("projects", {})):
+            if "project" in suppressed:
+                break
             project = self.state["projects"][project_id]
             if project.get("status") != "open":
                 continue
@@ -695,6 +880,8 @@ def run_beats(state: Any, world: Any, plan: Mapping[str, Any], log: Any,
     run.maybe_withdraw()
     run.social()
     run.free_time()
+    while run.social_queue and not run.withdrew:
+        run.social()
     run.letter()
     run.journal()
     return run

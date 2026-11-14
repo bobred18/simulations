@@ -51,9 +51,10 @@ def _add(rec: Any, path: str, delta: float, cause: str,
 def apply_effects(state: Any, effects: Sequence[Mapping[str, Any]], *,
                   cause: str, rec: Any, config: Mapping[str, Any],
                   drawer: Any = None, draw_beat: str = "event",
-                  draw_step: int = 0) -> None:
+                  draw_step: int = 0, world: Any = None) -> list[dict[str, Any]]:
     scale = valence_scale(state)
     day = int(state.get("day", 0))
+    actions: list[dict[str, Any]] = []
     for effect in effects or []:
         if not isinstance(effect, dict):
             raise ValueError(f"effect must be an object: {effect!r}")
@@ -81,7 +82,7 @@ def apply_effects(state: Any, effects: Sequence[Mapping[str, Any]], *,
         elif "skill" in effect:
             _skill(state, effect["skill"] or {}, cause, rec, day, config)
         elif "pupil" in effect:
-            _pupil(state, effect["pupil"] or {}, cause, rec, day)
+            _pupil(state, effect["pupil"] or {}, cause, rec, day, world)
         elif "project" in effect:
             project = effect["project"] or {}
             rec.set(f"/projects/{project['id']}/status", project.get("status", "open"), cause)
@@ -91,13 +92,14 @@ def apply_effects(state: Any, effects: Sequence[Mapping[str, Any]], *,
         elif "other" in effect:
             _other(state, effect["other"] or {}, cause, rec, config, day)
         elif "social" in effect:
-            # B4 opens the scene from the card; B2's fixture world has no
-            # people, so note the deferred scene and change no state.
-            if getattr(rec, "log", None) is not None:
-                rec.log.write(rec.day, rec.beat, rec.step, "note",
-                              {"social_deferred": copy.deepcopy(effect["social"])})
+            # The day's beat opens the scene; the effect returns the target so a
+            # caller that owns a plan can put it in front of her (P7).
+            body = copy.deepcopy(effect["social"] or {})
+            if body.get("now") and body.get("who"):
+                actions.append({"social_now": body})
         else:
             raise ValueError(f"unknown effect form: {sorted(effect)}")
+    return actions
 
 
 def _lingering(state: Any, form: Mapping[str, Any], cause: str, rec: Any,
@@ -160,13 +162,22 @@ def _consequence(state: Any, form: Mapping[str, Any], cause: str, rec: Any,
     constraint = form["constraint"]
     days = form.get("days")
     end_day = day + int(days) if days is not None else None
+    until_flag = form.get("until_flag")
+    if cause.startswith("card:"):
+        card_id = cause[5:]
+    elif cause.startswith("option:"):
+        card_id = cause.split(":", 2)[1]
+    else:
+        card_id = cause
     record = schema.new(
         "Consequence",
         id=f"{cause}:{constraint}",
-        card_id=cause,
+        card_id=card_id,
         start_day=day,
         end_day=end_day,
-        until_flag=form.get("until_flag"),
+        until_flag=until_flag,
+        start_flag_value=(state["person"]["flags"].get(until_flag)
+                          if until_flag else None),
         constraint=constraint,
         text=form.get("text", ""),
         trace=copy.deepcopy(form.get("trace")),
@@ -210,13 +221,19 @@ def _skill(state: Any, form: Mapping[str, Any], cause: str, rec: Any,
 
 
 def _pupil(state: Any, form: Mapping[str, Any], cause: str, rec: Any,
-           day: int) -> None:
+           day: int, world: Any = None) -> None:
     if "add" in form:
         pupil_id = form["add"]
         if pupil_id not in state["pupils"]:
+            exams = []
+            data = getattr(world, "pupil_data", lambda _id: {})(pupil_id)
+            exam = data.get("exam") if isinstance(data, dict) else None
+            if isinstance(exam, dict) and exam.get("date") and exam.get("time"):
+                exams = [schema.new("PupilExam", date=exam["date"],
+                                    time=exam["time"], result=None)]
             rec.set(
                 f"/pupils/{pupil_id}",
-                schema.new("PupilState", hours=0, exams=[], status="active"),
+                schema.new("PupilState", hours=0, exams=exams, status="active"),
                 cause,
             )
         return
@@ -279,23 +296,27 @@ def _other(state: Any, form: Mapping[str, Any], cause: str, rec: Any,
 
 def apply_card(state: Any, card: Mapping[str, Any], *, rec: Any,
                config: Mapping[str, Any], drawer: Any = None,
-               beat: str = "event", step: int = 0) -> None:
-    apply_effects(state, card.get("effects") or [], cause=card["id"], rec=rec,
-                  config=config, drawer=drawer, draw_beat=beat, draw_step=step)
+               beat: str = "event", step: int = 0,
+               world: Any = None) -> list[dict[str, Any]]:
+    return apply_effects(state, card.get("effects") or [], cause=f"card:{card['id']}",
+                         rec=rec, config=config, drawer=drawer, draw_beat=beat,
+                         draw_step=step, world=world)
 
 
 def apply_option(state: Any, card: Mapping[str, Any], option_id: str, *, rec: Any,
                  config: Mapping[str, Any], drawer: Any = None,
-                 beat: str = "event", step: int = 0) -> None:
+                 beat: str = "event", step: int = 0,
+                 world: Any = None) -> list[dict[str, Any]]:
     option = next(
         (item for item in card.get("options") or [] if item.get("id") == option_id),
         None,
     )
     if option is None:
-        return
-    apply_effects(state, option.get("effects") or [],
-                  cause=f"{card['id']}:{option_id}", rec=rec, config=config,
-                  drawer=drawer, draw_beat=beat, draw_step=step)
+        return []
+    return apply_effects(state, option.get("effects") or [],
+                         cause=f"option:{card['id']}:{option_id}", rec=rec,
+                         config=config, drawer=drawer, draw_beat=beat,
+                         draw_step=step, world=world)
 
 
 def apply_social_outcome(state: Any, outcome_id: str, other_id: str, *,
@@ -312,7 +333,7 @@ def apply_social_outcome(state: Any, outcome_id: str, other_id: str, *,
     if not template_key or template_key not in table:
         return False
     body = table[template_key]
-    cause = f"outcome:{outcome_id}"
+    cause = f"option:social:{outcome_id}"
 
     for field_name in ("tension", "closeness", "hidden_tension"):
         if field_name in body:

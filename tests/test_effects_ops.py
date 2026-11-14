@@ -36,11 +36,11 @@ class OpsTests(unittest.TestCase):
         state = schema.fixture_fork_state()
         log = MemoryLogWriter()
         rec = StateRecorder(state, log, day=2, beat="wake", step=0)
-        rec.add("/person/mood/energy", -0.1, "formula:test", lo=0.0, hi=1.0)
+        rec.add("/person/mood/energy", -0.1, "formula:file_write", lo=0.0, hi=1.0)
         entry = log.entries[-1]
         self.assertEqual(entry["kind"], "state_op")
         self.assertEqual(set(entry["payload"]), {"op", "path", "before", "after", "cause"})
-        self.assertEqual(entry["payload"]["cause"], "formula:test")
+        self.assertEqual(entry["payload"]["cause"], "formula:file_write")
         self.assertAlmostEqual(state["person"]["mood"]["energy"], 0.45)
 
     def test_recorder_apply_ops_round_trip(self) -> None:
@@ -66,10 +66,10 @@ class EffectFormTests(unittest.TestCase):
         self.drawer = Draws("seed", "", None, 3)
 
     def apply(self, form_list):
-        effects.apply_effects(self.state, form_list, cause="card:test",
-                              rec=self.rec, config={"effect_sizes": {
-                                  "S": 0.05, "M": 0.15, "L": 0.35}},
-                              drawer=self.drawer, draw_beat="event", draw_step=0)
+        return effects.apply_effects(
+            self.state, form_list, cause="card:test", rec=self.rec,
+            config={"effect_sizes": {"S": 0.05, "M": 0.15, "L": 0.35}},
+            drawer=self.drawer, draw_beat="event", draw_step=0)
 
     def test_every_effect_form(self) -> None:
         self.apply([
@@ -142,16 +142,17 @@ class EffectFormTests(unittest.TestCase):
         self.assertEqual(strengths, [0.75])
 
     def test_decisions_five_forms(self) -> None:
-        self.apply([
+        actions = self.apply([
             {"other": {"who": "rysiek", "secret": "manual", "revealed": True}},
             {"social": {"who": "alina", "now": True}},
         ])
         secret = self.state["others"]["rysiek"]["secrets"]["manual"]
         self.assertEqual(secret["revealed_day"], 3)
         self.assertEqual(secret["how"], "card:test")
+        self.assertEqual(actions[-1], {"social_now": {"who": "alina", "now": True}})
         notes = [entry["payload"] for entry in self.log.entries
                  if entry["kind"] == "note"]
-        self.assertEqual(notes[-1]["social_deferred"], {"who": "alina", "now": True})
+        self.assertFalse(any("social_deferred" in note for note in notes))
 
     def test_card_and_option_and_social_outcomes(self) -> None:
         card = {

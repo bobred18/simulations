@@ -6,8 +6,10 @@ from datetime import date as date_type, timedelta
 from typing import Any, Mapping
 
 from sim.core import run
+from sim.world import needs
 
 KIND_TO_CARD = {"personal": "P", "social": "S", "world": "W"}
+EVENT_BEATS = frozenset({"event", "wake", "free"})
 
 
 def _weekday(day: int) -> str:
@@ -20,31 +22,24 @@ def _log_note(log: Any, day: int, payload: dict[str, Any], beat: str = "plan") -
 
 
 def needs_hold(card: Mapping[str, Any], state: Mapping[str, Any], day: int,
-               log: Any = None, beat: str = "plan", step: int = 0) -> bool:
-    """B2 supports flag/value and weekday only; B4 replaces this."""
+               log: Any = None, beat: str = "plan", step: int = 0, *,
+               world: Any = None, draws: Any = None) -> bool:
+    """Every predicate parses and holds; B4 replaces B2's two dict forms."""
+    if world is None:
+        raise ValueError("needs_hold needs the frozen world")
+    ctx = needs.NeedsContext(state=state, day=day, world=world, draws=draws,
+                             log=log, beat=beat, step=step)
     for predicate in card.get("needs") or []:
-        if not isinstance(predicate, dict):
-            _log_note(log, day, {"unsupported_needs": predicate,
-                                 "card": card.get("id")}, beat)
-            return False
-        keys = set(predicate)
-        if keys == {"flag", "value"}:
-            if state["person"]["flags"].get(predicate["flag"]) != predicate["value"]:
-                return False
-        elif keys == {"weekday"}:
-            weekdays = predicate["weekday"]
-            if isinstance(weekdays, str):
-                weekdays = [weekdays]
-            names = {str(item).lower() for item in weekdays}
-            today = _weekday(day)
-            if today.lower() not in names and today[:3].lower() not in names:
-                return False
-        else:
+        try:
+            parsed = needs.parse(predicate, world)
+        except needs.NeedsError:
             if log is not None:
                 log.write(day, beat, step, "note", {
-                    "unsupported_needs": predicate,
+                    "bad_needs": predicate,
                     "card": card.get("id"),
                 })
+            return False
+        if not needs.holds(parsed, ctx):
             return False
     return True
 
@@ -67,7 +62,8 @@ def window_holds(card: Mapping[str, Any], day: int) -> bool:
 
 
 def card_eligible(card: Mapping[str, Any], state: Mapping[str, Any], day: int,
-                  log: Any = None) -> bool:
+                  log: Any = None, *, world: Any = None, draws: Any = None,
+                  beat: str = "plan", step: int = 0) -> bool:
     if not window_holds(card, day):
         return False
     use = state.get("deck_use", {}).get(card["id"], {})
@@ -77,7 +73,8 @@ def card_eligible(card: Mapping[str, Any], state: Mapping[str, Any], day: int,
     cooldown = int(card.get("cooldown_days", 0) or 0)
     if cooldown > 0 and "last_day" in use and day - int(use["last_day"]) < cooldown:
         return False
-    return needs_hold(card, state, day, log)
+    return needs_hold(card, state, day, log, beat=beat, step=step,
+                      world=world, draws=draws)
 
 
 def _weight(card: Mapping[str, Any], world: Any, state: Mapping[str, Any],
@@ -105,8 +102,17 @@ def _weight(card: Mapping[str, Any], world: Any, state: Mapping[str, Any],
 
 
 def select_event(world: Any, state: Mapping[str, Any], day: int, diet: str,
-                 draws: Any, log: Any = None) -> str | None:
-    """The three 7.3 draw lines; returns the event card id or None."""
+                 draws: Any, log: Any = None,
+                 meta: dict[str, Any] | None = None) -> str | None:
+    """The three 7.3 draw lines; returns the event card id or None.
+
+    A picked card keeps its own beat (event, wake or free); floating social
+    cards are left to the social beat.  ``meta`` receives the first kind drawn
+    and whether the event draw ran, for the plan and the diet test.
+    """
+    if meta is not None:
+        meta.clear()
+        meta.update({"ran": False, "kind": None, "card": None})
     if not world.deck:
         return None
     config = world.config
@@ -114,11 +120,15 @@ def select_event(world: Any, state: Mapping[str, Any], day: int, diet: str,
     u_is = draws.life(f"events:{day}:is", "event is", beat="plan", step=0)
     if u_is >= p_event:
         return None
+    if meta is not None:
+        meta["ran"] = True
     kind_weights = dict(config.get("KIND_WEIGHTS", {}).get(diet, {}))
     if not kind_weights:
         return None
     u_kind = draws.life(f"events:{day}:kind", "event kind", beat="plan", step=0)
     first_kind = draws.choose(kind_weights, u_kind)
+    if meta is not None:
+        meta["kind"] = first_kind
     order = [first_kind] + [
         kind for kind in config.get("KIND_ORDER", ["personal", "social", "world"])
         if kind != first_kind
@@ -130,8 +140,9 @@ def select_event(world: Any, state: Mapping[str, Any], day: int, diet: str,
             continue
         eligible = [
             card for card in world.deck
-            if card.get("kind") == wanted and card.get("beat") == "event"
-            and card_eligible(card, state, day, log)
+            if card.get("kind") == wanted and card.get("beat") in EVENT_BEATS
+            and card.get("date") is None
+            and card_eligible(card, state, day, log, world=world, draws=draws)
         ]
         if not eligible:
             _log_note(log, day, {"no_eligible_event_kind": kind})
@@ -141,8 +152,33 @@ def select_event(world: Any, state: Mapping[str, Any], day: int, diet: str,
         if not weights:
             _log_note(log, day, {"no_weighted_event_kind": kind})
             continue
-        return draws.choose(weights, u_card)
+        picked = draws.choose(weights, u_card)
+        if meta is not None:
+            meta["card"] = picked
+        return picked
     return None
+
+
+def select_social_card(world: Any, state: Mapping[str, Any], day: int,
+                       who: str, draws: Any, log: Any = None) -> str | None:
+    """A floating social card that opens the daily scene with ``who`` (7.3)."""
+    eligible = [
+        card for card in world.deck
+        if card.get("beat") == "social" and card.get("date") is None
+        and who in (card.get("people") or [])
+        and card_eligible(card, state, day, log, world=world, draws=draws,
+                          beat="social")
+    ]
+    if not eligible:
+        return None
+    u = draws.life(f"social:{day}:card", "social card", beat="social", step=0)
+    if u >= 0.5:
+        return None
+    weights = {card["id"]: _weight(card, world, state, day) for card in eligible}
+    weights = {key: value for key, value in weights.items() if value > 0}
+    if not weights:
+        return None
+    return draws.choose(weights, u)
 
 
 def _available(person: Mapping[str, Any], day: int, world: Any) -> bool:
@@ -245,11 +281,13 @@ def withdrawal(state: Mapping[str, Any], day: int, draws: Any,
 
 
 __all__ = [
+    "EVENT_BEATS",
     "KIND_TO_CARD",
     "card_eligible",
     "needs_hold",
     "select_event",
     "select_social",
+    "select_social_card",
     "window_holds",
     "withdrawal",
 ]

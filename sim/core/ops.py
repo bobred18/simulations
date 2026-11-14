@@ -13,9 +13,73 @@ from typing import Any
 
 OP_KINDS = ("set", "add", "append", "remove")
 
+# Closed cause vocabulary (contracts 4.6, I5; core review m5).  A new cause is
+# a deliberate edit here, never a free string at a call site.
+DATED_CAUSES = frozenset({
+    "consequence",
+    "day_start",
+    "exam",
+    "fork_start",
+    "lesson",
+    "letter_read",
+    "letter_reply",
+    "money",
+    "scheduled",
+})
+FORMULA_CAUSES = frozenset({
+    "body_night",
+    "closeness_drift",
+    "consequence_tick",
+    "decay_memory",
+    "decay_tension",
+    "dream",
+    "energy_per_step",
+    "file_write",
+    "fragmenter",
+    "mood_night",
+    "recall",
+    "skill_practice",
+    "verdict",
+})
+INIT_CAUSES: frozenset[str] = frozenset()
+
 
 class OpError(ValueError):
     """An operation cannot be applied to this state."""
+
+
+def validate_cause(cause: Any) -> str:
+    """Validate one op cause against the closed vocabulary."""
+    if not isinstance(cause, str) or not cause:
+        raise OpError(f"op cause must be a non-empty string, got {cause!r}")
+    if cause.startswith("card:"):
+        card_id = cause[5:]
+        if not card_id or ":" in card_id:
+            raise OpError(f"bad card cause: {cause!r}")
+        return cause
+    if cause.startswith("option:"):
+        parts = cause.split(":", 2)
+        if len(parts) != 3 or not parts[1] or not parts[2]:
+            raise OpError(f"bad option cause: {cause!r}")
+        return cause
+    if cause.startswith("dated:"):
+        name = cause[6:]
+        if name not in DATED_CAUSES:
+            raise OpError(f"unknown dated cause: {cause!r}")
+        return cause
+    if cause.startswith("formula:"):
+        name = cause[8:]
+        if name not in FORMULA_CAUSES:
+            raise OpError(f"unknown formula cause: {cause!r}")
+        return cause
+    if cause.startswith("init:"):
+        name = cause[5:]
+        if name not in INIT_CAUSES:
+            raise OpError(f"unknown init cause: {cause!r}")
+        return cause
+    raise OpError(
+        f"cause must be card:<id>, option:<card>:<option>, dated:<name>, "
+        f"formula:<name> or init:<name>, got {cause!r}")
 
 
 def _round_floats(value: Any) -> Any:
@@ -96,6 +160,7 @@ def make_op(state: Any, kind: str, path: str, cause: str, *,
     """Build a complete, logged-shape op without applying it."""
     if kind not in OP_KINDS:
         raise OpError(f"unknown op kind: {kind!r}")
+    validate_cause(cause)
     before = copy.deepcopy(read_path(state, path))
     if kind == "set":
         after = copy.deepcopy(value)
@@ -244,6 +309,9 @@ def _same_written(before: Any, after: Any) -> bool:
 
 
 __all__ = [
+    "DATED_CAUSES",
+    "FORMULA_CAUSES",
+    "INIT_CAUSES",
     "OP_KINDS",
     "OpError",
     "StateRecorder",
@@ -251,5 +319,6 @@ __all__ = [
     "apply_ops",
     "make_op",
     "read_path",
+    "validate_cause",
     "write_path",
 ]

@@ -8,6 +8,7 @@ PLAN session 5 asks for the trial's numbers (VISION 18): findings per review, br
 | B2 the day | `.ds/brief_b2.md` | 37 min | 584k / 291k / 69.5M | 150 pass (151 after review) | 2 | no | Opus, about 70 lines and 1 deck card |
 | B3 the night | `.ds/brief_b3.md` | 25 min | 622k / 198k / 50.7M | 218 pass (219 after review) | 1 | no | Opus, about 60 lines |
 | Core review | Opus xhigh subagent | 20 min (Claude) | 195k subagent tokens, 145 tool uses | 219 pass | 20: 1 blocker, 4 major, 9 minor, 6 nits | no | dsh `fixcore` (`.ds/brief_fixcore.md`, 16 min, 150k / 67k / 12.6M): 12 findings, 237 pass; Opus: 4 in contract wording; 5 carried to B4, 1 to B7 |
+| B4a the world, part 1 | `.ds/brief_b4a.md` | 34 min | 566k / 195k / 57.3M | 287 pass | 0 to fix; 3 notes (below) | no | none |
 
 ## B1 review findings (2026-11-14)
 
@@ -84,3 +85,11 @@ PLAN session 5 asks for the trial's numbers (VISION 18): findings per review, br
 - Carried to B4: m1 (identity bundle hash, recomputed), m5 (closed op causes, `formula:closeness_drift`), I7's constraint table, I3's atomic first fact write, the I12 and I13 scans.
 - Carried to B7: M4 (run.json cost read-modify-write with no lock).
 - Trial note: the core review cost about one B-phase of Claude time and found one blocker that no phase review had seen (the re-run day's log). Worth keeping as a phase.
+
+## B4a review notes (2026-11-14)
+
+Opus checked: diff stat inside the allowed files; 287 tests pass (rerun, 157 s); b4a1 replays S 6, S 14, A 14 print OK; `.ds/b4a_evidence.md` has 10 PASS and no FAIL; read `needs.py` (draw predicates) and the exam placement in `plan.py`.
+- An exam's p comes from the owner's agenda item when one has the same `draw_key` (Teresa 0.20), else the pupil's `p_pass`. The exam placement and a card's `draw:` predicate use the same function and the same world key, so they agree. Teresa's `p_pass` (1/3) is unused.
+- Constraints with no plan change (TEXT_ONLY): `back_bad`, `yard_closed`, `roadworks_poznanska`, `overlock_claimed`. Their text still reaches the `consequences` slot. `phone_broken` maps to `no_phone`.
+- `fabis` is a card-only person (`CARD_ONLY_PEOPLE` in `sim/world/world.py`): she has no people file. The flag `zb_lecture_given` is read by a card and set by none, so that card logs `not_applicable`. Booked one-off lessons are never cancelled.
+

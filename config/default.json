@@ -195,6 +195,17 @@
     "energy_cost": 0.08,
     "stop_below": 0.15
   },
+  "pupils": {
+    "before_default": {
+      "argued": 0.10,
+      "driven_by_parent": 0.10,
+      "night_shift": 0.05,
+      "slept_badly": 0.15,
+      "ate_or_not": 0.10,
+      "school_or_work": 0.35,
+      "talked_or_nobody": 0.15
+    }
+  },
   "arrivals": {
     "p_per_week_per_free_slot": 0.5
   },

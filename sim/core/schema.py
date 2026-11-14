@@ -94,6 +94,14 @@ def with_default(spec: dict[str, Any], default: Any) -> dict[str, Any]:
     return out
 
 
+def optional(spec: dict[str, Any], default: Any) -> dict[str, Any]:
+    """A field that may be absent from stored data and defaults on ``new``."""
+    out = dict(spec)
+    out["optional"] = True
+    out["default"] = default
+    return out
+
+
 def _float(minimum: float | None = None, maximum: float | None = None) -> dict[str, Any]:
     return bounded(FLOAT, minimum, maximum)
 
@@ -244,6 +252,7 @@ SCHEMAS: dict[str, dict[str, dict[str, Any]]] = {
         "start_day": INT,
         "end_day": nullable(INT),
         "until_flag": nullable(STR),
+        "start_flag_value": optional(ANY_JSON, None),
         "constraint": STR,
         "text": STR,
         "trace": nullable(obj("Trace")),
@@ -295,6 +304,12 @@ SCHEMAS: dict[str, dict[str, dict[str, Any]]] = {
         "what": STR,
         "draw_key": nullable(STR),
         "p": nullable(_float(0.0, 1.0)),
+        "moves": optional(array(obj("PupilMove")), []),
+    },
+    "PupilMove": {
+        "pupil_id": STR,
+        "from_time": STR,
+        "to_time": STR,
     },
     "OtherDials": {
         "assertiveness": FLOAT,
@@ -324,6 +339,8 @@ SCHEMAS: dict[str, dict[str, dict[str, Any]]] = {
         "name": STR,
         "age": INT,
         "slots": array(obj("PupilSlot")),
+        "bookings": optional(array(obj("PupilBooking")), []),
+        "exam": optional(nullable(obj("PupilExam")), None),
         "cues": array(STR),
         "skill": _float(0.0, 1.0),
         "p_pass": with_default(_float(0.0, 1.0), 1 / 3),
@@ -331,6 +348,10 @@ SCHEMAS: dict[str, dict[str, dict[str, Any]]] = {
     },
     "PupilSlot": {
         "weekday": STR,
+        "time": STR,
+    },
+    "PupilBooking": {
+        "date": STR,
         "time": STR,
     },
     "PupilState": {
@@ -341,7 +362,7 @@ SCHEMAS: dict[str, dict[str, dict[str, Any]]] = {
     "PupilExam": {
         "date": STR,
         "time": STR,
-        "result": nullable(enum("pass", "fail")),
+        "result": optional(nullable(enum("pass", "fail")), None),
     },
     "ProjectRecord": {
         "id": STR,
@@ -646,7 +667,8 @@ def _validate_record(kind: str, value: Any, path: str,
     fields = SCHEMAS[kind]
     for field_name in fields:
         if field_name not in value:
-            errors.append(f"{path}: missing field {field_name!r}")
+            if not fields[field_name].get("optional"):
+                errors.append(f"{path}: missing field {field_name!r}")
     for field_name in value:
         if field_name not in fields:
             errors.append(f"{path}: unknown field {field_name!r}")

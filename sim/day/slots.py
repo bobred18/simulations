@@ -364,9 +364,11 @@ def pupils(state: Mapping[str, Any], world: Any, block: Mapping[str, Any],
             parts.append("(first lesson).")
         else:
             parts.append(f"(hour {pupil_state['hours']}).")
-        cues = [cue for cue in data.get("cues", []) if cue]
+        cues = [cue for cue in (entry.get("cues") or data.get("cues", [])) if cue]
         if cues:
             parts.append(" ".join(cues))
+        if entry.get("if_asked"):
+            parts.append(f"If you ask about the hour before: {entry['if_asked']}")
         verdict = next(
             (item["verdict"] for item in state["person"]["pupil_notebook"]
              if item["pupil_id"] == pupil_id),

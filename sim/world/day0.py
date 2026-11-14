@@ -211,10 +211,15 @@ def _skills() -> dict[str, dict[str, Any]]:
 def _pupils(world: Any) -> dict[str, dict[str, Any]]:
     pupils: dict[str, dict[str, Any]] = {}
     for pupil in world.pupils:
+        exams: list[dict[str, Any]] = []
+        exam = pupil.get("exam")
+        if isinstance(exam, dict) and exam.get("date") and exam.get("time"):
+            exams.append(schema.new("PupilExam", date=exam["date"],
+                                    time=exam["time"], result=None))
         pupils[pupil["id"]] = schema.new(
             "PupilState",
             hours=START_HOURS.get(pupil["id"], 0),
-            exams=[],
+            exams=exams,
             status="active",
         )
     return pupils

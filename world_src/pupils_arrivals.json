@@ -448,5 +448,50 @@
     "skill": 0.55,
     "p_pass": 0.3333,
     "before": {}
+  },
+  {
+    "id": "sebastian",
+    "name": "Sebastian Wawrzyniak",
+    "age": 31,
+    "slots": [],
+    "bookings": [
+      {
+        "date": "2026-11-16",
+        "time": "17:00"
+      },
+      {
+        "date": "2026-11-18",
+        "time": "11:00"
+      },
+      {
+        "date": "2026-11-20",
+        "time": "15:00"
+      },
+      {
+        "date": "2026-11-23",
+        "time": "17:00"
+      }
+    ],
+    "exam": {
+      "date": "2026-11-24",
+      "time": "13:40"
+    },
+    "cues": [
+      "grips the wheel at ten to two, knuckles white",
+      "looks at the bonnet, not the road",
+      "talks the whole time about how the Auto-Lider car was different",
+      "stalls twice pulling out of Kolejowa"
+    ],
+    "skill": 0.45,
+    "p_pass": 0.3333333333333333,
+    "before": {
+      "argued": 0.1,
+      "driven_by_parent": 0,
+      "night_shift": 0.3,
+      "slept_badly": 0.15,
+      "ate_or_not": 0.1,
+      "school_or_work": 0.25,
+      "talked_or_nobody": 0.1
+    }
   }
 ]

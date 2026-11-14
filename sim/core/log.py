@@ -24,7 +24,7 @@ _PAYLOAD_FIELDS = {
     },
     "draw": {
         "required": {"scope", "key", "u", "used_for"},
-        "optional": set(),
+        "optional": {"forced"},
     },
     "state_op": {
         "required": {"op", "path", "before", "after", "cause"},
@@ -103,6 +103,8 @@ def validate_payload(kind: str, payload: Any) -> list[str]:
         if "u" in payload:
             if not _is_number(payload["u"]) or not (0.0 <= payload["u"] < 1.0):
                 errors.append("payload.u: expected number in [0, 1)")
+        if "forced" in payload and not isinstance(payload["forced"], str):
+            errors.append("payload.forced: expected string")
 
     elif kind == "state_op":
         for field in ("op", "path", "cause"):
