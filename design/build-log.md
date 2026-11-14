@@ -12,6 +12,7 @@ PLAN session 5 asks for the trial's numbers (VISION 18): findings per review, br
 | B4b the world, part 2 | `.ds/brief_b4b.md` | 38 min | 632k / 177k / 63.5M | 388 pass | 1 to fix (data, by Opus); 4 notes (below) | no | none |
 | B5a the web layer (parallel with B4c) | `.ds/brief_b5a.md` | 21 min | 80k / 165k / 9.8M | 79 room tests (82 after review) | 3, all found by the live smoke: expired system root broke TLS, extractor dropped every Wikipedia page, short excerpts; plus connection errors not mapped to refusals | no | Opus, about 70 lines |
 | B4c index, facts, projects, go | `.ds/brief_b4c.md` | 46 min + 8 min follow-up | 719k / 216k / 51.1M + 38k / 36k / 9.0M | 539 (541 after review) | 4: swapped observe ranges, belt flag name, 24 fragment index cards, replay dropped a recorded world.fact call | yes, once (follow-up 1, the index cards) | Opus, about 60 lines; dsh follow-up for the cards |
+| B5b room answers, habituation, lookup, looper buy | `.ds/brief_b5b.md` | 24 min | 463k / 150k / 51.0M | 593 (594 after review) | 2 minor: motoring weighted with the Intellect books (7.10 puts it in the rest), the buy step clamped the tin at 0 instead of skipping the purchase | no | Opus, about 15 lines |
 
 ## B1 review findings (2026-11-14)
 
@@ -116,3 +117,11 @@ Opus checked: diff stat inside the allowed files; 287 tests pass (rerun, 157 s);
 - The index cards met the letter of the substring rule and still read badly: substrings cut mid-sentence. The rule now allows one edit (upper-case first letter) and a test demands upper-case sentence starts.
 - The replay hole (world.fact) could not show in the evidence run: fake runs made no lookups before B5b. Review of replay paths must read code, not only run replays.
 - 94 cards under the brief's 40 words: accepted. Minor people have few source facts; padding would break the substring rule.
+
+## B5b review notes (2026-11-14)
+
+- The cleanest phase yet: both findings were small and neither broke replay. Lookup, buy, delivery and cache modes matched P11-P13 on first read.
+- The shelf weights test encoded the worker's reading of 7.10, as in B4c. A test written by the same worker is not evidence about the spec; read the spec line beside it.
+- The tin clamp: apply_buy's floor hid a design gap (buying with too little money). The day now asks nobody when the tin is short; apply_buy keeps its floor as a guard.
+- Habituation matches 8.4 (cosine of plain counts, last 5, levels 0.35/0.6, three steps running on one thing counts as 0.35; lookups 0.5, 120 words, neighbour 0.4).
+- Evidence run b5b2 after the fixes: S 1-10, A/B 8-10, replays S5/S10/A10/B10 OK, scans 0 hits.
