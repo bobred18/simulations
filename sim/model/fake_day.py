@@ -529,6 +529,146 @@ def _cold_diary(messages: list[dict[str, Any]], call_id: str = "") -> str:
     return COLD_DIARY_BASE + " " + COLD_DIARY_VARIANTS[index]
 
 
+# ---------------------------------------------------------------------------
+# The idea pipeline (B7a).  Every answer is in the purpose's exact format.
+# ---------------------------------------------------------------------------
+
+TEXT_MARKER_RE = re.compile(r"(?m)^\[([a-z0-9_.]+)\][^\n]*\n")
+COLD_IDEA_WORDS = (
+    "needle", "loom", "radio", "shelf", "window", "clutch", "map", "tin",
+    "letter", "gate",
+)
+LENS_VARIANTS = (
+    (
+        "TITLE: The Late Looper",
+        "PITCH: The player sets a needle and a seam against each other, then "
+        "chooses which one moves first. Every choice changes the tension in "
+        "the cloth, and the game answers with the seam that results. The "
+        "player must keep the cloth whole while the two timings drift apart.",
+        ("The player lines up needle and seam.", "The game answers with the "
+         "seam that results.", "The next round starts from the new tension."),
+    ),
+    (
+        "TITLE: Held Back",
+        "PITCH: The player holds one small thing back while the other moves. "
+        "Each turn asks which side gives way and which one keeps its place. "
+        "The game answers with the shape the pressure leaves behind, and the "
+        "next round is played inside that shape.",
+        ("The player holds one thing back.", "The game answers with the shape "
+         "left behind.", "The next round starts inside that shape."),
+    ),
+    (
+        "TITLE: The Wrong Hand",
+        "PITCH: A tool works for the wrong person, and the player must find "
+        "who it answers. Each round puts a task and a pair of hands together; "
+        "the game shows what the tool does for that pair. The player keeps "
+        "the pair that gets the work done and loses the ones that do not.",
+        ("The player pairs a tool with hands.", "The game shows what the tool "
+         "does for them.", "The next round keeps or drops the pair."),
+    ),
+)
+
+
+def _week_blocks(text: str) -> list[tuple[str, str]]:
+    matches = list(TEXT_MARKER_RE.finditer(text))
+    blocks: list[tuple[str, str]] = []
+    for index, match in enumerate(matches):
+        end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
+        body = text[match.end():end].strip()
+        if body:
+            blocks.append((match.group(1), body))
+    return blocks
+
+
+def _harvest_scan(messages: list[dict[str, Any]],
+                  call_id: str = "") -> str:
+    blocks = _week_blocks(_all_text(messages))
+    if not blocks:
+        return "NONE"
+    source_id, body = blocks[0]
+    quote = _first_sentence(body)
+    if not quote:
+        return "NONE"
+    return json.dumps({
+        "src": [source_id],
+        "quotes": [quote],
+        "restatement": "The thought turns on the first thing she noticed.",
+    }, ensure_ascii=False)
+
+
+def _harvest_collide(messages: list[dict[str, Any]],
+                     call_id: str = "") -> str:
+    digest = _digest(messages)
+    if int(digest[:8], 16) % 2 == 0:
+        return "STRUCTURE: What is held back decides who can act."
+    return "NOTHING"
+
+
+def _cold_ideas(messages: list[dict[str, Any]], call_id: str = "") -> str:
+    digest = _digest(messages)
+    lines: list[str] = []
+    for index in range(10):
+        word = COLD_IDEA_WORDS[int(digest[index * 2:index * 2 + 2], 16)
+                                % len(COLD_IDEA_WORDS)]
+        lines.append(
+            f"{index + 1}. A game where the player turns the {word} over "
+            f"and the next round answers with what was underneath."
+        )
+    return "\n".join(lines)
+
+
+def _judge_near(messages: list[dict[str, Any]], call_id: str = "") -> str:
+    text = _all_text(messages)
+    spark = text
+    if "The thought:" in text:
+        spark = text.split("The thought:", 1)[1]
+    if "The pitches:" in spark:
+        spark = spark.split("The pitches:", 1)[0]
+    numbers: list[int] = []
+    if "The pitches:" in text:
+        pitches = text.split("The pitches:", 1)[1]
+        numbers = [int(match.group(1))
+                   for match in re.finditer(r"(?m)^\s*(\d+)\.\s+", pitches)]
+    if not numbers:
+        return "1: P0 S0"
+    digest = hashlib.sha256(spark.strip().encode("utf-8")).hexdigest()
+    near = int(digest[:8], 16) % 2 == 0
+    chosen = min(numbers)
+    lines: list[str] = []
+    for number in numbers:
+        if near and number == chosen:
+            lines.append(f"{number}: P2 S2")
+        else:
+            lines.append(f"{number}: P0 S0")
+    return "\n".join(lines)
+
+
+def _lens_games(messages: list[dict[str, Any]], call_id: str = "") -> str:
+    digest = _digest(messages)
+    title, pitch, loop = LENS_VARIANTS[int(digest[:8], 16) % len(LENS_VARIANTS)]
+    return "\n".join([
+        title, pitch, "LOOP:",
+        f"1. {loop[0]}", f"2. {loop[1]}", f"3. {loop[2]}",
+    ])
+
+
+def _baseline_spark(messages: list[dict[str, Any]], call_id: str = "") -> str:
+    digest = _digest(messages)
+    if int(digest[:8], 16) % 2 == 0:
+        note = ("Two things came at once and neither was where I left it. I "
+                "put them side by side on the bench and waited to see which "
+                "one moved.")
+        restatement = ("Two things arrive out of order; putting them together "
+                       "shows which one holds the other back.")
+    else:
+        note = ("One thing was late and the other was early. I set them down "
+                "together and the gap between them was the only part that "
+                "made sense.")
+        restatement = ("Two timings disagree; the gap between them is the "
+                       "thing worth keeping.")
+    return f"NOTE: {note}\nRESTATEMENT: {restatement}"
+
+
 def day_registry() -> dict[str, Callable[..., str]]:
     """Purpose -> fake function, for ``FakeBackend(config, day_registry())``."""
     return {
@@ -565,6 +705,12 @@ def day_registry() -> dict[str, Callable[..., str]]:
         "judge.voice.apology": _judge_voice_count,
         "judge.explained": _judge_explained,
         "cold.diary": _cold_diary,
+        "harvest.scan": _harvest_scan,
+        "harvest.collide": _harvest_collide,
+        "cold.ideas": _cold_ideas,
+        "judge.near": _judge_near,
+        "lens.games": _lens_games,
+        "baseline.spark": _baseline_spark,
     }
 
 

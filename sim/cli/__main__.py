@@ -6,7 +6,18 @@ import argparse
 import sys
 from typing import Sequence
 
-from sim.cli import fork, measure, new_run, ping, probe, replay_day, run_day, scan
+from sim.cli import (
+    calibrate_near,
+    fork,
+    ideas,
+    measure,
+    new_run,
+    ping,
+    probe,
+    replay_day,
+    run_day,
+    scan,
+)
 from sim.world import build_src
 
 
@@ -34,6 +45,12 @@ def build_parser() -> argparse.ArgumentParser:
     measure_parser = subparsers.add_parser(
         "measure", help="write the run's measure/ folder")
     measure.add_arguments(measure_parser)
+    ideas_parser = subparsers.add_parser(
+        "ideas", help="harvest, filter, lens, baseline and blind sheet")
+    ideas.add_arguments(ideas_parser)
+    calibrate_parser = subparsers.add_parser(
+        "calibrate-near", help="score judge.near on the calibration fixture")
+    calibrate_near.add_arguments(calibrate_parser)
     build_parser = subparsers.add_parser(
         "build-src", help="rebuild world_src from the design files")
     build_src.add_arguments(build_parser)
@@ -59,6 +76,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return probe.command(args)
     if args.command == "measure":
         return measure.command(args)
+    if args.command == "ideas":
+        return ideas.command(args)
+    if args.command == "calibrate-near":
+        return calibrate_near.command(args)
     if args.command == "build-src":
         return build_src.command(args)
     parser.error(f"unknown command: {args.command}")

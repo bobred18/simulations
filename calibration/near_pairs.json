@@ -1,0 +1,602 @@
+[
+  {
+    "id": "np01",
+    "label": "paraphrase",
+    "spark": {
+      "restatement": "When the PKS bus is late, teach parallel parking first, because the hour is spoiled and the tight part needs a quiet start.",
+      "quote": "When the PKS bus is late, I teach parallel parking first; the hour is already spoiled, and the tight part needs a quiet start."
+    },
+    "pitches": [
+      "The player trims a lighthouse wick and winds the clockwork, keeping the beam steady through a growing gale.",
+      "The player lowers a climber down a cliff, setting anchors and calling the rope length into the wind.",
+      "The player cues the flies and spotlights during a live scene change, hiding every noise from the audience.",
+      "The player mends a torn net on the quay, knotting each mesh before the fleet returns at dusk.",
+      "The player prunes an overgrown hedge into straight lines, stopping before the topiary peacock loses its shape.",
+      "The player catalogs fossils in a museum basement, matching each label to the drawer's faded index card.",
+      "A bakery's flour van is late, so the player starts the sourdough and leaves the shaping for after the rush.",
+      "The player raises the aerial during a storm, holding the frequency while the signal meter flickers."
+    ],
+    "partner": 6,
+    "relabel": "opus-b7a: checked, kept"
+  },
+  {
+    "id": "np02",
+    "label": "near",
+    "spark": {
+      "restatement": "Teach the hardest junction while the student's attention is still new; after forty minutes the same junction looks impossible.",
+      "quote": "I teach the hardest junction first, while the student's attention is still new; after forty minutes the same junction looks impossible."
+    },
+    "pitches": [
+      "The player slots delayed trains onto two platforms, announcing each change before the crowd blocks the stairs.",
+      "The player waters a glasshouse by hand, opening vents as the afternoon heat builds on the tomato rows.",
+      "The player restores a cracked vase, fitting shards while the exhibition clock counts down to opening.",
+      "When the learner is tired, the player reviews the old parking drill and saves the new junction for tomorrow.",
+      "The player tunes an old radio through static, finding the local station before the evening news bulletin.",
+      "The player shapes a glass stem at the furnace, reheating each time the gather stiffens.",
+      "The player seasons a simmering pot by taste, adding pinches until the critic at the pass nods.",
+      "The player scans treetops with binoculars, ticking off rare migrants before the dog walkers scare them away."
+    ],
+    "partner": 3,
+    "relabel": "opus-b7a: checked, kept"
+  },
+  {
+    "id": "np03",
+    "label": "far",
+    "spark": {
+      "restatement": "Suppose every learner drove home the longest way for a week; they would know the town's odd corners better than I do.",
+      "quote": "Suppose I made every learner drive home the longest way for a week; they would know the town's odd corners better than I do."
+    },
+    "pitches": [
+      "The player juggles four pans, flipping omelettes while the toast timer counts down to service.",
+      "The player drives the town's longest delivery route, collecting parcels and watching the fuel gauge drop before the shift ends.",
+      "The player follows a warbler's song through reeds, marking each sighting on a hand-drawn reserve map.",
+      "The player logs ships past the lighthouse, flashing answers to each signal while the fog closes in.",
+      "The player shapes loaves before the oven loses heat, sliding each tray in as the prove timer rings.",
+      "The player reads avalanche forecasts and picks a safe route to a buried hut before nightfall.",
+      "The player paints a backcloth between matinees, matching the sunset to the lighting designer's swatch.",
+      "The player casts into a narrow channel, reeling in fish while the tide pushes the boat toward the rocks."
+    ],
+    "partner": 1,
+    "relabel": "opus-b7a: checked, kept"
+  },
+  {
+    "id": "np04",
+    "label": "paraphrase",
+    "spark": {
+      "restatement": "Never fix tension and needle in one pass, because then you cannot tell which change improved the stitch.",
+      "quote": "I never fix the tension and the needle in the same pass; if the stitch improves, I don't know which one did it."
+    },
+    "pitches": [
+      "The player lowers a climber down a cliff, setting anchors and calling the rope length into the wind.",
+      "The player changes oven heat and prove time together on one batch, then must guess which change saved the loaf.",
+      "The player cues the flies and spotlights during a live scene change, hiding every noise from the audience.",
+      "The player mends a torn net on the quay, knotting each mesh before the fleet returns at dusk.",
+      "The player times a cross-platform change, holding one train just long enough for the running passengers.",
+      "The player prunes an overgrown hedge into straight lines, stopping before the topiary peacock loses its shape.",
+      "The player catalogs fossils in a museum basement, matching each label to the drawer's faded index card.",
+      "The player raises the aerial during a storm, holding the frequency while the signal meter flickers."
+    ],
+    "partner": 1,
+    "relabel": "opus-b7a: checked, kept"
+  },
+  {
+    "id": "np05",
+    "label": "near",
+    "spark": {
+      "restatement": "The clutch and sewing machine pedal are alike because the first third of their travel does nothing.",
+      "quote": "The clutch and the sewing machine pedal are the same: the first third of the travel does nothing."
+    },
+    "pitches": [
+      "The player waters a glasshouse by hand, opening vents as the afternoon heat builds on the tomato rows.",
+      "The player restores a cracked vase, fitting shards while the exhibition clock counts down to opening.",
+      "The player tunes an old radio through static, finding the local station before the evening news bulletin.",
+      "The player shapes a glass stem at the furnace, reheating each time the gather stiffens.",
+      "The player seasons a simmering pot by taste, adding pinches until the critic at the pass nods.",
+      "In rain, the player brakes earlier because the first touch of the pedal only takes up slack before the brakes bite.",
+      "The player scans treetops with binoculars, ticking off rare migrants before the dog walkers scare them away.",
+      "The player paints the lighthouse tower between squalls, hauling buckets up the spiral stairs before the tide turns."
+    ],
+    "partner": 5,
+    "relabel": "opus-b7a: checked, kept"
+  },
+  {
+    "id": "np06",
+    "label": "far",
+    "spark": {
+      "restatement": "A seam ripper and a driving examiner undo more than they make.",
+      "quote": "A seam ripper and a driving examiner both undo more than they make."
+    },
+    "pitches": [
+      "The player juggles four pans, flipping omelettes while the toast timer counts down to service.",
+      "The player times the city's traffic lights, shifting green waves to clear a blocked intersection before the mayor's motorcade.",
+      "The player follows a warbler's song through reeds, marking each sighting on a hand-drawn reserve map.",
+      "The player logs ships past the lighthouse, flashing answers to each signal while the fog closes in.",
+      "The player uses a seam ripper to open sealed parcels, then sorts the fabric scraps by colour for the market stall.",
+      "The player shapes loaves before the oven loses heat, sliding each tray in as the prove timer rings.",
+      "The player reads avalanche forecasts and picks a safe route to a buried hut before nightfall.",
+      "The player paints a backcloth between matinees, matching the sunset to the lighting designer's swatch."
+    ],
+    "partner": 4,
+    "relabel": "opus-b7a: checked, kept"
+  },
+  {
+    "id": "np07",
+    "label": "paraphrase",
+    "spark": {
+      "restatement": "A too-tight hold on the cloth makes the stitch lean; let the machine pull it and the seam stays straight.",
+      "quote": "Hold the cloth too tight and the stitch leans; let the machine pull it and the seam stays straight."
+    },
+    "pitches": [
+      "The player lowers a climber down a cliff, setting anchors and calling the rope length into the wind.",
+      "The player cues the flies and spotlights during a live scene change, hiding every noise from the audience.",
+      "The player mends a torn net on the quay, knotting each mesh before the fleet returns at dusk.",
+      "The player times a cross-platform change, holding one train just long enough for the running passengers.",
+      "A potter grips the clay too hard and the bowl leans; the player must loosen both hands to center it.",
+      "The player prunes an overgrown hedge into straight lines, stopping before the topiary peacock loses its shape.",
+      "The player catalogs fossils in a museum basement, matching each label to the drawer's faded index card.",
+      "The player raises the aerial during a storm, holding the frequency while the signal meter flickers."
+    ],
+    "partner": 4,
+    "relabel": "opus-b7a: checked, kept"
+  },
+  {
+    "id": "np08",
+    "label": "near",
+    "spark": {
+      "restatement": "Test a student's mirror habit by asking them to name the car behind, not by watching their head turn.",
+      "quote": "I test a student's mirror habit by asking them to name the car behind, not by watching their head turn."
+    },
+    "pitches": [
+      "The player tests a new waiter by asking what table four ordered, not by watching how fast the pencil moves.",
+      "The player restores a cracked vase, fitting shards while the exhibition clock counts down to opening.",
+      "The player tunes an old radio through static, finding the local station before the evening news bulletin.",
+      "The player shapes a glass stem at the furnace, reheating each time the gather stiffens.",
+      "The player seasons a simmering pot by taste, adding pinches until the critic at the pass nods.",
+      "The player scans treetops with binoculars, ticking off rare migrants before the dog walkers scare them away.",
+      "The player paints the lighthouse tower between squalls, hauling buckets up the spiral stairs before the tide turns.",
+      "The player kneads rye dough and scores the tops, filling the morning rack before the first customer knocks."
+    ],
+    "partner": 0,
+    "relabel": "opus-b7a: partner rewritten"
+  },
+  {
+    "id": "np09",
+    "label": "far",
+    "spark": {
+      "restatement": "Never let a learner hold the wheel at ten and two, because locked arms make the car follow the arms rather than the road.",
+      "quote": "I never let a learner hold the wheel at ten and two; the arms lock and the car follows the arms, not the road."
+    },
+    "pitches": [
+      "The player follows a warbler's song through reeds, marking each sighting on a hand-drawn reserve map.",
+      "The player logs ships past the lighthouse, flashing answers to each signal while the fog closes in.",
+      "The player shapes loaves before the oven loses heat, sliding each tray in as the prove timer rings.",
+      "The player reads avalanche forecasts and picks a safe route to a buried hut before nightfall.",
+      "The player paints a backcloth between matinees, matching the sunset to the lighting designer's swatch.",
+      "The player casts into a narrow channel, reeling in fish while the tide pushes the boat toward the rocks.",
+      "The player checks the forklift's safety card, holds the wheel at ten and two, then stacks each crate before the whistle.",
+      "The player moves commuter services around a signal failure, keeping the departure board honest minute by minute."
+    ],
+    "partner": 6,
+    "relabel": "opus-b7a: checked, kept"
+  },
+  {
+    "id": "np10",
+    "label": "paraphrase",
+    "spark": {
+      "restatement": "Measure the hem on the person rather than the table, because the table is level and the person is not.",
+      "quote": "I measure the hem on the person, not the table; the table is level, and the person is not."
+    },
+    "pitches": [
+      "The player cues the flies and spotlights during a live scene change, hiding every noise from the audience.",
+      "The player mends a torn net on the quay, knotting each mesh before the fleet returns at dusk.",
+      "The player times a cross-platform change, holding one train just long enough for the running passengers.",
+      "The player prunes an overgrown hedge into straight lines, stopping before the topiary peacock loses its shape.",
+      "The player catalogs fossils in a museum basement, matching each label to the drawer's faded index card.",
+      "The player raises the aerial during a storm, holding the frequency while the signal meter flickers.",
+      "The player gathers molten glass on a pipe, blowing and turning it before the bubble collapses.",
+      "The player cuts the fringe on the customer's own wet hair instead of a wooden practice block."
+    ],
+    "partner": 7,
+    "relabel": "opus-b7a: checked, kept"
+  },
+  {
+    "id": "np11",
+    "label": "near",
+    "spark": {
+      "restatement": "Check tyre pressures before the first lesson of the week, not after a pupil says the car feels heavy.",
+      "quote": "I check the tyre pressures before the first lesson of the week, not after a pupil says the car feels heavy."
+    },
+    "pitches": [
+      "The player tunes an old radio through static, finding the local station before the evening news bulletin.",
+      "The player shapes a glass stem at the furnace, reheating each time the gather stiffens.",
+      "The player tunes the church organ every Monday morning, before the choir says a pipe sounds flat.",
+      "The player seasons a simmering pot by taste, adding pinches until the critic at the pass nods.",
+      "The player scans treetops with binoculars, ticking off rare migrants before the dog walkers scare them away.",
+      "The player paints the lighthouse tower between squalls, hauling buckets up the spiral stairs before the tide turns.",
+      "The player kneads rye dough and scores the tops, filling the morning rack before the first customer knocks.",
+      "The player ropes a stretcher down a scree slope, anchoring each turn while the storm moves across the ridge."
+    ],
+    "partner": 2,
+    "relabel": "opus-b7a: partner rewritten"
+  },
+  {
+    "id": "np12",
+    "label": "far",
+    "spark": {
+      "restatement": "A knot in the thread is stronger than the seam, so cut it out instead of sewing over it.",
+      "quote": "A knot in the thread is stronger than the seam; cut it out, don't sew over it."
+    },
+    "pitches": [
+      "The player follows a warbler's song through reeds, marking each sighting on a hand-drawn reserve map.",
+      "The player ties a knot in the fishing line, cuts the loose thread, and casts for the biggest catch before dusk.",
+      "The player logs ships past the lighthouse, flashing answers to each signal while the fog closes in.",
+      "The player shapes loaves before the oven loses heat, sliding each tray in as the prove timer rings.",
+      "The player reads avalanche forecasts and picks a safe route to a buried hut before nightfall.",
+      "The player paints a backcloth between matinees, matching the sunset to the lighting designer's swatch.",
+      "The player moves commuter services around a signal failure, keeping the departure board honest minute by minute.",
+      "The player sows a seed bed in rows, thinning seedlings while the blackbird works the freshly turned soil."
+    ],
+    "partner": 1,
+    "relabel": "opus-b7a: checked, kept"
+  },
+  {
+    "id": "np13",
+    "label": "paraphrase",
+    "spark": {
+      "restatement": "Test the stitch on the customer's cloth rather than the dial, since the dial can be right while the seam puckers.",
+      "quote": "I test the stitch on the customer's cloth, not on the dial; the dial can be right while the seam puckers."
+    },
+    "pitches": [
+      "The player mends a torn net on the quay, knotting each mesh before the fleet returns at dusk.",
+      "The player times a cross-platform change, holding one train just long enough for the running passengers.",
+      "The player prunes an overgrown hedge into straight lines, stopping before the topiary peacock loses its shape.",
+      "The player bakes a small rye loaf to test the oven instead of trusting the temperature dial.",
+      "The player catalogs fossils in a museum basement, matching each label to the drawer's faded index card.",
+      "The player raises the aerial during a storm, holding the frequency while the signal meter flickers.",
+      "The player gathers molten glass on a pipe, blowing and turning it before the bubble collapses.",
+      "The player checks tickets on a night bus, waking passengers before their stops and dimming the lights."
+    ],
+    "partner": 3,
+    "relabel": "opus-b7a: checked, kept"
+  },
+  {
+    "id": "np14",
+    "label": "near",
+    "spark": {
+      "restatement": "Keep the machine's old needle in a pincushion so a bent new needle can be compared with it under the lamp.",
+      "quote": "I keep the machine's old needle in a pincushion; when a new one bends, I can compare the tips under the lamp."
+    },
+    "pitches": [
+      "The player shapes a glass stem at the furnace, reheating each time the gather stiffens.",
+      "The player reverses a night bus into a cramped depot, folding mirrors while the inspector waves a torch.",
+      "The player seasons a simmering pot by taste, adding pinches until the critic at the pass nods.",
+      "The player directs pedestrians and taxis through a rainy junction, changing signal phases as queues build.",
+      "The player scans treetops with binoculars, ticking off rare migrants before the dog walkers scare them away.",
+      "The player paints the lighthouse tower between squalls, hauling buckets up the spiral stairs before the tide turns.",
+      "The player pins last summer's best tomato leaf to the shed wall and holds each new leaf beside it to spot blight.",
+      "The player kneads rye dough and scores the tops, filling the morning rack before the first customer knocks."
+    ],
+    "partner": 6,
+    "relabel": "opus-b7a: partner rewritten"
+  },
+  {
+    "id": "np15",
+    "label": "far",
+    "spark": {
+      "restatement": "Use a magnet on a stick to find dropped pins before sweeping, not after.",
+      "quote": "A magnet on a stick finds the pins I drop; I use it before I sweep, not after."
+    },
+    "pitches": [
+      "The player logs ships past the lighthouse, flashing answers to each signal while the fog closes in.",
+      "The player shapes loaves before the oven loses heat, sliding each tray in as the prove timer rings.",
+      "The player reads avalanche forecasts and picks a safe route to a buried hut before nightfall.",
+      "The player paints a backcloth between matinees, matching the sunset to the lighting designer's swatch.",
+      "The player casts into a narrow channel, reeling in fish while the tide pushes the boat toward the rocks.",
+      "The player sweeps the workshop floor, then weighs the collected pins and magnets for the scrap dealer before closing.",
+      "The player moves commuter services around a signal failure, keeping the departure board honest minute by minute.",
+      "The player sows a seed bed in rows, thinning seedlings while the blackbird works the freshly turned soil."
+    ],
+    "partner": 5,
+    "relabel": "opus-b7a: checked, kept"
+  },
+  {
+    "id": "np16",
+    "label": "paraphrase",
+    "spark": {
+      "restatement": "The student is ready for the road once the mirror is checked before I mention it, not after.",
+      "quote": "A student is ready for the road when they check the mirror before I say it, not after."
+    },
+    "pitches": [
+      "In a bakery game, the player promotes the apprentice who begins the starter before being asked, not the one who waits.",
+      "The player times a cross-platform change, holding one train just long enough for the running passengers.",
+      "The player prunes an overgrown hedge into straight lines, stopping before the topiary peacock loses its shape.",
+      "The player catalogs fossils in a museum basement, matching each label to the drawer's faded index card.",
+      "The player raises the aerial during a storm, holding the frequency while the signal meter flickers.",
+      "The player gathers molten glass on a pipe, blowing and turning it before the bubble collapses.",
+      "The player sets feeders and hides, logging which birds return each dawn to the same garden post.",
+      "The player trims a lighthouse wick and winds the clockwork, keeping the beam steady through a growing gale."
+    ],
+    "partner": 0,
+    "relabel": "opus-b7a: checked, kept"
+  },
+  {
+    "id": "np17",
+    "label": "near",
+    "spark": {
+      "restatement": "Ask a nervous pupil to describe the road aloud, because the talking keeps panic from taking the wheel.",
+      "quote": "I ask a nervous pupil to describe the road aloud; the talking keeps the panic from taking the wheel."
+    },
+    "pitches": [
+      "The player seasons a simmering pot by taste, adding pinches until the critic at the pass nods.",
+      "The player scans treetops with binoculars, ticking off rare migrants before the dog walkers scare them away.",
+      "The player paints the lighthouse tower between squalls, hauling buckets up the spiral stairs before the tide turns.",
+      "The player kneads rye dough and scores the tops, filling the morning rack before the first customer knocks.",
+      "The player ropes a stretcher down a scree slope, anchoring each turn while the storm moves across the ridge.",
+      "The player rehearses a sword fight on a small stage, adjusting footwork so the blades miss by inches.",
+      "The player jigs for mackerel along the harbour wall, changing lures as the light fades.",
+      "A night-shift radio operator reads every gauge aloud, because the talking keeps sleep away from the console."
+    ],
+    "partner": 7,
+    "relabel": "opus-b7a: partner rewritten"
+  },
+  {
+    "id": "np18",
+    "label": "far",
+    "spark": {
+      "restatement": "Keep red thread for test seams, because the customer's colour hides every pucker.",
+      "quote": "I keep a spool of red thread for test seams; the customer's colour hides every pucker."
+    },
+    "pitches": [
+      "The player shapes loaves before the oven loses heat, sliding each tray in as the prove timer rings.",
+      "The player reads avalanche forecasts and picks a safe route to a buried hut before nightfall.",
+      "The player winds red thread onto bobbins for a customer's coat order, keeping each spool end tidy before the shop opens.",
+      "The player paints a backcloth between matinees, matching the sunset to the lighting designer's swatch.",
+      "The player casts into a narrow channel, reeling in fish while the tide pushes the boat toward the rocks.",
+      "The player moves commuter services around a signal failure, keeping the departure board honest minute by minute.",
+      "The player sows a seed bed in rows, thinning seedlings while the blackbird works the freshly turned soil.",
+      "The player hangs paintings level along a gallery wall, adjusting lights before the first school group arrives."
+    ],
+    "partner": 2,
+    "relabel": "opus-b7a: checked, kept"
+  },
+  {
+    "id": "np19",
+    "label": "paraphrase",
+    "spark": {
+      "restatement": "When the machine jams, turn the wheel toward you because the knot comes out the way it went in.",
+      "quote": "When the machine jams, turn the wheel toward you, not away; the knot comes out the way it went in."
+    },
+    "pitches": [
+      "The player prunes an overgrown hedge into straight lines, stopping before the topiary peacock loses its shape.",
+      "The player catalogs fossils in a museum basement, matching each label to the drawer's faded index card.",
+      "The player raises the aerial during a storm, holding the frequency while the signal meter flickers.",
+      "The player gathers molten glass on a pipe, blowing and turning it before the bubble collapses.",
+      "The player checks tickets on a night bus, waking passengers before their stops and dimming the lights.",
+      "The player untangles a snagged fishing line by winding the reel backward, following the loop the way it went in.",
+      "The player chops vegetables against a ticking order rail, plating each dish before the customer's patience runs out.",
+      "The player reroutes buses around a burst water main, keeping the morning commute moving block by block."
+    ],
+    "partner": 5,
+    "relabel": "opus-b7a: checked, kept"
+  },
+  {
+    "id": "np20",
+    "label": "near",
+    "spark": {
+      "restatement": "The machine makes a sound before it breaks, so stop and listen for the change rather than the noise.",
+      "quote": "The machine has a sound before it breaks; I stop and listen for the change, not for the noise."
+    },
+    "pitches": [
+      "The player seasons a simmering pot by taste, adding pinches until the critic at the pass nods.",
+      "The player stops the iron when its click changes, before the thermostat sticks and scorches the cloth.",
+      "The player directs pedestrians and taxis through a rainy junction, changing signal phases as queues build.",
+      "The player scans treetops with binoculars, ticking off rare migrants before the dog walkers scare them away.",
+      "The player paints the lighthouse tower between squalls, hauling buckets up the spiral stairs before the tide turns.",
+      "The player kneads rye dough and scores the tops, filling the morning rack before the first customer knocks.",
+      "The player ropes a stretcher down a scree slope, anchoring each turn while the storm moves across the ridge.",
+      "The player rehearses a sword fight on a small stage, adjusting footwork so the blades miss by inches."
+    ],
+    "partner": 1,
+    "relabel": "opus-b7a: checked, kept"
+  },
+  {
+    "id": "np21",
+    "label": "far",
+    "spark": {
+      "restatement": "The driving diary and repair book are the same book because both fill with other people's emergencies.",
+      "quote": "The driving diary and the repair book are the same book; both fill with other people's emergencies."
+    },
+    "pitches": [
+      "The player reads avalanche forecasts and picks a safe route to a buried hut before nightfall.",
+      "The player paints a backcloth between matinees, matching the sunset to the lighting designer's swatch.",
+      "The player casts into a narrow channel, reeling in fish while the tide pushes the boat toward the rocks.",
+      "The player moves commuter services around a signal failure, keeping the departure board honest minute by minute.",
+      "The player sows a seed bed in rows, thinning seedlings while the blackbird works the freshly turned soil.",
+      "The player edits tape reels for a late broadcast, cutting pauses so the story fits its slot.",
+      "The player anneals a cracked bowl in the kiln, watching the temperature fall slowly overnight.",
+      "The player shelves a driving diary and a repair book in the town library, checking each borrower's due date before closing."
+    ],
+    "partner": 7,
+    "relabel": "opus-b7a: checked, kept"
+  },
+  {
+    "id": "np22",
+    "label": "paraphrase",
+    "spark": {
+      "restatement": "The machine sews faster than I can watch, so I slow the motor to my eye rather than my hand.",
+      "quote": "The machine sews faster than I can watch; I slow the motor to my eye, not my hand."
+    },
+    "pitches": [
+      "The player catalogs fossils in a museum basement, matching each label to the drawer's faded index card.",
+      "The player raises the aerial during a storm, holding the frequency while the signal meter flickers.",
+      "The player slows the conveyor to the speed the inspector's eye can follow, not the speed the packers' hands can manage.",
+      "The player gathers molten glass on a pipe, blowing and turning it before the bubble collapses.",
+      "The player checks tickets on a night bus, waking passengers before their stops and dimming the lights.",
+      "The player reroutes buses around a burst water main, keeping the morning commute moving block by block.",
+      "The player sets feeders and hides, logging which birds return each dawn to the same garden post.",
+      "The player trims a lighthouse wick and winds the clockwork, keeping the beam steady through a growing gale."
+    ],
+    "partner": 2,
+    "relabel": "opus-b7a: partner rewritten"
+  },
+  {
+    "id": "np23",
+    "label": "near",
+    "spark": {
+      "restatement": "Learners park on the square on market day because the crowd teaches the clutch faster than my instructions.",
+      "quote": "I make learners park on the square on market day; the crowd teaches the clutch faster than my instructions."
+    },
+    "pitches": [
+      "The player practises juggling in the busy station concourse, where the bumping crowd steadies the hands faster than the empty yard.",
+      "The player scans treetops with binoculars, ticking off rare migrants before the dog walkers scare them away.",
+      "The player paints the lighthouse tower between squalls, hauling buckets up the spiral stairs before the tide turns.",
+      "The player kneads rye dough and scores the tops, filling the morning rack before the first customer knocks.",
+      "The player ropes a stretcher down a scree slope, anchoring each turn while the storm moves across the ridge.",
+      "The player rehearses a sword fight on a small stage, adjusting footwork so the blades miss by inches.",
+      "The player jigs for mackerel along the harbour wall, changing lures as the light fades.",
+      "The player slots delayed trains onto two platforms, announcing each change before the crowd blocks the stairs."
+    ],
+    "partner": 0,
+    "relabel": "opus-b7a: partner rewritten"
+  },
+  {
+    "id": "np24",
+    "label": "far",
+    "spark": {
+      "restatement": "In a dream the handbrake was a sewing machine knee lever; in the morning I tried it and the student stopped straighter.",
+      "quote": "I dreamed the handbrake was a sewing machine knee lever; in the morning I tried it and the student stopped straighter."
+    },
+    "pitches": [
+      "The player yanks the handbrake lever in a getaway car, drifting past the sewing shop before the alarm stops.",
+      "The player paints a backcloth between matinees, matching the sunset to the lighting designer's swatch.",
+      "The player casts into a narrow channel, reeling in fish while the tide pushes the boat toward the rocks.",
+      "The player moves commuter services around a signal failure, keeping the departure board honest minute by minute.",
+      "The player sows a seed bed in rows, thinning seedlings while the blackbird works the freshly turned soil.",
+      "The player hangs paintings level along a gallery wall, adjusting lights before the first school group arrives.",
+      "The player edits tape reels for a late broadcast, cutting pauses so the story fits its slot.",
+      "The player anneals a cracked bowl in the kiln, watching the temperature fall slowly overnight."
+    ],
+    "partner": 0,
+    "relabel": "opus-b7a: checked, kept"
+  },
+  {
+    "id": "np25",
+    "label": "paraphrase",
+    "spark": {
+      "restatement": "The mirror shows what is already behind and cannot tell you what is coming.",
+      "quote": "A mirror shows what is already behind; it cannot tell you what is coming."
+    },
+    "pitches": [
+      "The player raises the aerial during a storm, holding the frequency while the signal meter flickers.",
+      "The player gathers molten glass on a pipe, blowing and turning it before the bubble collapses.",
+      "The player chops vegetables against a ticking order rail, plating each dish before the customer's patience runs out.",
+      "The player sets feeders and hides, logging which birds return each dawn to the same garden post.",
+      "The player ices a wedding cake tier by tier, keeping the piping steady while the shop queue grows.",
+      "The player lowers a climber down a cliff, setting anchors and calling the rope length into the wind.",
+      "The player writes the arrived fog in a lighthouse log, then must choose the next watch without using it as a forecast.",
+      "The player cues the flies and spotlights during a live scene change, hiding every noise from the audience."
+    ],
+    "partner": 6,
+    "relabel": "opus-b7a: checked, kept"
+  },
+  {
+    "id": "np26",
+    "label": "near",
+    "spark": {
+      "restatement": "Teach the clutch on an empty slope, then on the same slope with a queue; the queue is the real lesson.",
+      "quote": "I teach the clutch on a slope with nobody behind, then on the same slope with a queue; the queue is the real lesson."
+    },
+    "pitches": [
+      "The player scans treetops with binoculars, ticking off rare migrants before the dog walkers scare them away.",
+      "The player paints the lighthouse tower between squalls, hauling buckets up the spiral stairs before the tide turns.",
+      "The player kneads rye dough and scores the tops, filling the morning rack before the first customer knocks.",
+      "The player ropes a stretcher down a scree slope, anchoring each turn while the storm moves across the ridge.",
+      "The player rehearses the speech in an empty hall, then in the same hall with the audience seated; the audience is the real rehearsal.",
+      "The player rehearses a sword fight on a small stage, adjusting footwork so the blades miss by inches.",
+      "The player jigs for mackerel along the harbour wall, changing lures as the light fades.",
+      "The player slots delayed trains onto two platforms, announcing each change before the crowd blocks the stairs."
+    ],
+    "partner": 4,
+    "relabel": "opus-b7a: partner rewritten"
+  },
+  {
+    "id": "np27",
+    "label": "far",
+    "spark": {
+      "restatement": "A column said small towns have slower brake reactions because there is less to react to, so I make students name three hazards before we start.",
+      "quote": "A column said small towns have slower brake reactions because there is less to react to; I make students name three hazards before we start."
+    },
+    "pitches": [
+      "The player casts into a narrow channel, reeling in fish while the tide pushes the boat toward the rocks.",
+      "The player moves commuter services around a signal failure, keeping the departure board honest minute by minute.",
+      "The player sows a seed bed in rows, thinning seedlings while the blackbird works the freshly turned soil.",
+      "The player hangs paintings level along a gallery wall, adjusting lights before the first school group arrives.",
+      "The player edits tape reels for a late broadcast, cutting pauses so the story fits its slot.",
+      "The player paints hazard signs at the quiet town's three worst corners, then watches market traffic from the clock tower before it opens.",
+      "The player anneals a cracked bowl in the kiln, watching the temperature fall slowly overnight.",
+      "The player juggles four pans, flipping omelettes while the toast timer counts down to service."
+    ],
+    "partner": 5,
+    "relabel": "opus-b7a: checked, kept"
+  },
+  {
+    "id": "np28",
+    "label": "paraphrase",
+    "spark": {
+      "restatement": "Charging for waiting rather than repair would make people bring the machine in when it first squeaks.",
+      "quote": "If I charged for the waiting instead of the repair, people would bring the machine in when it first squeaked."
+    },
+    "pitches": [
+      "The player gathers molten glass on a pipe, blowing and turning it before the bubble collapses.",
+      "The player checks tickets on a night bus, waking passengers before their stops and dimming the lights.",
+      "The player chops vegetables against a ticking order rail, plating each dish before the customer's patience runs out.",
+      "The player reroutes buses around a burst water main, keeping the morning commute moving block by block.",
+      "The player runs a bike repair stall that charges for the days a bike waits, not the fix, so riders come at the first rattle.",
+      "The player sets feeders and hides, logging which birds return each dawn to the same garden post.",
+      "The player trims a lighthouse wick and winds the clockwork, keeping the beam steady through a growing gale.",
+      "The player ices a wedding cake tier by tier, keeping the piping steady while the shop queue grows."
+    ],
+    "partner": 4,
+    "relabel": "opus-b7a: partner rewritten"
+  },
+  {
+    "id": "np29",
+    "label": "near",
+    "spark": {
+      "restatement": "Pin the pattern to the cloth's wrong side, because the right side keeps no marks.",
+      "quote": "I pin the pattern to the wrong side of the cloth, because the right side keeps no marks."
+    },
+    "pitches": [
+      "The player paints the lighthouse tower between squalls, hauling buckets up the spiral stairs before the tide turns.",
+      "The player kneads rye dough and scores the tops, filling the morning rack before the first customer knocks.",
+      "The player signs each painting on the back of the canvas, so the front stays clean for the buyer.",
+      "The player ropes a stretcher down a scree slope, anchoring each turn while the storm moves across the ridge.",
+      "The player rehearses a sword fight on a small stage, adjusting footwork so the blades miss by inches.",
+      "The player jigs for mackerel along the harbour wall, changing lures as the light fades.",
+      "The player slots delayed trains onto two platforms, announcing each change before the crowd blocks the stairs.",
+      "The player waters a glasshouse by hand, opening vents as the afternoon heat builds on the tomato rows."
+    ],
+    "partner": 2,
+    "relabel": "opus-b7a: partner rewritten"
+  },
+  {
+    "id": "np30",
+    "label": "far",
+    "spark": {
+      "restatement": "Both the clutch bite point and the bobbin tension screw live in the last quarter turn.",
+      "quote": "The clutch bite point and the bobbin tension screw both live in the last quarter turn."
+    },
+    "pitches": [
+      "The player moves commuter services around a signal failure, keeping the departure board honest minute by minute.",
+      "The player sows a seed bed in rows, thinning seedlings while the blackbird works the freshly turned soil.",
+      "The player hangs paintings level along a gallery wall, adjusting lights before the first school group arrives.",
+      "The player turns the bobbin tension screw a full turn to free a tangled shuttle, timing the repair against the shop clock.",
+      "The player edits tape reels for a late broadcast, cutting pauses so the story fits its slot.",
+      "The player anneals a cracked bowl in the kiln, watching the temperature fall slowly overnight.",
+      "The player drives the last night bus through empty streets, picking up stragglers and keeping the timetable.",
+      "The player juggles four pans, flipping omelettes while the toast timer counts down to service."
+    ],
+    "partner": 3,
+    "relabel": "opus-b7a: checked, kept"
+  }
+]

@@ -1004,6 +1004,11 @@ One measure for each use:
 - **Collisions:** the harness picks 10 pairs of fragments a week from different strands (no shared person, place or feeling), at least 2 days apart, weighted by salience (life draws). `harvest.collide` says whether the two share a structure, or says nothing. Label `harvested`.
 - **No quota.** A week with no spark is valid (I9).
 - The harvester has no `FetchPort` (I18).
+- **Which forks (B7a, 2026-11-14):** every fork but the twin `E2` is harvested. `S` is harvested over the shared week with diet `S`; the other forks from the split day + 1, in chunks of 7 days.
+- **Quote check:** the week's texts carry ids (`w12` morning, `f12.3` free time, `l20` letter, `j12` journal, `d12` dream). Each quote must be an exact substring of a text it cites; a quote that fails is dropped and logged, and a spark with no quote left is dropped. A restatement over 40 words is cut and logged.
+- **Collision candidates:** the retrievable fragments in the state at the week's last day. At least one fragment of a pair is from this week; the other may be older, seed memories included. No shared person, no shared place, no shared feeling other than `none`. Picks without replacement, weight = product of saliences, life draws keyed `harvest:<week>:pair:<n>`.
+- **Stimuli:** what reached her that day up to the beat of the source: plan cards (wake, routine, arrival, event, social, free), cards named by a state op's cause, the radio or shelf item (rebuilt from the logged draws and habituation; `tests/test_ideas_room_mirror.py` ties the copy to `sim/room`), lookups, and letters read that day. A collision spark carries the stimuli of both fragments; a seed fragment has none.
+- **Storage:** `ideas/cycle-NN/` holds one file per unit (harvest per fork-week, filter per spark, lens per spark, baseline, sheet) and `sparks.jsonl`. A unit file that exists is read, not redone, so a rerun makes no model call. Spark ids: `<fork>-wNN-lNN` (in life), `<fork>-wNN-hNN` (collision), `base-cNN-bNN` (baseline). Idea calls use the call-id prefix `ideas`.
 
 ```
 Spark
@@ -1022,6 +1027,10 @@ Spark
 
 For each spark, the cold model gets the raw stimuli behind it (the card texts and excerpts in `stimuli`, never her text) and is asked for 10 game ideas, 3 times: 30 ideas (`cold.ideas`). `judge.near` compares the spark with the 30. Near: status `shortest_path`, kept in the log and out of the funnel. Not near: `survived`.
 
+- **Two judge runs (B7a):** `judge.near` runs twice, the second time with the 30 pitches in reverse order and their numbers kept. Per pitch the higher P and the higher S win; near = any P2, or P >= 1 with S2 (8.4). The lowest `d_lex` between the restatement and a pitch is logged beside the verdict, for audit only.
+- **No stimuli:** a spark with no stimuli has nothing to give the cold model. It skips the filter and survives, marked `filter: "no_stimuli"`.
+- **Calibration:** `calibration/near_pairs.json` holds 30 items (10 paraphrase, 10 near, 10 far), each a spark and 8 pitches with one partner. Paraphrase = the premise moved to another setting; near = the same structure on another subject; far = shared surface words only. `calibrate-near` runs both orders and writes `ideas/near_calibration.json`; it passes at agreement >= 0.8 and flips <= 0.1. Opus checked all 30 at the B7a review and rewrote 9 partners; Jakub checks 10 before the live run.
+
 ### 9.3 The lens
 
 `lens.games` turns each surviving spark into a game idea: a title, a pitch of at most 120 words, and the core loop in 3 lines. It sees the spark's quotes and restatement and the domain brief, not the life. No web.
@@ -1031,6 +1040,8 @@ For each spark, the cold model gets the raw stimuli behind it (the card texts an
 - **Count matched:** the baseline makes as many sparks as all the life forks' harvesters made in the cycle.
 - **Input matched:** each `baseline.spark` call gets the identity card plus a random pair of real stimuli (two cards or shelf excerpts, world draws), padded with more of the seed sheet (the voice sample, then memories) to the mean input size of the harvester calls.
 - Then the same filter and the same lens.
+- **B7a details:** the count is the cycle's life sparks, `S` included, `E2` excluded. The padding is the voice slot, then whole seed memories, stopping before the memory that would pass the mean character length of the cycle's `harvest.scan`/`harvest.collide` requests. The two stimuli are world draws (`baseline:<cycle>:<n>:a|b`) over deck cards and shelf excerpts in id order.
+- **Sheet files:** `report/cycle-NN/blind_sheet.md` (n, title, pitch, loop only), `blind_key.json` (n -> spark_id, origin, fork, diet, plus `_shortfall` when a half is short) and `ratings.csv` (`n,steal,note`, blank). Life picks go round-robin over the diets in name order; every pick and the final order are world draws (`sheet:` keys).
 - **The blind sheet:** about 20 ideas, half from the lives (spread across the diets as evenly as possible) and half from the baseline. Each is picked at random among the survivors (world draws), not the best of them. Shuffled, no labels. The key is a separate file.
 
 ```

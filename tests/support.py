@@ -184,7 +184,7 @@ def make_measure_run(base: Path, run_id: str = "m", seed: str = "5eed0009",
 
 
 def run_fake_day(root: Path, day: int, registry: dict[str, Any] | None = None,
-                 backend: Any = None):
+                 backend: Any = None, fork: str = "S"):
     """Run one fake day; return (state, backend)."""
     from sim.day.runner import run_day
     from sim.model.fake import FakeBackend
@@ -199,7 +199,7 @@ def run_fake_day(root: Path, day: int, registry: dict[str, Any] | None = None,
         backend = FakeBackend(config, registry or day_registry())
     port = ModelPort(config, backend, meter=CostMeter(float("inf")),
                      run_dir=root)
-    state = run_day(root, "S", day, port, world)
+    state = run_day(root, fork, day, port, world)
     return state, backend
 
 
