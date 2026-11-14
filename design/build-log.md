@@ -27,3 +27,18 @@ PLAN session 5 asks for the trial's numbers (VISION 18): findings per review, br
 **Read by Opus.** 10 shelf items, 20 radio items, 5 IPIP items (seeded sample), and the 300 noise words whole. The shelf excerpts are plain and timeless: 248 from Project Gutenberg, 152 from Wikipedia. The radio items carry no news and no lyrics.
 
 **Not checked.** The worker matched only part of the 300 song years against a web source (Wikipedia rate-limited it). A wrong year in a radio line costs nothing in the run.
+
+## Data d2: the event deck (2026-11-14)
+
+| Data | Brief | dsh time | dsh tokens (in / out / cache read) | Check | Review findings | Sent twice |
+|---|---|---|---|---|---|---|
+| d2 | `.ds/brief_d2.md` | 32 min | 170k / 152k / 37.1M | `check_deck.py`: 0 failures, 1,005 cards | 1 in the brief, 0 in the deck; 3 for B4 | no |
+
+**Read by Opus.** 30 cards (seeded sample). They are concrete, in the second person, and name no feelings; the options read as plain acts.
+
+**Brief error (Opus).** The brief named her "Dorota Wrona"; she is Dorota Gawlik. The worker followed the design files and kept her surname out of card text.
+
+**For B4's selection.**
+1. 32 routine cards name Szymon or Natalia with windows past day 2. A card whose `people` holds a pupil may only go into a block where that pupil is taught that day and is `active`.
+2. 215 P, S and W cards have beat `wake`, `free` or `social`. Contracts 4.2: such a card shows inside its own beat through the `event` slot. Selection must offer them there, not only at the event beat.
+3. Cards set 1,320 distinct flags, and `needs` read 6 of them. The flags meet I7 but mostly record that a card was shown. That is acceptable; the person never sees flags.
