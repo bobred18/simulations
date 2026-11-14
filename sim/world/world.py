@@ -100,7 +100,9 @@ class World:
                  known_people: set[str] | None = None,
                  triggers: dict[str, dict[str, list[dict[str, Any]]]] | None = None,
                  index: dict[str, dict[str, Any]] | None = None,
-                 projects: dict[str, dict[str, Any]] | None = None):
+                 projects: dict[str, dict[str, Any]] | None = None,
+                 radio: list[dict[str, Any]] | None = None,
+                 shelf: list[dict[str, Any]] | None = None):
         self.run_dir = Path(run_dir)
         self.run_record = run_record
         self.root_seed = str(run_record["root_seed"])
@@ -136,6 +138,9 @@ class World:
         # without the files gets an empty index and the four fallback projects.
         self.index = dict(index or {})
         self.projects = dict(projects) if projects is not None else dict(day0.PROJECTS)
+        # The room's frozen feeds (contracts 7.10): radio items and the shelf.
+        self.radio = list(radio or [])
+        self.shelf = list(shelf or [])
 
     # -- loading ---------------------------------------------------------
     @classmethod
@@ -258,13 +263,23 @@ class World:
         if projects_path.is_file():
             projects = projects_module.load_projects(projects_path)
 
+        radio: list[dict[str, Any]] = []
+        radio_path = world_dir / "radio.jsonl"
+        if radio_path.is_file():
+            radio = _read_jsonl(radio_path)
+        shelf: list[dict[str, Any]] = []
+        shelf_path = world_dir / "shelf.jsonl"
+        if shelf_path.is_file():
+            shelf = _read_jsonl(shelf_path)
+
         world = cls(root, run_record=run_record, config=config,
                     config_hash=config_hash, calendar=calendar,
                     timetable=timetable, pupils=pupils, feelings=feelings,
                     deck=deck, people=people, prompts=prompts, letters=letters,
                     seed_memories=seed_memories, noise=noise,
                     arrival_pupils=arrival_pupils, known_people=known_people,
-                    triggers=triggers_table, index=index, projects=projects)
+                    triggers=triggers_table, index=index, projects=projects,
+                    radio=radio, shelf=shelf)
         errors = deck_module.validate_cards(deck, world)
         if errors:
             raise deck_module.DeckError(errors)

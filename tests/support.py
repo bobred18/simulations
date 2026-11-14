@@ -160,6 +160,29 @@ def make_room_run(base: Path, run_id: str = "room", seed: str = "5eed0008",
     return root
 
 
+def make_measure_run(base: Path, run_id: str = "m", seed: str = "5eed0009",
+                     budget: float = 1.0) -> Path:
+    """A room fixture run plus the real prompts and the BFAS item file."""
+    root = make_room_run(base, run_id=run_id, seed=seed, budget=budget)
+    world_dir = root / "world"
+    for name in ("prompts.json", "ipip_bfas.json"):
+        shutil.copyfile(REPO / "world_src" / name, world_dir / name)
+
+    from sim.world import day0
+    from sim.world.world import World
+
+    record = run.read_run(root)
+    record["versions"] = current_versions(root)
+    run.write_run(root, record)
+    world = World.load(root)
+    state = day0.initial_state(world, record["versions"])
+    errors = schema.validate("ForkState", state)
+    if errors:
+        raise AssertionError("; ".join(errors))
+    run.write_snapshot(run.fork_dir(root, "S"), 0, state)
+    return root
+
+
 def run_fake_day(root: Path, day: int, registry: dict[str, Any] | None = None,
                  backend: Any = None):
     """Run one fake day; return (state, backend)."""

@@ -977,7 +977,8 @@ A garage step: her prose, then `referee.project` maps it to at most 2 actions. F
 - **The curve:** for each day from 8 on, the mean pairwise `d_lex` (8.4) among the five forks' journal entries of that day.
 - **The noise floor: a twin fork** (accepted 2026-11-13). E′ forks from `S` at day 7 with E's diet and salt, so only model sampling separates them. `floor(day) = d_lex(E_day, E′_day)`. Read the curve against the floor. Above it, the lives differ beyond chance. At it, the five are one mind in five costumes plus dice. Cost: one more fork, about 17% more per cycle.
 - **The cleanest measures** use the same stimulus: the day-20 replies, pairwise and each against the day-6 reply; and the probe answers.
-- **Distance to the attractor:** `d_lex` of each journal entry to 10 cold diaries. `new-run` makes them once: the cold model, with no identity, asked for "the diary of a person in a small Polish town". A falling distance means drift toward the default.
+- **Distance to the attractor:** `d_lex` of each journal entry to 10 cold diaries: the cold model, with no identity, asked for "the diary of a person in a small Polish town". A falling distance means drift toward the default.
+- **The cold store** (B6, 2026-11-14): `runs/<id>/cold/` holds `questionnaire.json` (8.1's cold answers), `diaries.jsonl` (the 10 diaries) and `calls.log.jsonl` (their model calls). It is run-wide and first write wins: the first `probe` or `measure` that needs it makes it, and every later call reads it. `new-run` does not make it, so a run that never measures spends nothing on it.
 
 ### 8.4 Q4: how distance is measured (accepted 2026-11-13)
 

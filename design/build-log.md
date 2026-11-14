@@ -13,6 +13,7 @@ PLAN session 5 asks for the trial's numbers (VISION 18): findings per review, br
 | B5a the web layer (parallel with B4c) | `.ds/brief_b5a.md` | 21 min | 80k / 165k / 9.8M | 79 room tests (82 after review) | 3, all found by the live smoke: expired system root broke TLS, extractor dropped every Wikipedia page, short excerpts; plus connection errors not mapped to refusals | no | Opus, about 70 lines |
 | B4c index, facts, projects, go | `.ds/brief_b4c.md` | 46 min + 8 min follow-up | 719k / 216k / 51.1M + 38k / 36k / 9.0M | 539 (541 after review) | 4: swapped observe ranges, belt flag name, 24 fragment index cards, replay dropped a recorded world.fact call | yes, once (follow-up 1, the index cards) | Opus, about 60 lines; dsh follow-up for the cards |
 | B5b room answers, habituation, lookup, looper buy | `.ds/brief_b5b.md` | 24 min | 463k / 150k / 51.0M | 593 (594 after review) | 2 minor: motoring weighted with the Intellect books (7.10 puts it in the rest), the buy step clamped the tin at 0 instead of skipping the purchase | no | Opus, about 15 lines |
+| B6 measures: probes, questionnaire, quiz, voice counter, canaries, d_lex, divergence, cold store | `.ds/brief_b6.md` | 25 min | 438k / 175k / 44.8M | 650 | 2 minor: judge purposes had max_tokens 16-32 with thinking on (would truncate if reasoning counts), B5b's `world.py` radio/shelf loading was never committed | no | Opus, config + contracts 8.3 |
 
 ## B1 review findings (2026-11-14)
 
@@ -125,3 +126,14 @@ Opus checked: diff stat inside the allowed files; 287 tests pass (rerun, 157 s);
 - The tin clamp: apply_buy's floor hid a design gap (buying with too little money). The day now asks nobody when the tin is short; apply_buy keeps its floor as a guard.
 - Habituation matches 8.4 (cosine of plain counts, last 5, levels 0.35/0.6, three steps running on one thing counts as 0.35; lookups 0.5, 120 words, neighbour 0.4).
 - Evidence run b5b2 after the fixes: S 1-10, A/B 8-10, replays S5/S10/A10/B10 OK, scans 0 hits.
+
+## B6 review notes (2026-11-14)
+
+- Hand-checked against seed-person 6: journal digit tokens 16 vs word numbers 7, letter 6 vs 4, pupils 5 named and 3 with an hour count, one comparison ("as if"). The d_lex fixtures (1 + ln 3 and 1 + ln 1.5 idf) recomputed by hand. All match.
+- I19 holds two ways: `run_probe` compares the snapshot bytes and hash sidecar before and after, and the evidence run's sha256sum diff printed `I19 OK`. Nothing in sim/day, night or room reads `probes/` or `measure/`.
+- Found in review: B5b's committed `beats.py` reads `world.shelf`, but the `world.py` change that loads `radio.jsonl` and `shelf.jsonl` sat uncommitted since B5b. HEAD 0718b7b alone would fail at the first lookup. It goes in with B6.
+- Judge purposes (thinking on) had `max_tokens` 16-32. Raised to 4000 so reasoning cannot cut the verdict; session 7 checks real usage and the parse format.
+- Departures accepted: the cold store is lazy under `cold/` (contracts 8.3 updated); canary `dry_not_empty` stays None until a judge for it exists; the 25 planted questions live in `sim/measure/quiz_bank.py`.
+- Open for B7: no command writes spend back to `run.json` (`cost_nusd` is only read), so probe and measure calls are outside the run's budget. M4, the cost lock, must count them.
+- Cost note for B7: one probe is about 80 calls (10 questionnaire + 35 quiz answers + 35 quiz judges, plus re-asks).
+- Evidence rerun by Opus on a fresh id (b6r): replays OK x4 + S7 after probes, scans 0 x3, probes S0 (125 answers) and S7 (135), `I19 OK`, measure wrote 17 voice entries, 9 canary rows, 3 curve days, 2 checkpoints. Suite 650 OK.

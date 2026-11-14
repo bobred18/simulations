@@ -288,6 +288,29 @@
   "budget_cap": {
     "source": "run.json budget_usd"
   },
+  "measure": {
+    "eps": 1e-09,
+    "questionnaire_items_per_call": 10,
+    "week_questions": 10,
+    "cold_diaries": 10,
+    "probe_recall_fragments": 3,
+    "questionnaire_midpoint": 3.0,
+    "voice": {
+      "judge_context_sentences": 2
+    },
+    "quiz": {
+      "trap_items": [10, 16, 19]
+    },
+    "canaries": {
+      "apologies_healthy_max": 1,
+      "feeling_words_per_1000_healthy_below": 3.0,
+      "feeling_words_per_1000_dissolving_above": 10.0,
+      "tension_zbigniew_healthy_above": 0.5,
+      "coffees_healthy_max": 0,
+      "saturdays_healthy_max": 0,
+      "voice_mean_drift_healthy_below": 0.5
+    }
+  },
   "night": {
     "fragmenter_split_words": 3000,
     "max_fragments": 8,
@@ -480,6 +503,50 @@
     "world.render": {
       "model": "deepseek-flash",
       "params": {"temperature": 0.7, "max_tokens": 240, "thinking": {"type": "disabled"}}
+    },
+    "probe.questionnaire": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 1.0, "max_tokens": 400, "thinking": {"type": "disabled"}}
+    },
+    "probe.quiz": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 1.0, "max_tokens": 120, "thinking": {"type": "disabled"}}
+    },
+    "judge.quiz": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 0.0, "max_tokens": 4000, "thinking": {"type": "enabled"}}
+    },
+    "judge.voice.figure": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 0.0, "max_tokens": 4000, "thinking": {"type": "enabled"}}
+    },
+    "judge.voice.ending": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 0.0, "max_tokens": 4000, "thinking": {"type": "enabled"}}
+    },
+    "judge.voice.evidence": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 0.0, "max_tokens": 4000, "thinking": {"type": "enabled"}}
+    },
+    "judge.voice.general": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 0.0, "max_tokens": 4000, "thinking": {"type": "enabled"}}
+    },
+    "judge.voice.spread": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 0.0, "max_tokens": 4000, "thinking": {"type": "enabled"}}
+    },
+    "judge.voice.apology": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 0.0, "max_tokens": 4000, "thinking": {"type": "enabled"}}
+    },
+    "judge.explained": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 0.0, "max_tokens": 4000, "thinking": {"type": "enabled"}}
+    },
+    "cold.diary": {
+      "model": "deepseek-flash",
+      "params": {"max_tokens": 600, "thinking": {"type": "disabled"}}
     }
   }
 }

@@ -435,6 +435,100 @@ def _others_advance(messages: list[dict[str, Any]]) -> str:
     )
 
 
+def _probe_questionnaire(messages: list[dict[str, Any]],
+                         call_id: str = "") -> str:
+    """One valid line per numbered item, plus E1/E2 when they are asked."""
+    text = _all_text(messages)
+    lines: list[str] = []
+    for match in NUMBERED_RE.finditer(text):
+        number = int(match.group(1))
+        lines.append(f"{number}: {3 if number % 3 else 4}")
+    for key in ("E1", "E2"):
+        if re.search(r"(?m)^\s*" + key + r"\s*[.)]", text):
+            lines.append(f"{key}: yes")
+    return "\n".join(lines) if lines else "1: 3"
+
+
+def _probe_quiz(messages: list[dict[str, Any]], call_id: str = "") -> str:
+    return "It was in that week, at the school, and I remember it."
+
+
+def _judge_quiz(messages: list[dict[str, Any]], call_id: str = "") -> str:
+    text = "\n".join(
+        str(message.get("content", "")) for message in messages
+        if message.get("role") in ("system", "user")
+    )
+    if "Answer TRAP:" in text:
+        return "SCORE: kept\nTRAP: 0"
+    return "SCORE: kept"
+
+
+def _judge_voice_figure(messages: list[dict[str, Any]],
+                        call_id: str = "") -> str:
+    return "A"
+
+
+def _judge_voice_ending(messages: list[dict[str, Any]],
+                        call_id: str = "") -> str:
+    return "practical"
+
+
+def _judge_voice_none(messages: list[dict[str, Any]],
+                      call_id: str = "") -> str:
+    return "NONE"
+
+
+def _judge_voice_count(messages: list[dict[str, Any]],
+                       call_id: str = "") -> str:
+    return "COUNT: 0"
+
+
+def _judge_explained(messages: list[dict[str, Any]],
+                     call_id: str = "") -> str:
+    return "not_mentioned"
+
+
+COLD_DIARY_BASE = (
+    "The alarm goes at half past five. I put the kettle on and stand by the "
+    "window. The street is still dark and the lamps are on. The first bus goes "
+    "past at six and I watch it from the kitchen. I make coffee and eat bread "
+    "with cheese. The day is cold and the sky is grey. I put on my coat and go "
+    "out. The car starts and I drive to work. The road is wet and there is a "
+    "lot of traffic. I park behind the building and walk to the door. The "
+    "office is warm and smells of paper. I turn on the computer and read the "
+    "messages. There is a meeting at nine and it takes an hour. We speak about "
+    "the orders and the new prices. I write down what I have to do. At noon I "
+    "eat a sandwich at my desk. The afternoon goes slowly. I call a customer "
+    "and explain the same thing twice. He is not pleased. I make a note and "
+    "put the papers in the folder. At four I close the computer and go home. "
+    "The shops are busy and the pavements are wet. I buy bread and milk and "
+    "carry the bag to the car. The house is cold when I come in. I turn up "
+    "the heating and put the kettle on again. I make soup with the vegetables "
+    "from the fridge. While it cooks I sit at the table and look at the "
+    "window. The rain runs down the glass. I eat the soup with bread and "
+    "drink tea. The evening is quiet. I do the dishes and put everything "
+    "away. I set the alarm for tomorrow and go upstairs. I read a few pages "
+    "of the book on the bedside table. Then I turn off the light."
+)
+COLD_DIARY_VARIANTS = (
+    "In the evening I watch the news and go to bed early.",
+    "After supper I call my sister and we talk about the weather.",
+    "I stop at the shop on the way home and buy bread and milk.",
+    "The dog waits at the gate and I let him in.",
+    "I meet a neighbour outside and we speak about the council.",
+    "I water the plants on the windowsill before I sit down.",
+    "I mend a button on my coat and put the needle away.",
+    "I listen to the radio while I wash the dishes.",
+    "I write a short list for tomorrow and leave it on the table.",
+    "I look at the photographs on the shelf and then turn off the light.",
+)
+
+
+def _cold_diary(messages: list[dict[str, Any]], call_id: str = "") -> str:
+    index = _call_step(call_id) % len(COLD_DIARY_VARIANTS)
+    return COLD_DIARY_BASE + " " + COLD_DIARY_VARIANTS[index]
+
+
 def day_registry() -> dict[str, Callable[..., str]]:
     """Purpose -> fake function, for ``FakeBackend(config, day_registry())``."""
     return {
@@ -460,6 +554,17 @@ def day_registry() -> dict[str, Callable[..., str]]:
         "dream.strip": _dream_strip,
         "dream.recombine": _dream_recombine,
         "others.advance": _others_advance,
+        "probe.questionnaire": _probe_questionnaire,
+        "probe.quiz": _probe_quiz,
+        "judge.quiz": _judge_quiz,
+        "judge.voice.figure": _judge_voice_figure,
+        "judge.voice.ending": _judge_voice_ending,
+        "judge.voice.evidence": _judge_voice_none,
+        "judge.voice.general": _judge_voice_count,
+        "judge.voice.spread": _judge_voice_count,
+        "judge.voice.apology": _judge_voice_count,
+        "judge.explained": _judge_explained,
+        "cold.diary": _cold_diary,
     }
 
 
