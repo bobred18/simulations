@@ -17,3 +17,13 @@ PLAN session 5 asks for the trial's numbers (VISION 18): findings per review, br
 **Not checked.** Python 3.12 is not installed on the laptop. Prices are DeepSeek's peak rates (an upper bound); off-peak is half.
 
 **For B4.** The calendar's `items` copy the 7.2 table text, such as "results are world draws". That text is for the harness. B4 replaces it with card and agenda ids, so none of it reaches her model.
+
+## Data d1: shelf, radio, noise, IPIP (2026-11-14)
+
+| Data | Brief | dsh time | dsh tokens (in / out / cache read) | Check | Review findings | Sent twice |
+|---|---|---|---|---|---|---|
+| d1 | `.ds/brief_d1.md` | 33 min | 397k / 179k / 57.8M | `check_data.py`: 0 failures | 0 | no |
+
+**Read by Opus.** 10 shelf items, 20 radio items, 5 IPIP items (seeded sample), and the 300 noise words whole. The shelf excerpts are plain and timeless: 248 from Project Gutenberg, 152 from Wikipedia. The radio items carry no news and no lyrics.
+
+**Not checked.** The worker matched only part of the 300 song years against a web source (Wikipedia rate-limited it). A wrong year in a radio line costs nothing in the run.
