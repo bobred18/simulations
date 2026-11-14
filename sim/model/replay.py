@@ -55,6 +55,15 @@ class ReplayBackend:
     def from_log(cls, path: str | Path) -> "ReplayBackend":
         return cls(path)
 
+    def consume_recorded(self, call_id: str) -> bool:
+        """Mark a recorded call as used without rebuilding its request.
+
+        For a call whose request read run-wide state that may have grown since
+        (``world.fact`` reads the fact store, which other forks write).  Return
+        False when the log holds no call with this id.
+        """
+        return call_id in self.by_call_id
+
     def complete(self, *, call_id: str, purpose: str, request: dict[str, Any],
                  request_hash: str, on_error: Any = None, **_: Any) -> Generation:
         entry = self.by_call_id.get(call_id)

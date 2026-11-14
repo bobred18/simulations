@@ -98,6 +98,33 @@ def make_world_run(base: Path, run_id: str = "w", seed: str = "5eed0002",
     return root
 
 
+def make_b4c_run(base: Path, run_id: str = "b", seed: str = "5eed0008",
+                 budget: float = 1.0) -> Path:
+    """A B2 fixture run plus the B4c town index and project truth.
+
+    The day-0 snapshot is rebuilt after the two files are copied, because the
+    world hash and the projects' records depend on them.
+    """
+    root = make_world_run(base, run_id=run_id, seed=seed, budget=budget)
+    world_dir = root / "world"
+    for name in ("index.json", "projects.json", "ids.json"):
+        shutil.copyfile(REPO / "world_src" / name, world_dir / name)
+
+    from sim.world import day0
+    from sim.world.world import World
+
+    record = run.read_run(root)
+    record["versions"] = current_versions(root)
+    run.write_run(root, record)
+    world = World.load(root)
+    state = day0.initial_state(world, record["versions"])
+    errors = schema.validate("ForkState", state)
+    if errors:
+        raise AssertionError("; ".join(errors))
+    run.write_snapshot(run.fork_dir(root, "S"), 0, state)
+    return root
+
+
 def run_fake_day(root: Path, day: int, registry: dict[str, Any] | None = None,
                  backend: Any = None):
     """Run one fake day; return (state, backend)."""

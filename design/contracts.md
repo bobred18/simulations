@@ -407,15 +407,23 @@ ProjectRecord
   observe: str              the rule from fixed causes to what a test seam shows
   tries: list[{day, action_id, result}]
   deadline: str | null
+  marks: dict[str, int]     counters the actions keep: harm marks, sessions
+                            spent, found_<cause>, soaked (a day mark)
 
-Action
+Action                      (as built in B4c; world/projects.json is the source)
   id: str
   label: str                plain words, for the referee
-  needs: list[str]          an item, a piece of information, or skill >= x
+  needs: list[list[str]]    alternatives; each is a list of needs-grammar terms
+                            (flag:x, mark:x, secret:who.id=revealed ...); the first that holds wins
   minutes: int
-  effects: dict[cause_id, {fix: float, harm: float}]     probabilities
-  result: str               template for the result line [R]
+  effects: list[{kind, ...}]  kind is fix | harm | unharm | count | find | learn |
+                            reveal | observe; fix and harm carry p (fix may carry
+                            one p per needs alternative)
+  result: str               the answer line [R]; never says whether a cause was fixed
+  unmet: str                the answer when no needs alternative holds
 ```
+
+Every probability is a life draw with the key `proj:{project_id}:{day}:{step}:{action_id}:{kind}:{cause or mark}` (B4c). The engine reads `world/projects.json`, never the day-0 copy in the state. Only an `observe` effect (a test seam) shows the fixed causes, through the observe rule.
 
 **The overlock's truth (a draft for session 4).**
 - Cause `needle_high`: the left needle bar sits about 0.8 mm too high, from an old repair. Fixing it needs this model's needle-bar height. The manual in Rysiek's cellar gives it at once. Without it, each session spent on the needle bar has p 0.12 of finding it, and only after two such sessions.
@@ -704,6 +712,7 @@ The gate lines (session 3 words them): hide = "you do not bring this up today"; 
 | `dream.strip` | the selected fragments | stripped text |
 | `dream.recombine` | the stripped text, noise words | a dream of at most 150 words |
 | `librarian.query` | her words about what she wants to find | a search query of at most 8 words, or LOCAL |
+| `librarian.local` | her words, the register (one line per `index.json` entry) | `<id> <attribute>` or `none` (decisions-5 P11) |
 | `world.fact` | the question, the entity's index card, the stored facts on that entity | one plain fact, at most 40 words |
 | `world.render` | place card, variation card, weather, time | a scene of at most 120 words, with no event in it |
 | `others.advance` | o_life, o_state, today's contact, tomorrow's agenda | a `today` line and a mood step |
@@ -913,7 +922,7 @@ TownFact
 
 ```
 lookup(want_text, state, day):
-  q = librarian.query(want_text)            # life call, recorded. LOCAL -> town facts (7.6)
+  q = librarian.query(want_text)            # life call, recorded. LOCAL -> librarian.local -> town_fact (7.6, decisions-5 P11)
   k = earlier lookups with the same q in this fork
   results = search(q)                       # run-wide cache, keyed by q
   mode = choose({hit: 0.75, neighbour: 0.18, far: 0.07},
@@ -928,7 +937,7 @@ lookup(want_text, state, day):
 - At most 2 lookups a day (decided). The home computer works unless the connection is down (world draw, p 0.03 a day). The library's hours are in town §4.
 - The web is for timeless material: the results exclude news sites (a domain list in config) and pages that the extractor dates within the last 60 days.
 - The excerpt fills the `read` slot: at most 400 words, quoted, with the page title. Her model never sees URLs or result lists.
-- Search sits behind `search(q) -> list[{url, title, snippet}]`. Session 5 picks the provider; jbot's price table lists DeepSeek's search, and Q2 decides the route.
+- Search sits behind `search(q) -> list[{url, title, snippet}]`. Session 5 picked English Wikipedia's search API through the fetcher (decisions-5 P12); fake runs use the shelf. DeepSeek's search is the fallback.
 
 **The fetcher** (`FetchPort`, live mode):
 - GET only. `http` and `https` only. Ports 80 and 443 only.
@@ -1192,5 +1201,5 @@ the output's maximum words
 
 - Every person template begins `{identity}{voice}` (6.1 rule 1).
 - It also writes the identity card (at most 700 words, cut from seed §3), the gate lines (6.2), the format reminder for a re-ask (4.3), and the wording of the "nothing" lines ("You do not remember your dreams.").
-- Purposes: the seven `person.*`; `other.<id>` as one template; every `referee.*`; `fragmenter`; `dream.strip`; `dream.recombine`; `librarian.query`; `world.fact`; `world.render`; `others.advance`; `skill.ladder`; `probe.questionnaire`; `probe.quiz`; `judge.quiz`; `judge.near`; the voice judges of 8.2; `harvest.scan`; `harvest.collide`; `cold.ideas`; `lens.games`; `baseline.spark`; and the cold diary.
+- Purposes: the seven `person.*`; `other.<id>` as one template; every `referee.*`; `fragmenter`; `dream.strip`; `dream.recombine`; `librarian.query`; `librarian.local`; `world.fact`; `world.render`; `others.advance`; `skill.ladder`; `probe.questionnaire`; `probe.quiz`; `judge.quiz`; `judge.near`; the voice judges of 8.2; `harvest.scan`; `harvest.collide`; `cold.ideas`; `lens.games`; `baseline.spark`; and the cold diary.
 - The rules of 6.1 apply to every template, and the tests I4, I12, I13 and I14 will scan them.

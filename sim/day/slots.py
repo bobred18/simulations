@@ -19,7 +19,7 @@ BUDGET = {
     "consequences": 60,
     "recall": 300,
     "people": 80,
-    "places": 60,
+    "places": 160,
     "pupils": 50,
     "event": 120,
     "dream": 60,
@@ -260,7 +260,12 @@ def consequences(state: Mapping[str, Any], day: int) -> str:
     return fit_items(items, BUDGET["consequences"])
 
 
-PROJECT_FILES = {"overlock": "overlock.md", "good_hour": "notebook-hours.md"}
+PROJECT_FILES = {
+    "overlock": "overlock.md",
+    "notebook-hours": "notebook-hours.md",
+    "jadzia_lucznik": "queue.md",
+    "singer_treadle": "queue.md",
+}
 
 
 def preoccupations(state: Mapping[str, Any], day: int, world: Any) -> str:
@@ -330,16 +335,26 @@ def people(state: Mapping[str, Any], world: Any,
         if ids is None else list(ids)
     )
     seen: list[str] = []
+    index = getattr(world, "index", {}) or {}
     for person_id in selected:
         if len(seen) == 3:
             break
-        if person_id in seen or person_id not in world.people:
+        if person_id in seen:
             continue
-        seen.append(person_id)
+        if person_id in world.people:
+            seen.append(person_id)
+        elif person_id in index and index[person_id].get("kind") == "person":
+            seen.append(person_id)
     items: list[tuple[float, str]] = []
     current_day = int(day if day is not None else state.get("day", 0))
     current_date = plan["date"] if plan else "2026-11-11"
-    for index, person_id in enumerate(seen):
+    for index_position, person_id in enumerate(seen):
+        if person_id not in world.people:
+            entry = index[person_id]
+            line = f"{entry.get('name', person_id)}: {entry.get('card', '')}"
+            if words(line) <= BUDGET["people"]:
+                items.append((10.0 - index_position, line))
+            continue
         data = world.people[person_id]
         relationship = state["person"]["relationships"].get(person_id)
         line = f"{data.get('name', person_id)}, {data.get('age', '')}, {data.get('where', data.get('role', ''))}."
@@ -356,7 +371,7 @@ def people(state: Mapping[str, Any], world: Any,
                     f"{when_words(last, current_day, current_date)}."
                 )
         if words(line) <= BUDGET["people"]:
-            items.append((10.0 - index, line))
+            items.append((10.0 - index_position, line))
     return fit_items(items, BUDGET["people"] * 3)
 
 
@@ -364,9 +379,19 @@ def _current_day(state: Mapping[str, Any]) -> int:
     return int(state.get("day", 0))
 
 
-def places(world: Any, names: Iterable[str] | None = None) -> str:
-    """Place cards arrive with B4; B2 writes no place card text."""
-    return ""
+def places(world: Any, names: Iterable[str] | None = None,
+           limit: int = 2) -> str:
+    """Two place or person cards, ``{name}: {card}`` (contracts 6.2, B4c)."""
+    from sim.world import index as index_module
+
+    entries = index_module.resolve_many(
+        getattr(world, "index", {}) or {}, list(names or []), limit=limit)
+    items = [
+        (10.0 - position,
+         f"{entry.get('name', entry['id'])}: {entry.get('card', '')}")
+        for position, entry in enumerate(entries)
+    ]
+    return fit_items(items, BUDGET["places"])
 
 
 def pupils(state: Mapping[str, Any], world: Any, block: Mapping[str, Any],

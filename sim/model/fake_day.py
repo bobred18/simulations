@@ -179,7 +179,21 @@ def _free(messages: list[dict[str, Any]], call_id: str = "") -> str:
         action = "bed"
         prose = "I turn the light off and go up. The car is on the drive."
     else:
-        action = next((key for key in keys if key != "bed"), "bed")
+        # Exercise the B4c engines: step 1 takes a project with actions, step
+        # 2 goes out.
+        project = next((key for key in (
+            "project:overlock", "project:jadzia_lucznik",
+            "project:singer_treadle") if key in keys), None)
+        if project is None:
+            project = next((key for key in keys
+                            if key.startswith("project:")), None)
+        going = next((key for key in keys if key.startswith("go:")), None)
+        if step == 1 and project:
+            action = project
+        elif step == 2 and going:
+            action = going
+        else:
+            action = next((key for key in keys if key != "bed"), "bed")
         prose = _variant(messages, FREE_PROSE)
     return prose + "\nACTION: " + action
 
@@ -194,6 +208,42 @@ def _journal(messages: list[dict[str, Any]], call_id: str = "") -> str:
 
 def _referee(messages: list[dict[str, Any]], call_id: str = "") -> str:
     return "default"
+
+
+PROJECT_OPTION_RE = re.compile(r"(?m)^([a-z0-9_]+): ")
+
+
+def _project_options(messages: list[dict[str, Any]]) -> tuple[str, ...]:
+    text = "\n".join(
+        str(message.get("content", ""))
+        for message in messages
+        if message.get("role") == "user"
+    )
+    marker = "What can be done:"
+    tail = text.split(marker, 1)[1] if marker in text else text
+    return tuple(dict.fromkeys(PROJECT_OPTION_RE.findall(tail)))
+
+
+def _referee_project(messages: list[dict[str, Any]], call_id: str = "") -> str:
+    """One listed action id, chosen by the request hash; replay matches."""
+    options = _project_options(messages)
+    return _variant(messages, options) if options else "default"
+
+
+def _render(messages: list[dict[str, Any]], call_id: str = "") -> str:
+    """The place card's first sentence, framed in the second person."""
+    text = "\n".join(
+        str(message.get("content", ""))
+        for message in messages
+        if message.get("role") == "user"
+    )
+    card = ""
+    if "The place:" in text:
+        card = text.split("The place:", 1)[1].split("\n\n", 1)[0].strip()
+    sentence = _first_sentence(card) if card else ""
+    if not sentence:
+        return "You stand there. The street is empty."
+    return "You stand there. " + sentence
 
 
 BLOCK_RE = re.compile(
@@ -297,8 +347,9 @@ def day_registry() -> dict[str, Callable[..., str]]:
         "referee.social": _referee,
         "referee.free": _referee,
         "referee.verdict": _referee,
-        "referee.project": _referee,
+        "referee.project": _referee_project,
         "referee.buy": _referee,
+        "world.render": _render,
         "fragmenter": _fragmenter,
         "dream.strip": _dream_strip,
         "dream.recombine": _dream_recombine,

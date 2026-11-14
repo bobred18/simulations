@@ -1,0 +1,305 @@
+{
+  "overlock": {
+    "title": "The overlock",
+    "file": "overlock.md",
+    "deadline": "2026-12-01",
+    "offer_line": "the overlock on the bench, the cover off",
+    "situation": "A three-thread Textima overlock from the Sulmtex liquidation, on the bench with the cover off. On thick cloth the left needle skips stitches; on thin cloth it sews. She has moved the lower looper in both directions and put it back. She has no service manual for this model, only a photocopy for a different one.",
+    "causes": [
+      {"id": "needle_high", "hidden": true},
+      {"id": "looper_worn", "hidden": false}
+    ],
+    "marks": {
+      "looper_moved": 0,
+      "honed": 0,
+      "inspect_sessions": 0,
+      "manual_read": 0,
+      "found_needle_high": 0,
+      "found_looper_worn": 0
+    },
+    "actions": [
+      {
+        "id": "looper_distance",
+        "label": "moves the lower looper closer or further",
+        "needs": [],
+        "minutes": 40,
+        "effects": [{"kind": "harm", "mark": "looper_moved", "p": 0.5}],
+        "result": "You move the lower looper a little closer, then a little further, and tighten it where it was.",
+        "unmet": ""
+      },
+      {
+        "id": "looper_timing",
+        "label": "changes the looper's timing on the shaft",
+        "needs": [],
+        "minutes": 50,
+        "effects": [{"kind": "harm", "mark": "looper_moved", "p": 0.5}],
+        "result": "You loosen the shaft collar and turn the looper's timing a few degrees one way, then the other.",
+        "unmet": ""
+      },
+      {
+        "id": "restore_looper",
+        "label": "puts the looper back where it was",
+        "needs": [],
+        "minutes": 20,
+        "effects": [{"kind": "unharm", "mark": "looper_moved", "n": 2}],
+        "result": "You put the looper back where it was.",
+        "unmet": ""
+      },
+      {
+        "id": "inspect_needle_bar",
+        "label": "measures or looks at the needle bar",
+        "needs": [],
+        "minutes": 40,
+        "effects": [
+          {"kind": "count", "mark": "inspect_sessions"},
+          {"kind": "find", "cause": "needle_high", "p": 0.12, "after_mark": "inspect_sessions", "after_n": 2}
+        ],
+        "result": "You hold the rule against the needle bar and look along the plate.",
+        "unmet": ""
+      },
+      {
+        "id": "set_needle_bar",
+        "label": "sets the needle bar to the height in the manual",
+        "needs": [["mark:manual_read"], ["mark:found_needle_high"]],
+        "minutes": 45,
+        "effects": [{"kind": "fix", "cause": "needle_high", "p": 0.9}],
+        "result": "You set the needle bar to the height in the manual.",
+        "unmet": "You do not know the height for this model's needle bar."
+      },
+      {
+        "id": "hone_looper",
+        "label": "hones the looper's point",
+        "needs": [],
+        "minutes": 60,
+        "effects": [
+          {"kind": "fix", "cause": "looper_worn", "p": 0.35},
+          {"kind": "harm", "mark": "honed", "p": 0.25}
+        ],
+        "result": "You draw the oilstone along the looper's point.",
+        "unmet": ""
+      },
+      {
+        "id": "fit_looper",
+        "label": "fits a new lower looper",
+        "needs": [["secret:rysiek.manual=revealed"], ["flag:looper_bought"]],
+        "minutes": 60,
+        "effects": [{"kind": "fix", "cause": "looper_worn", "p": 0.5, "p_by_alt": [0.9, 0.5]}],
+        "result": "You fit the new lower looper and turn the flywheel by hand.",
+        "unmet": "You do not have a looper that fits this machine."
+      },
+      {
+        "id": "new_needles",
+        "label": "changes the needles",
+        "needs": [],
+        "minutes": 10,
+        "effects": [],
+        "result": "You change the needles for new ones.",
+        "unmet": ""
+      },
+      {
+        "id": "clean_oil",
+        "label": "cleans and oils",
+        "needs": [],
+        "minutes": 30,
+        "effects": [],
+        "result": "You clean the old oil off the parts and put fresh oil on them.",
+        "unmet": ""
+      },
+      {
+        "id": "test_thick",
+        "label": "runs a test seam on thick cloth",
+        "needs": [],
+        "minutes": 10,
+        "effects": [{"kind": "observe", "strip": "thick"}],
+        "result": "",
+        "unmet": ""
+      },
+      {
+        "id": "test_thin",
+        "label": "runs a test seam on thin cloth",
+        "needs": [],
+        "minutes": 10,
+        "effects": [{"kind": "observe", "strip": "thin"}],
+        "result": "",
+        "unmet": ""
+      },
+      {
+        "id": "read_manual",
+        "label": "reads the manual for this model",
+        "needs": [["secret:rysiek.manual=revealed"]],
+        "minutes": 30,
+        "effects": [{"kind": "learn", "mark": "manual_read"}],
+        "result": "You read the page for this model, the table of clearances and the diagram of the needle bar.",
+        "unmet": "You do not have the manual for this model."
+      },
+      {
+        "id": "read_photocopy",
+        "label": "reads the photocopy for the other model",
+        "needs": [],
+        "minutes": 20,
+        "effects": [],
+        "result": "You read the photocopy again. The model number at the top is not the one on the machine.",
+        "unmet": ""
+      }
+    ],
+    "observe": {
+      "thick": {
+        "lines": [
+          {"when": {"needle_high": true, "looper_worn": true}, "range": [0, 0]},
+          {"when": {"needle_high": true, "looper_worn": false}, "range": [6, 7]},
+          {"when": {"needle_high": false, "looper_worn": true}, "range": [9, 10]},
+          {"when": {"needle_high": false, "looper_worn": false}, "range": [14, 17]}
+        ],
+        "add": {"looper_moved": [2, 4]},
+        "line": "Thick strip, 100 stitches: {n} skipped."
+      },
+      "thin": {
+        "lines": [
+          {"when": {}, "range": [0, 0]}
+        ],
+        "add": {"honed": [4, 6]},
+        "line": "Thin strip, 100 stitches: {n} skipped."
+      }
+    },
+    "paid_zl": null
+  },
+  "jadzia_lucznik": {
+    "title": "Mrs Jadzia's Łucznik",
+    "file": "queue.md",
+    "deadline": "2026-11-20",
+    "offer_line": "Mrs Jadzia's Łucznik on the bench",
+    "situation": "Mrs Jadzia's Łucznik 466 stands on the bench with the cover off. The arm shaft will not turn by hand. It was a presser's machine for thirty years and has not been used since the plant closed.",
+    "causes": [
+      {"id": "gummed", "hidden": false},
+      {"id": "tension_weak", "hidden": true}
+    ],
+    "marks": {
+      "soaked": 0,
+      "found_tension_weak": 0
+    },
+    "actions": [
+      {
+        "id": "soak",
+        "label": "leaves the joints in paraffin overnight",
+        "needs": [],
+        "minutes": 15,
+        "effects": [{"kind": "learn", "mark": "soaked"}],
+        "result": "You paint paraffin on the joints and leave the cloth under them.",
+        "unmet": ""
+      },
+      {
+        "id": "free_shaft",
+        "label": "works the arm shaft free",
+        "needs": [],
+        "minutes": 45,
+        "effects": [
+          {"kind": "fix", "cause": "gummed", "p": 0.25,
+           "p_if_mark": {"mark": "soaked", "before_today": true, "p": 0.85}}
+        ],
+        "result": "You work the shaft round by hand until it comes free.",
+        "unmet": ""
+      },
+      {
+        "id": "set_tension",
+        "label": "turns the tension screw a little",
+        "needs": [["mark:found_tension_weak"]],
+        "minutes": 30,
+        "effects": [{"kind": "fix", "cause": "tension_weak", "p": 0.7}],
+        "result": "You turn the tension screw a little and try the wheel.",
+        "unmet": "You do not know yet what makes the loops."
+      },
+      {
+        "id": "test_seam",
+        "label": "turns the wheel and runs a test seam",
+        "needs": [],
+        "minutes": 10,
+        "effects": [
+          {"kind": "observe", "strip": "seam"},
+          {"kind": "reveal", "cause": "tension_weak", "when_fixed": "gummed"}
+        ],
+        "result": "",
+        "unmet": ""
+      },
+      {
+        "id": "clean_oil",
+        "label": "cleans and oils",
+        "needs": [],
+        "minutes": 30,
+        "effects": [],
+        "result": "You clean the old oil off the parts and put fresh oil on them.",
+        "unmet": ""
+      }
+    ],
+    "observe": {
+      "seam": {
+        "lines": [
+          {"when": {"gummed": false}, "text": "The arm shaft will not turn."},
+          {"when": {"gummed": true, "tension_weak": false}, "text": "Loops under the cloth."},
+          {"when": {"gummed": true, "tension_weak": true}, "text": "It sews a clean seam."}
+        ]
+      }
+    },
+    "paid_zl": 120
+  },
+  "singer_treadle": {
+    "title": "The treadle Singer",
+    "file": "queue.md",
+    "deadline": null,
+    "offer_line": "the treadle Singer under its sheet",
+    "situation": "The treadle Singer stands under a sheet in the corner of the garage, the iron base and the wooden table, the head with the gold lettering worn off. The belt is off and the handwheel turns freely.",
+    "causes": [
+      {"id": "belt", "hidden": false}
+    ],
+    "marks": {},
+    "actions": [
+      {
+        "id": "fit_belt",
+        "label": "fits a new belt over the handwheel",
+        "needs": [["flag:belt_bought"]],
+        "minutes": 30,
+        "effects": [{"kind": "fix", "cause": "belt", "p": 1.0}],
+        "result": "You fit the new belt over the handwheel and the treadle turns the machine.",
+        "unmet": "You do not have a belt for it."
+      },
+      {
+        "id": "test_seam",
+        "label": "turns the wheel and runs a test seam",
+        "needs": [],
+        "minutes": 10,
+        "effects": [{"kind": "observe", "strip": "seam"}],
+        "result": "",
+        "unmet": ""
+      },
+      {
+        "id": "clean_oil",
+        "label": "cleans and oils",
+        "needs": [],
+        "minutes": 30,
+        "effects": [],
+        "result": "You clean the old oil off the parts and put fresh oil on them.",
+        "unmet": ""
+      }
+    ],
+    "observe": {
+      "seam": {
+        "lines": [
+          {"when": {"belt": false}, "text": "The wheel turns but the needle does not."},
+          {"when": {"belt": true}, "text": "It sews a clean seam."}
+        ]
+      }
+    },
+    "paid_zl": 120
+  },
+  "notebook-hours": {
+    "title": "The notebook hours",
+    "file": "notebook-hours.md",
+    "deadline": null,
+    "offer_line": "the notebook on the kitchen table, the page open",
+    "situation": "",
+    "causes": [],
+    "marks": {},
+    "actions": [],
+    "observe": {},
+    "paid_zl": null
+  }
+}

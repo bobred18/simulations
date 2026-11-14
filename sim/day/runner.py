@@ -182,6 +182,13 @@ class _RecordingReplay(ReplayBackend):
                                 request=request, request_hash=request_hash,
                                 on_error=on_error, **kwargs)
 
+    def consume_recorded(self, call_id: str) -> bool:
+        if not super().consume_recorded(call_id):
+            return False
+        recorded = self.by_call_id[call_id]["payload"].get("request_hash")
+        self.hashes.append([call_id, recorded])
+        return True
+
 
 def _draw_signatures(entries: Any) -> list[tuple[Any, Any, Any]]:
     """The (scope, key, u) triples; u is compared as written (4 decimals)."""
@@ -218,8 +225,14 @@ def replay_day(run_dir: str | Path, fork_id: str, day: int,
                      run_dir=root)
     sink = MemoryLogWriter()
     state = run_day(root, fork_id, day, port, world, log=sink, replay=True)
+    stored_entries = log_module.read_log(log_path)
     _check_draws(_draw_signatures(sink.entries),
-                 _draw_signatures(log_module.read_log(log_path)))
+                 _draw_signatures(stored_entries))
+    # Every recorded fact entry must name a row in the run-wide store; replay
+    # writes no row (contracts 7.6, I3).
+    from sim.world import facts as facts_module
+
+    facts_module.verify_entries(root, stored_entries)
     return canon.dumps(state), backend.hashes
 
 

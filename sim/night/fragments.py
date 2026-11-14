@@ -42,8 +42,15 @@ def people_index(world: Any) -> list[tuple[str, str]]:
 
 
 def place_index(world: Any) -> list[str]:
-    """The timetable's places plus ``home`` and ``garage`` (B4 swaps in index.json)."""
+    """The town index's place ids, plus the timetable's free-text places.
+
+    Old fragments still carry timetable strings such as ``Sulmierz`` or
+    ``the garage``; both forms are kept so they continue to tag (B4c).
+    """
     places: set[str] = {"home", "garage"}
+    for entry_id, entry in (getattr(world, "index", {}) or {}).items():
+        if entry.get("kind") in ("place", "town"):
+            places.add(str(entry_id))
     timetable = getattr(world, "timetable", {}) or {}
     for entries in timetable.values():
         for entry in entries or []:

@@ -169,6 +169,20 @@ From the shelf you take down "{title}". It opens here:
 
 For the radio, the `answer` slot is the item's text after "On the radio: ". For a song: "On the radio: {artist}, {title}, {year}."
 
+For a LOCAL lookup that found a fact (decisions-5 P11), the `read` slot:
+
+```text
+You typed it in with two fingers. The town's page about {name} says:
+
+"{fact}"
+```
+
+For a looper offer (decisions-5 P13), one more paragraph after the excerpt:
+
+```text
+On a second page, a sale listing: a seller in Łódź offers a lower looper for the Textima three-thread overlock: {price} zł, sent by post in three to six days.
+```
+
 No URL, no result list, no site name beyond the title.
 
 ## B.4 The world's answers
@@ -893,6 +907,35 @@ Answer with the search words alone, or LOCAL.
 ### limits
 
 8 words.
+
+## librarian.local
+
+(decisions-5 P11) Called only after `librarian.query` answered LOCAL.
+
+### template
+
+```text
+<<referee>>
+
+Below: what a woman wants to find out about her town, and the town's register, one entry per line with its id first. Which entry is it about, and which of these things about it does she want: hours, address, price, timetable, phone, owner, sells, distance, year?
+Answer with the entry's id and the thing, as: id thing. If no entry fits, or she wants news, answer: none
+@@@
+She wants:
+{her_text}
+
+The register:
+{options}
+```
+
+`{options}` is one line per `index.json` entry: `id: name (alias, alias)`.
+
+### output
+
+`^\s*([a-z0-9_]+)\s+(hours|address|price|timetable|phone|owner|sells|distance|year)\s*$`, the id in the index. `none`, `default` or anything else: no fact.
+
+### limits
+
+4 words.
 
 ## world.fact
 

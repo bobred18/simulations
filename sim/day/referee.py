@@ -121,6 +121,27 @@ def call_social(port: Any, log: Any, world: Any, *, fork_id: str, day: int,
     return chosen
 
 
+def call_project(port: Any, log: Any, world: Any, *, fork_id: str, day: int,
+                 beat: str, step: int, situation: str, her_text: str,
+                 options: Sequence[tuple[str, str]],
+                 call_step: int | None = None) -> list[str]:
+    """Up to two action ids for a project session (contracts 4.4, 7.11)."""
+    option_ids = [option_id for option_id, _label in options]
+    slots = {
+        "situation": situation,
+        "her_text": her_text,
+        "options": option_lines(options),
+    }
+    messages = _messages(world, "referee.project", slots)
+    call_id = _referee_call_id(fork_id, day, beat, step, call_step)
+    answer = port.complete(call_id, "referee.project", messages,
+                           {"temperature": 0})
+    chosen = parse.parse_referee_project(answer, option_ids)
+    _log(log, day, beat, step, "referee.project", option_ids, answer, chosen,
+         not chosen)
+    return chosen
+
+
 def call_verdict(port: Any, log: Any, world: Any, *, fork_id: str, day: int,
                  beat: str, step: int, pupil_name: str, her_text: str,
                  call_step: int | None = None) -> str:
@@ -156,6 +177,7 @@ def _named(answer: str, option_ids: Sequence[str]) -> bool:
 
 __all__ = [
     "SOCIAL_FIXED",
+    "call_project",
     "call_single",
     "call_social",
     "call_verdict",

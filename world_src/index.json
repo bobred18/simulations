@@ -1,0 +1,1858 @@
+{
+  "entries": [
+    {
+      "id": "alina",
+      "kind": "person",
+      "name": "Alina Przybylska",
+      "aliases": [
+        "alina przybylska"
+      ],
+      "card": "Pharmacist at Pod Orłem. Knows Halina Sowa's list by heart and has it ready on the first Saturday of the month.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "allotments",
+      "kind": "place",
+      "name": "The allotments",
+      "aliases": [
+        "the allotments",
+        "allotments",
+        "rod relaks",
+        "the plots"
+      ],
+      "card": "140 plots between Lipowa and the railway. Water is turned off there on 31 October.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": {
+        "outdoor": true,
+        "hours": "always"
+      }
+    },
+    {
+      "id": "auto_lider",
+      "kind": "place",
+      "name": "Auto-Lider",
+      "aliases": [
+        "auto-lider",
+        "auto lider"
+      ],
+      "card": "Aleja Niepodległości 40. The largest driving school in the old voivodeship: four branches (two in Mirogoszcz, two in smaller towns), fourteen instructors, nine manual cars and three automatics. Its course costs 3,150 zł and the theory can be done online.",
+      "sources": [
+        "town.md §7"
+      ],
+      "go": null
+    },
+    {
+      "id": "auto_serwis",
+      "kind": "place",
+      "name": "Auto-Serwis Jóźwiak",
+      "aliases": [
+        "auto-serwis jóźwiak",
+        "auto-serwis jozwiak",
+        "auto serwis",
+        "auto-serwis"
+      ],
+      "card": "Składowa 9. Services both of the school's cars. Monday to Friday 8:00 to 17:00.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "banas",
+      "kind": "person",
+      "name": "Ireneusz Banaś",
+      "aliases": [
+        "ireneusz banaś",
+        "ireneusz banas"
+      ],
+      "card": "A roofer. Lost his licence for drink-driving in 2021 and must pass the exam again. Drove for 25 years. Lessons at 7:00, before work.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "bar_pod_zegarem",
+      "kind": "place",
+      "name": "Bar Pod Zegarem",
+      "aliases": [
+        "bar pod zegarem",
+        "the bar",
+        "pod zegarem"
+      ],
+      "card": "Rynek 12. A self-service bar in the shop of a watchmaker who gave it up in 1994. His clock is still over the door; it runs four minutes fast and nobody sets it. Monday to Friday 10:00 to 17:00, Saturday 10:00 to 15:00. Żurek 14 zł, with white sausage 19 zł.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "barbara_gawlik",
+      "kind": "person",
+      "name": "Barbara Gawlik",
+      "aliases": [
+        "barbara gawlik"
+      ],
+      "card": "Marek's mother. Borki. Her name-day is 4 December and the dinner is on the Sunday after.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "bedroom",
+      "kind": "place",
+      "name": "The bedroom at Lipowa 14",
+      "aliases": [
+        "the bedroom",
+        "bedroom"
+      ],
+      "card": "The left half of a twin house at Lipowa 14, built between 1983 and 1986 by your father and Ryszard Kołodziej, who still lives in the right half.",
+      "sources": [
+        "seed-person.md §3"
+      ],
+      "go": null
+    },
+    {
+      "id": "biedronka",
+      "kind": "place",
+      "name": "Biedronka",
+      "aliases": [
+        "biedronka",
+        "the old biedronka"
+      ],
+      "card": "Poznańska 20. Monday to Saturday 6:30 to 22:00.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": {
+        "outdoor": false,
+        "hours": {
+          "mon": [
+            "06:30-22:00"
+          ],
+          "tue": [
+            "06:30-22:00"
+          ],
+          "wed": [
+            "06:30-22:00"
+          ],
+          "thu": [
+            "06:30-22:00"
+          ],
+          "fri": [
+            "06:30-22:00"
+          ],
+          "sat": [
+            "06:30-22:00"
+          ]
+        }
+      }
+    },
+    {
+      "id": "biedronka_fabryczna",
+      "kind": "place",
+      "name": "Biedronka on Fabryczna",
+      "aliases": [
+        "biedronka on fabryczna",
+        "the biedronka on fabryczna",
+        "biedronka fabryczna"
+      ],
+      "card": "Fabryczna, where the Sulmtex cutting room stood.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "bogdan_szymczak",
+      "kind": "person",
+      "name": "Bogdan Szymczak",
+      "aliases": [
+        "bogdan szymczak"
+      ],
+      "card": "The father drives a twenty-year-old Land Cruiser and paid for the church roof.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "bogusia",
+      "kind": "person",
+      "name": "Bogumiła Pietrzyk",
+      "aliases": [
+        "bogumiła pietrzyk",
+        "bogumila pietrzyk"
+      ],
+      "card": "Flat on Osiedle Tysiąclecia, block 2. Her birthday is 26 November.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "borki",
+      "kind": "place",
+      "name": "Borki",
+      "aliases": [
+        "borki"
+      ],
+      "card": "An upholstered-furniture plant in Borki, 9 km out, with 180 workers. Its sewing room employs forty women, a dozen of them from Sulmtex.",
+      "sources": [
+        "town.md §6"
+      ],
+      "go": null
+    },
+    {
+      "id": "bozena",
+      "kind": "person",
+      "name": "Bożena Ratajczak",
+      "aliases": [
+        "bożena ratajczak",
+        "bozena ratajczak"
+      ],
+      "card": "Manager of the Orlen. Was at the till there from 1996. Keeps the new panoramic crossword magazine (6.99 zł, Thursdays) under the counter.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "butcher",
+      "kind": "place",
+      "name": "Butcher Skrzypczak",
+      "aliases": [
+        "butcher skrzypczak",
+        "the butcher",
+        "butcher"
+      ],
+      "card": "3 Maja 12. Tuesday to Friday 7:00 to 16:00, Saturday 7:00 to 12:00. White sausage 34 zł a kilo.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "cemetery",
+      "kind": "place",
+      "name": "The cemetery",
+      "aliases": [
+        "the cemetery",
+        "cemetery"
+      ],
+      "card": "Cmentarna. Parish-run. Two stalls at the gate sell candles (6 to 12 zł) and flowers. Sections A to F; A is the oldest, by the gate. One tap by the gate and one near the back wall, between sections E and F. The water is shut off for the winter in the second half of November.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": {
+        "outdoor": true,
+        "hours": "always"
+      }
+    },
+    {
+      "id": "ciesielski",
+      "kind": "person",
+      "name": "Robert Ciesielski",
+      "aliases": [
+        "robert ciesielski"
+      ],
+      "card": "Owner of Auto-Lider. Drives a white Tesla with the school's logo.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "clinic",
+      "kind": "place",
+      "name": "Medicus clinic",
+      "aliases": [
+        "medicus",
+        "the clinic",
+        "clinic"
+      ],
+      "card": "A clinic (Medicus), a small painted roundabout, benches by each entrance.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "cmentarna",
+      "kind": "place",
+      "name": "Cmentarna",
+      "aliases": [
+        "cmentarna"
+      ],
+      "card": "Cmentarna. Parish-run. 1 November, All Saints': the whole town at the cemetery, Mass there at 14:00, police directing traffic on Cmentarna.",
+      "sources": [
+        "town.md §4",
+        "town.md §10"
+      ],
+      "go": null
+    },
+    {
+      "id": "cukiernia",
+      "kind": "place",
+      "name": "Cukiernia Walkowiak",
+      "aliases": [
+        "cukiernia walkowiak",
+        "cukiernia"
+      ],
+      "card": "3 Maja 15. Sweet buns with icing 4.50 zł. St Martin's croissants in the week of 11 November: 89 zł a kilo, about 22 zł each.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "dabrowka",
+      "kind": "place",
+      "name": "Dąbrówka",
+      "aliases": [
+        "dąbrówka",
+        "dabrowka",
+        "the village"
+      ],
+      "card": "The Dąbrówka road leaves north-east past the lake, through the forest. September: mushrooms in the Dąbrówka forest.",
+      "sources": [
+        "town.md §3",
+        "town.md §10"
+      ],
+      "go": null
+    },
+    {
+      "id": "dabrowka_bend",
+      "kind": "place",
+      "name": "The Dąbrówka bend",
+      "aliases": [
+        "the dąbrówka bend",
+        "dąbrówka bend",
+        "dabrowka bend",
+        "the bend"
+      ],
+      "card": "On the Dąbrówka road, 5 km from the Rynek. After the lake the road runs straight for 1.8 km between fields, limit 90, then goes into the pines and bends left, tighter than it looks. Old ash trees stand on the outside of the bend. There is a bus bay just before it, and a metal cross with two photographs and candles. There is no phone signal for about a kilometre there.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": {
+        "outdoor": true,
+        "hours": "always"
+      }
+    },
+    {
+      "id": "damian",
+      "kind": "person",
+      "name": "Damian Krawczyk",
+      "aliases": [
+        "damian krawczyk"
+      ],
+      "card": "Works at the tyre shop Wulkan.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "dariusz_gawlik",
+      "kind": "person",
+      "name": "Dariusz Gawlik",
+      "aliases": [
+        "dariusz gawlik"
+      ],
+      "card": "Marek's brother. Farms 22 hectares with pigs in Borki and lives with their mother.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "dino",
+      "kind": "place",
+      "name": "Dino",
+      "aliases": [
+        "dino",
+        "the dino"
+      ],
+      "card": "Monday to Saturday 6:00 to 22:00",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": {
+        "outdoor": false,
+        "hours": {
+          "mon": [
+            "06:00-22:00"
+          ],
+          "tue": [
+            "06:00-22:00"
+          ],
+          "wed": [
+            "06:00-22:00"
+          ],
+          "thu": [
+            "06:00-22:00"
+          ],
+          "fri": [
+            "06:00-22:00"
+          ],
+          "sat": [
+            "06:00-22:00"
+          ]
+        }
+      }
+    },
+    {
+      "id": "edward",
+      "kind": "person",
+      "name": "Edward Piątek",
+      "aliases": [
+        "edward piątek",
+        "edward piatek"
+      ],
+      "card": "The town's taxi. Drove for PKS until it closed, eleven of those years on the same routes as Henryk Sowa. Keeps a PKS timetable from 1989 in the glovebox.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "elzbieta",
+      "kind": "person",
+      "name": "Elżbieta Marczak",
+      "aliases": [
+        "elżbieta marczak",
+        "elzbieta marczak"
+      ],
+      "card": "A retired nurse. A house on Słoneczna. She answers the school's phone in the evenings.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "ewa",
+      "kind": "person",
+      "name": "Ewa Nowaczyk",
+      "aliases": [
+        "ewa nowaczyk"
+      ],
+      "card": "The librarian. Counts printed pages twice.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "fabryczna",
+      "kind": "place",
+      "name": "Fabryczna",
+      "aliases": [
+        "fabryczna"
+      ],
+      "card": "Fabryczna 8. In the hall: a second-hand clothes shop that sells by weight (delivery on Monday, 69 zł a kilo that day, falling each day to 15 zł on Saturday) and the tyre shop Wulkan.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "filial_church",
+      "kind": "place",
+      "name": "The filial church",
+      "aliases": [
+        "the filial church",
+        "filial church"
+      ],
+      "card": "3 Maja 30: the former Evangelical church, Catholic since 1945.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "galeria_mirogoska",
+      "kind": "place",
+      "name": "Galeria Mirogoska",
+      "aliases": [
+        "galeria mirogoska",
+        "the galeria",
+        "galeria"
+      ],
+      "card": "Galeria Mirogoska (a shopping centre with a cinema), an OBI, the Aquapark. People from Sulmierz go there for exams, births, the emergency department, the tax office, the cinema, the swimming pool and the DIY store.",
+      "sources": [
+        "town.md §7"
+      ],
+      "go": null
+    },
+    {
+      "id": "garage",
+      "kind": "place",
+      "name": "Her garage",
+      "aliases": [
+        "the garage",
+        "garage",
+        "her garage"
+      ],
+      "card": "Your garage holds the workbench, a vice, a shelf of machines and no car. The Rio stands on the drive and Marek's Octavia on the street. One wall is shared, and so is the wall between the garages.",
+      "sources": [
+        "seed-person.md §3"
+      ],
+      "go": null
+    },
+    {
+      "id": "grazyna",
+      "kind": "person",
+      "name": "Grażyna Stachowiak",
+      "aliases": [
+        "grażyna stachowiak",
+        "grazyna stachowiak"
+      ],
+      "card": "Window 3 at the starostwo: candidate profiles and licences. Closes the window from 11:00 to 11:20 whatever the queue.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "halina",
+      "kind": "person",
+      "name": "Halina Sowa",
+      "aliases": [
+        "halina sowa"
+      ],
+      "card": "Osiedle Tysiąclecia 6/14. Her pension comes on the 15th. Goes to the 9:30 Mass. Reads the death notices at the church gate every Sunday and reports who it was. Checks every receipt against the Biedronka leaflet.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "helena",
+      "kind": "person",
+      "name": "Helena Zawadzka",
+      "aliases": [
+        "helena zawadzka"
+      ],
+      "card": "Taught the early classes at Primary School no. 1 from 1962 to 1995. Lives above the pharmacy on the Rynek. Corrects people's grammar in the queue.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "henryk",
+      "kind": "person",
+      "name": "Henryk Skrzypczak",
+      "aliases": [
+        "henryk skrzypczak"
+      ],
+      "card": "The butcher. Makes the white sausage on Monday and Wednesday nights.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "home",
+      "kind": "place",
+      "name": "Lipowa 14",
+      "aliases": [
+        "lipowa 14",
+        "the house"
+      ],
+      "card": "The left half of a twin house at Lipowa 14, built between 1983 and 1986 by your father and Ryszard Kołodziej, who still lives in the right half. One wall is shared, and so is the wall between the garages.",
+      "sources": [
+        "seed-person.md §3"
+      ],
+      "go": null
+    },
+    {
+      "id": "hospital",
+      "kind": "place",
+      "name": "The hospital",
+      "aliases": [
+        "the hospital",
+        "hospital"
+      ],
+      "card": "Szpitalna 2. 112 beds: internal medicine, one-day surgery, rehabilitation and long-term care. The maternity ward closed on 31 March 2023; women give birth in Mirogoszcz. There is no emergency department: night and holiday care only, and an ambulance to Mirogoszcz for anything serious.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "hospital_roundabout",
+      "kind": "place",
+      "name": "The hospital roundabout",
+      "aliases": [
+        "the hospital roundabout",
+        "hospital roundabout",
+        "rondo solidarności",
+        "rondo solidarnosci"
+      ],
+      "card": "One lane, four exits: 3 Maja, Szpitalna, the Mirogoszcz road and the slip to the estate. Its official name is Rondo Solidarności and nobody uses it. The town bus stop is 20 m after the 3 Maja exit.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "igielka",
+      "kind": "place",
+      "name": "Igiełka",
+      "aliases": [
+        "igiełka",
+        "igielka"
+      ],
+      "card": "Rynek 7, ground floor, one window. Alterations and repairs of clothing. Monday to Friday 9:00 to 17:00, Saturday 9:00 to 13:00. A trouser hem is 25 zł, a new zip 35 zł.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "iwona_grzelak",
+      "kind": "person",
+      "name": "Iwona Grzelak",
+      "aliases": [
+        "iwona grzelak"
+      ],
+      "card": "At the till of the Lewiatan most mornings.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "iwona_kubacka",
+      "kind": "person",
+      "name": "Iwona Kubacka",
+      "aliases": [
+        "iwona kubacka"
+      ],
+      "card": "Examiner, the only woman among the fourteen. Fails candidates for a mirror not checked.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "jadwiga",
+      "kind": "person",
+      "name": "Jadwiga Urbaniak",
+      "aliases": [
+        "jadwiga urbaniak",
+        "mrs jadzia"
+      ],
+      "card": "Jadwiga Urbaniak, 77, \"Mrs Jadzia\". Osiedle Tysiąclecia, block 4. A presser at Sulmtex for thirty years. Telephones at 7:00 in the morning. Pays part in cash and part in jars.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "jakub",
+      "kind": "person",
+      "name": "Jakub",
+      "aliases": [
+        "jakub"
+      ],
+      "card": "Jakub",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "jedrzejczak",
+      "kind": "person",
+      "name": "Dariusz Jędrzejczak",
+      "aliases": [
+        "dariusz jędrzejczak",
+        "dariusz jedrzejczak"
+      ],
+      "card": "Examiner, the newest. Says nothing for the whole forty minutes.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "jerzy",
+      "kind": "person",
+      "name": "Jerzy Pietrzyk",
+      "aliases": [
+        "jerzy pietrzyk"
+      ],
+      "card": "Drives a lorry on international routes and is home every second weekend.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "jozwiak",
+      "kind": "person",
+      "name": "Waldemar Jóźwiak",
+      "aliases": [
+        "waldemar jóźwiak",
+        "waldemar jozwiak"
+      ],
+      "card": "The mechanic on Składowa. Will not give a date for a repair; says \"when it is done\".",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "julia",
+      "kind": "person",
+      "name": "Julia Stachowiak",
+      "aliases": [
+        "julia stachowiak"
+      ],
+      "card": "Daughter of Grażyna from window 3. First lesson on Monday 9 November.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "kamil_szymczak",
+      "kind": "person",
+      "name": "Kamil Szymczak",
+      "aliases": [
+        "kamil szymczak"
+      ],
+      "card": "Kamil, 38, who runs the plant now.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "kitchen",
+      "kind": "place",
+      "name": "The kitchen at Lipowa 14",
+      "aliases": [
+        "the kitchen",
+        "kitchen"
+      ],
+      "card": "Black coffee made by pouring boiling water on the grounds in a glass. He makes your sandwiches before he goes to bed. They leave notes on the fridge.",
+      "sources": [
+        "seed-person.md §3"
+      ],
+      "go": null
+    },
+    {
+      "id": "kolejowa",
+      "kind": "place",
+      "name": "Kolejowa",
+      "aliases": [
+        "kolejowa"
+      ],
+      "card": "Kolejowa leaves 3 Maja 250 m east of the Rynek, at the crossing with traffic lights, and runs 700 m south to the railway station. The driving school's office is on it. Behind the station is Składowa, with the old PKS depot and the practice yard.",
+      "sources": [
+        "town.md §3"
+      ],
+      "go": null
+    },
+    {
+      "id": "kolejowa_crossing",
+      "kind": "place",
+      "name": "The Kolejowa and 3 Maja crossing",
+      "aliases": [
+        "the kolejowa and 3 maja crossing",
+        "kolejowa crossing",
+        "the crossing"
+      ],
+      "card": "Traffic lights since 1998, with a separate phase for left turns from 3 Maja since 2015. One of two sets of lights in town; the other is a pedestrian crossing at the primary school.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "koscielna",
+      "kind": "place",
+      "name": "Kościelna",
+      "aliases": [
+        "kościelna",
+        "koscielna"
+      ],
+      "card": "Kościelna, along the church wall. Death notices go up on the board at the church gate and in the window of the funeral parlour on Kościelna. Stalls along Kościelna, the main Mass at 11:00.",
+      "sources": [
+        "town.md §5",
+        "town.md §8",
+        "town.md §10"
+      ],
+      "go": null
+    },
+    {
+      "id": "krystyna",
+      "kind": "person",
+      "name": "Krystyna Maciejewska",
+      "aliases": [
+        "krystyna maciejewska"
+      ],
+      "card": "Owns and cooks at Bar Pod Zegarem. Serves the regulars without asking what they want.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "kubacki",
+      "kind": "person",
+      "name": "Aspirant Tomasz Kubacki",
+      "aliases": [
+        "tomasz kubacki",
+        "aspirant tomasz kubacki"
+      ],
+      "card": "Traffic police in Sulmierz. Her pupil in 2006. Stands with the radar on Poznańska by the old Biedronka.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "kubiak",
+      "kind": "person",
+      "name": "Dr Marian Kubiak",
+      "aliases": [
+        "marian kubiak",
+        "dr marian kubiak"
+      ],
+      "card": "The only doctor in the powiat authorised to examine drivers. Tuesdays and Thursdays, 15:00 to 17:00, at the Medicus clinic. Tests eyesight with a chart he has had since the 1990s.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "lake",
+      "kind": "place",
+      "name": "The lake",
+      "aliases": [
+        "the lake",
+        "lake",
+        "jezioro sulmierskie"
+      ],
+      "card": "The lake (Jezioro Sulmierskie, 61 ha) is on the east edge. The Struga, a stream three metres wide, runs through the town into it. A town beach with a wooden pier, guarded in July and August. Anglers all year. No swimming pool in town; the nearest is in Mirogoszcz.",
+      "sources": [
+        "town.md §2",
+        "town.md §4"
+      ],
+      "go": {
+        "outdoor": true,
+        "hours": "always"
+      }
+    },
+    {
+      "id": "lesiak",
+      "kind": "person",
+      "name": "Andrzej Lesiak",
+      "aliases": [
+        "andrzej lesiak"
+      ],
+      "card": "Examiner at the WORD since 1995. Hums when the candidate is doing well. Carries a steel thermos; on a day without it he is short with everyone.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "leszek",
+      "kind": "person",
+      "name": "Leszek Urban",
+      "aliases": [
+        "leszek urban"
+      ],
+      "card": "The postman for the south-west quarter, on a moped. Reaches Lipowa about 11:30. Leaves a collection slip without ringing the bell.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "level_crossing",
+      "kind": "place",
+      "name": "The level crossing on Poznańska",
+      "aliases": [
+        "the level crossing",
+        "level crossing",
+        "the level crossing on poznańska",
+        "poznańska level crossing"
+      ],
+      "card": "Barriers, closed about eighteen times a day for up to four minutes.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "lewiatan",
+      "kind": "place",
+      "name": "Lewiatan",
+      "aliases": [
+        "lewiatan",
+        "the lewiatan"
+      ],
+      "card": "Corner of Lipowa and Ogrodowa, 300 m from number 14. Monday to Saturday 6:00 to 21:00, closed on Sundays. A parcel locker stands by its wall.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": {
+        "outdoor": false,
+        "hours": {
+          "mon": [
+            "06:00-21:00"
+          ],
+          "tue": [
+            "06:00-21:00"
+          ],
+          "wed": [
+            "06:00-21:00"
+          ],
+          "thu": [
+            "06:00-21:00"
+          ],
+          "fri": [
+            "06:00-21:00"
+          ],
+          "sat": [
+            "06:00-21:00"
+          ]
+        }
+      }
+    },
+    {
+      "id": "library",
+      "kind": "place",
+      "name": "Library",
+      "aliases": [
+        "library",
+        "the library"
+      ],
+      "card": "3 Maja 9, in the culture house (SOK). Monday, Wednesday and Friday 10:00 to 18:00; Tuesday and Thursday 8:00 to 15:00; Saturday 9:00 to 13:00. Two computers for readers, one hour at a time. Printing costs 0.50 zł a page. The SOK shows a film on Fridays and Saturdays at 18:00 (18 zł) and houses the seniors' club Złota Jesień.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "lipowa",
+      "kind": "place",
+      "name": "Lipowa",
+      "aliases": [
+        "lipowa",
+        "lipowa street"
+      ],
+      "card": "Twenty-two twin houses built by their owners between 1980 and 1988, flat roofs then, pitched roofs on most now. Speed bumps since 2019. Fibre internet since 2021. The allotments are behind it.",
+      "sources": [
+        "town.md §4",
+        "town.md §3"
+      ],
+      "go": null
+    },
+    {
+      "id": "marek",
+      "kind": "person",
+      "name": "Marek Gawlik",
+      "aliases": [
+        "marek gawlik"
+      ],
+      "card": "Lipowa 14. Setter at Szymczak's.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "market_ground",
+      "kind": "place",
+      "name": "The market ground",
+      "aliases": [
+        "the market ground",
+        "market ground",
+        "the market"
+      ],
+      "card": "Targowa, behind the fire station. Tuesday and Friday mornings Targowa and the streets around it are blocked by market vans until 13:00. The big market: growers, eggs, honey, clothes, Zenon Kaczmarek's stall.",
+      "sources": [
+        "town.md §4",
+        "town.md §5",
+        "town.md §10"
+      ],
+      "go": null
+    },
+    {
+      "id": "marta",
+      "kind": "person",
+      "name": "Marta Olszak",
+      "aliases": [
+        "marta olszak"
+      ],
+      "card": "Passed in 2017 at the first attempt. Has driven a DPD courier van around the town since 2021. Raises a hand from the wheel when she passes the L-car.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "mirogoszcz",
+      "kind": "town",
+      "name": "Mirogoszcz",
+      "aliases": [
+        "mirogoszcz"
+      ],
+      "card": "A city of 61,500 people, 34 km north-west of Sulmierz. Capital of its own voivodeship from 1975 to 1998, which left it a WORD, a large hospital, a court, a tax office and a bus station too big for it. People from Sulmierz go there for exams, births, the emergency department, the tax office, the cinema, the swimming pool and the DIY store.",
+      "sources": [
+        "town.md §7"
+      ],
+      "go": null
+    },
+    {
+      "id": "miroslawa",
+      "kind": "person",
+      "name": "Mirosława Lis",
+      "aliases": [
+        "mirosława lis",
+        "miroslawa lis"
+      ],
+      "card": "Lipowa 12. A carer in Germany, six weeks there and six at home. When she is home the bedding hangs from the upstairs window.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "mlynska",
+      "kind": "place",
+      "name": "Młyńska",
+      "aliases": [
+        "młyńska",
+        "mlynska"
+      ],
+      "card": "Młyńska, which drops at 8% to the bridge over the Struga, with a stop line at the bottom.",
+      "sources": [
+        "town.md §5"
+      ],
+      "go": null
+    },
+    {
+      "id": "natalia",
+      "kind": "person",
+      "name": "Natalia Michalak",
+      "aliases": [
+        "natalia michalak"
+      ],
+      "card": "Assistant at a hairdresser's on 3 Maja. Exam on Thursday 12 November at 11:00.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "office",
+      "kind": "place",
+      "name": "The school office",
+      "aliases": [
+        "the school office",
+        "school office"
+      ],
+      "card": "There are two instructors, two cars and one office on Kolejowa Street, near the railway station. The practice yard is the asphalt behind the old PKS bus depot. Theory lectures are on Mondays and Wednesdays, 17:00 to 19:15.",
+      "sources": [
+        "seed-person.md §3",
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "ogrodowa",
+      "kind": "place",
+      "name": "Ogrodowa",
+      "aliases": [
+        "ogrodowa"
+      ],
+      "card": "The grid of small streets around Ogrodowa and Lipowa. There are seven of them.",
+      "sources": [
+        "town.md §5",
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "oksana",
+      "kind": "person",
+      "name": "Oksana Kovalenko",
+      "aliases": [
+        "oksana kovalenko"
+      ],
+      "card": "From Vinnytsia, at Szymczak's since 2022, on the first shift. Lessons at 15:00. Her daughter, 11, waits in the office and does homework.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "oliwia",
+      "kind": "person",
+      "name": "Oliwia Zielińska",
+      "aliases": [
+        "oliwia zielińska",
+        "oliwia zielinska"
+      ],
+      "card": "Final year at the liceum. Her mother brings her and waits at the gate with the engine running.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "orlen",
+      "kind": "place",
+      "name": "Orlen",
+      "aliases": [
+        "orlen",
+        "the orlen"
+      ],
+      "card": "Mirogoska 60, 400 m past the roundabout. Open all day and night. It was a CPN station until 1999. Before that, seven years at the till of the petrol station on the Mirogoszcz road (it was CPN when you started and Orlen when you left).",
+      "sources": [
+        "town.md §4",
+        "seed-person.md §3"
+      ],
+      "go": {
+        "outdoor": false,
+        "hours": {
+          "mon": [
+            "00:00-23:59"
+          ],
+          "tue": [
+            "00:00-23:59"
+          ],
+          "wed": [
+            "00:00-23:59"
+          ],
+          "thu": [
+            "00:00-23:59"
+          ],
+          "fri": [
+            "00:00-23:59"
+          ],
+          "sat": [
+            "00:00-23:59"
+          ],
+          "sun": [
+            "00:00-23:59"
+          ]
+        }
+      }
+    },
+    {
+      "id": "osiedle",
+      "kind": "place",
+      "name": "Osiedle Tysiąclecia",
+      "aliases": [
+        "osiedle tysiąclecia",
+        "the estate",
+        "osiedle"
+      ],
+      "card": "Nine four-storey blocks built between 1968 and 1984, no lifts, about 1,900 people, most of them over 60. Halina Sowa lives in block 6, flat 14, second floor. It is 1.9 km from Lipowa 14.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "osk_wiraz",
+      "kind": "place",
+      "name": "OSK Wiraż",
+      "aliases": [
+        "osk wiraż",
+        "osk wiraz",
+        "wiraż",
+        "wiraz"
+      ],
+      "card": "Kolejowa 17, ground floor, formerly a shoe repairer's. Office open Monday to Friday 9:00 to 17:00. The back room has twelve chairs, a projector and a table with a model of a junction. Theory lectures are on Mondays and Wednesdays, 17:00 to 19:15.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "parish_church",
+      "kind": "place",
+      "name": "The parish church",
+      "aliases": [
+        "the parish church",
+        "parish church",
+        "st nicholas"
+      ],
+      "card": "Kościelna 1, just off the Rynek. Brick, rebuilt in 1867. Weekday Masses are at 7:00 and 18:00. Masses at 7:30, 9:30, 11:00 and 18:00; 8:30 at the filial church.",
+      "sources": [
+        "town.md §4",
+        "town.md §10"
+      ],
+      "go": {
+        "outdoor": false,
+        "hours": {
+          "mon": [
+            "06:45-07:45",
+            "17:45-19:00"
+          ],
+          "tue": [
+            "06:45-07:45",
+            "17:45-19:00"
+          ],
+          "wed": [
+            "06:45-07:45",
+            "17:45-19:00"
+          ],
+          "thu": [
+            "06:45-07:45",
+            "17:45-19:00"
+          ],
+          "fri": [
+            "06:45-07:45",
+            "17:45-19:00"
+          ],
+          "sat": [
+            "06:45-07:45",
+            "17:45-19:00"
+          ],
+          "sun": [
+            "07:15-08:30",
+            "09:15-10:30",
+            "10:45-12:00",
+            "17:45-19:00"
+          ]
+        }
+      }
+    },
+    {
+      "id": "patrycja",
+      "kind": "person",
+      "name": "Patrycja Szulc",
+      "aliases": [
+        "patrycja szulc"
+      ],
+      "card": "Keeps the school's accounts on Mondays and Thursdays and has her own bookkeeping office on 3 Maja. Has done the school's books since 2014. Knows what everyone in town earns and says nothing. Eats lunch standing up.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "patryk",
+      "kind": "person",
+      "name": "Patryk Nowicki",
+      "aliases": [
+        "patryk nowicki"
+      ],
+      "card": "The second instructor, hired in 2024, drives the i20. Lives with his parents in a village 6 km out. His pupils book through Instagram, and he films them when they pass. Leaves the seat all the way back. Drinks energy drinks from the can.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "pawel_jankowiak",
+      "kind": "person",
+      "name": "Paweł Jankowiak",
+      "aliases": [
+        "paweł jankowiak",
+        "pawel jankowiak"
+      ],
+      "card": "The mayor, in his second term. Posts on Facebook at 6:00 every morning. The repaved Rynek is his.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "pharmacy_pod_orlem",
+      "kind": "place",
+      "name": "Pharmacy Pod Orłem",
+      "aliases": [
+        "pharmacy pod orłem",
+        "pharmacy pod orlem",
+        "the pharmacy",
+        "pod orłem"
+      ],
+      "card": "Rynek 9. Monday to Friday 8:00 to 19:00, Saturday 8:00 to 14:00.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "pko_bank",
+      "kind": "place",
+      "name": "PKO bank",
+      "aliases": [
+        "pko bank",
+        "the pko bank",
+        "pko"
+      ],
+      "card": "Rynek 3. Monday to Friday 9:00 to 16:30. One cash machine outside. On the 10th there is a queue at it.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "pks_yard",
+      "kind": "place",
+      "name": "The practice yard",
+      "aliases": [
+        "the practice yard",
+        "practice yard",
+        "the yard",
+        "pks yard"
+      ],
+      "card": "Składowa 3. The bus company went bankrupt in 2014. The hall is a pallet store now. The yard behind it is 60 m by 35 m of asphalt, which the driving school has rented since 1996, first from PKS and now from the town (800 zł a month). It has the arc lane painted in white, a row of cones, and a concrete ramp for hill starts in the north corner. The lines are repainted every April.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "pod_debem",
+      "kind": "place",
+      "name": "Zajazd Pod Dębem",
+      "aliases": [
+        "zajazd pod dębem",
+        "pod dębem",
+        "pod debem",
+        "the zajazd"
+      ],
+      "card": "On the Poznań road 2 km past the roundabout. Weddings, first-communion dinners, funeral meals, round birthdays. A hall for 140.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "post_office",
+      "kind": "place",
+      "name": "Post office",
+      "aliases": [
+        "post office",
+        "the post office"
+      ],
+      "card": "3 Maja 4. Monday to Friday 8:00 to 18:00, Saturday 8:00 to 13:00. A stamp for an ordinary letter is 4.90 zł.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "poznanska",
+      "kind": "place",
+      "name": "Poznańska",
+      "aliases": [
+        "poznańska",
+        "poznanska"
+      ],
+      "card": "East along 3 Maja the street becomes Poznańska: the level crossing, the Biedronka, the old Sulmtex plant on Fabryczna, then the Szymczak roundabout where the bypass begins and the Poznań road leaves. At 6:00, 14:00 and 22:00 the shift changes at Szymczak. For ten minutes the roundabout and Poznańska are full.",
+      "sources": [
+        "town.md §3",
+        "town.md §5"
+      ],
+      "go": null
+    },
+    {
+      "id": "primary_school",
+      "kind": "place",
+      "name": "Primary School no. 1",
+      "aliases": [
+        "primary school no. 1",
+        "primary school",
+        "the primary school"
+      ],
+      "card": "Szkolna 2. The old hall with the wall bars is still the gym.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "railway_station",
+      "kind": "place",
+      "name": "Railway station",
+      "aliases": [
+        "railway station",
+        "the railway station",
+        "the station"
+      ],
+      "card": "Kolejowa 41. Red brick. The waiting room is open 5:00 to 21:00. The Mirogoszcz minibus leaves from the bay in front.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": {
+        "outdoor": false,
+        "hours": {
+          "sun": [
+            "05:00-21:00"
+          ],
+          "mon": [
+            "05:00-21:00"
+          ],
+          "tue": [
+            "05:00-21:00"
+          ],
+          "wed": [
+            "05:00-21:00"
+          ],
+          "thu": [
+            "05:00-21:00"
+          ],
+          "fri": [
+            "05:00-21:00"
+          ],
+          "sat": [
+            "05:00-21:00"
+          ]
+        }
+      }
+    },
+    {
+      "id": "renata",
+      "kind": "person",
+      "name": "Renata Wrona",
+      "aliases": [
+        "renata wrona"
+      ],
+      "card": "A ward clerk at the hospital. Mother of Kacper Wrona (2000 to 2019). Every Saturday morning she changes the candles at the cross on the Dąbrówka bend and then at the grave in section F. Shops at the Lewiatan on Lipowa. Her husband left for the Netherlands in 2020.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "retail_park",
+      "kind": "place",
+      "name": "The retail park",
+      "aliases": [
+        "the retail park",
+        "retail park"
+      ],
+      "card": "At the Szymczak roundabout, opened 2021: Rossmann, Pepco, Action, Sinsay. Monday to Saturday 9:00 to 20:00.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": {
+        "outdoor": false,
+        "hours": {
+          "mon": [
+            "09:00-20:00"
+          ],
+          "tue": [
+            "09:00-20:00"
+          ],
+          "wed": [
+            "09:00-20:00"
+          ],
+          "thu": [
+            "09:00-20:00"
+          ],
+          "fri": [
+            "09:00-20:00"
+          ],
+          "sat": [
+            "09:00-20:00"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rynek",
+      "kind": "place",
+      "name": "The Rynek",
+      "aliases": [
+        "rynek",
+        "the rynek",
+        "the square"
+      ],
+      "card": "A rectangle, repaved in 2012 with European money: concrete setts, eleven benches, a fountain that runs from May to September. The old lime trees were cut for it and people still bring that up every July. Parking is free and there are 38 places.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": {
+        "outdoor": true,
+        "hours": "always"
+      }
+    },
+    {
+      "id": "rysiek",
+      "kind": "person",
+      "name": "Ryszard Kołodziej",
+      "aliases": [
+        "ryszard kołodziej",
+        "ryszard kolodziej"
+      ],
+      "card": "Lipowa 14, the right half.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "school_complex",
+      "kind": "place",
+      "name": "The school complex",
+      "aliases": [
+        "the school complex",
+        "school complex"
+      ],
+      "card": "Szkolna 5: a liceum and a technikum (mechanics, logistics, hairdressing), 410 pupils. In 2000 the first year had five classes; this year it has two.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "sloneczna",
+      "kind": "place",
+      "name": "Słoneczna",
+      "aliases": [
+        "słoneczna",
+        "sloneczna"
+      ],
+      "card": "A house on Słoneczna.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "stadium",
+      "kind": "place",
+      "name": "The stadium",
+      "aliases": [
+        "the stadium",
+        "stadium"
+      ],
+      "card": "Sportowa. MKS Sulmia plays in the regional league, at home on alternate Saturdays at 14:00 until mid-November. Football at 14:00 in season.",
+      "sources": [
+        "town.md §4",
+        "town.md §10"
+      ],
+      "go": {
+        "outdoor": true,
+        "hours": "always"
+      }
+    },
+    {
+      "id": "stanislaw",
+      "kind": "person",
+      "name": "Father Stanisław Wojtkowiak",
+      "aliases": [
+        "stanisław wojtkowiak",
+        "stanislaw wojtkowiak"
+      ],
+      "card": "Parish priest since 2009. Reads out the total of last Sunday's collection before the notices.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "starostwo",
+      "kind": "place",
+      "name": "Starostwo",
+      "aliases": [
+        "starostwo",
+        "the starostwo"
+      ],
+      "card": "3 Maja 21. Monday 8:00 to 16:30, Tuesday to Friday 7:30 to 15:30. The transport department is on the ground floor; window 3 issues the candidate profile (PKK) that every pupil needs before the first lesson, and later the licence itself (100 zł).",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "sulmierz",
+      "kind": "town",
+      "name": "Sulmierz",
+      "aliases": [
+        "sulmierz"
+      ],
+      "card": "A town in northern Wielkopolska and the seat of the smallest powiat in the voivodeship. 9,380 people live in the town and 15,100 in the gmina. In 1995 the town had 11,900. First written down in 1296, town rights in 1378.",
+      "sources": [
+        "town.md §2"
+      ],
+      "go": null
+    },
+    {
+      "id": "sulmtex",
+      "kind": "place",
+      "name": "Sulmtex",
+      "aliases": [
+        "sulmtex",
+        "the sulmtex plant"
+      ],
+      "card": "Fabryczna 8. See section 6. What stands: the main sewing hall, the office wing and the chimney, which carries three mobile-phone masts. In the hall: a second-hand clothes shop that sells by weight (delivery on Monday, 69 zł a kilo that day, falling each day to 15 zł on Saturday) and the tyre shop Wulkan. Upstairs in the office wing: a gym.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "sybirakow_roundabout",
+      "kind": "place",
+      "name": "The Sybiraków roundabout",
+      "aliases": [
+        "the sybiraków roundabout",
+        "sybiraków roundabout",
+        "sybirakow roundabout",
+        "sybiraków",
+        "sybirakow",
+        "the big roundabout"
+      ],
+      "card": "Two lanes, five exits, beside the hospital. City buses stop in a bay 30 m after the hospital exit and pull out without waiting. In Sulmierz people call it \"the big roundabout in Mirogoszcz\"; instructors say \"Sybiraków\".",
+      "sources": [
+        "town.md §7"
+      ],
+      "go": null
+    },
+    {
+      "id": "szkolna",
+      "kind": "place",
+      "name": "Szkolna",
+      "aliases": [
+        "szkolna"
+      ],
+      "card": "Szkolna 5: a liceum and a technikum (mechanics, logistics, hairdressing), 410 pupils. Szkolna 2. The old hall with the wall bars is still the gym. At 7:45 and 14:30 Szkolna is full of parents' cars.",
+      "sources": [
+        "town.md §4",
+        "town.md §5"
+      ],
+      "go": null
+    },
+    {
+      "id": "szymon",
+      "kind": "person",
+      "name": "Szymon Pawlak",
+      "aliases": [
+        "szymon pawlak"
+      ],
+      "card": "Technikum, mechanics. Exam on Thursday 12 November at 9:20.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "targowa",
+      "kind": "place",
+      "name": "Targowa",
+      "aliases": [
+        "targowa"
+      ],
+      "card": "Targowa, behind the fire station. Tuesday and Friday mornings Targowa and the streets around it are blocked by market vans until 13:00.",
+      "sources": [
+        "town.md §4",
+        "town.md §5"
+      ],
+      "go": null
+    },
+    {
+      "id": "teresa",
+      "kind": "person",
+      "name": "Teresa Bąk",
+      "aliases": [
+        "teresa bąk",
+        "teresa bak"
+      ],
+      "card": "A house at Ogrodowa 5. Member of the seniors' club. Her sister lives in Nowa Wieś, 40 km away.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "three_maja",
+      "kind": "place",
+      "name": "3 Maja",
+      "aliases": [
+        "3 maja",
+        "three maja"
+      ],
+      "card": "3 Maja runs east to west along its south side and was the main road through town before the bypass.",
+      "sources": [
+        "town.md §3",
+        "town.md §5"
+      ],
+      "go": null
+    },
+    {
+      "id": "tomasz_sowa",
+      "kind": "person",
+      "name": "Tomasz Sowa",
+      "aliases": [
+        "tomasz sowa"
+      ],
+      "card": "Ålesund, Norway, since 2008; a carpenter. Calls at Christmas. Sends their mother a parcel with brown cheese that she does not eat.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "town_hall",
+      "kind": "place",
+      "name": "Town hall",
+      "aliases": [
+        "town hall",
+        "the town hall"
+      ],
+      "card": "Rynek 1. Red brick, 1893. Open Monday 8:00 to 16:30, Tuesday to Friday 7:30 to 15:30.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": null
+    },
+    {
+      "id": "weronika",
+      "kind": "person",
+      "name": "Weronika Gawlik",
+      "aliases": [
+        "weronika gawlik"
+      ],
+      "card": "Poznań, a shared flat in Wilda.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "wiktor",
+      "kind": "person",
+      "name": "Wiktor Maćkowiak",
+      "aliases": [
+        "wiktor maćkowiak",
+        "wiktor mackowiak"
+      ],
+      "card": "A farmer's son from Dąbrówka, at the technikum. Turns 18 on 3 December. Has driven a tractor since he was ten: one hand on the wheel, no belt until told.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "word",
+      "kind": "place",
+      "name": "The WORD in Mirogoszcz",
+      "aliases": [
+        "the word",
+        "word",
+        "the word in mirogoszcz"
+      ],
+      "card": "Przemysłowa 12. Exams Monday to Friday from 7:00 to 15:30, and on some Saturdays. Fourteen examiners. The cars are white Hyundai i20s. The manoeuvre yard is behind a wire fence along the car park. The result is given in the car.",
+      "sources": [
+        "town.md §7"
+      ],
+      "go": null
+    },
+    {
+      "id": "word_carpark",
+      "kind": "place",
+      "name": "The WORD car park",
+      "aliases": [
+        "the word car park",
+        "word car park"
+      ],
+      "card": "The car park for driving-school cars has 40 places and is full by 7:30. A coffee machine in the hall (4 zł). A kiosk by the gate sells zapiekanki (12 zł) and crossword magazines. Instructors stand at the fence and watch the yard part. When the car leaves through the gate there is nothing more to see for forty minutes.",
+      "sources": [
+        "town.md §7"
+      ],
+      "go": null
+    },
+    {
+      "id": "zabka",
+      "kind": "place",
+      "name": "Żabka",
+      "aliases": [
+        "żabka",
+        "zabka"
+      ],
+      "card": "Rynek 15. Every day 6:00 to 23:00, Sundays included.",
+      "sources": [
+        "town.md §4"
+      ],
+      "go": {
+        "outdoor": false,
+        "hours": {
+          "mon": [
+            "06:00-23:00"
+          ],
+          "tue": [
+            "06:00-23:00"
+          ],
+          "wed": [
+            "06:00-23:00"
+          ],
+          "thu": [
+            "06:00-23:00"
+          ],
+          "fri": [
+            "06:00-23:00"
+          ],
+          "sat": [
+            "06:00-23:00"
+          ],
+          "sun": [
+            "06:00-23:00"
+          ]
+        }
+      }
+    },
+    {
+      "id": "zbigniew",
+      "kind": "person",
+      "name": "Zbigniew Marczak",
+      "aliases": [
+        "zbigniew marczak"
+      ],
+      "card": "A house on Słoneczna. She answers the school's phone in the evenings.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "zenon",
+      "kind": "person",
+      "name": "Zenon Kaczmarek",
+      "aliases": [
+        "zenon kaczmarek"
+      ],
+      "card": "Friday stall at the market: haberdashery, needles, bobbins, drive belts for sewing machines (40 zł). Was a storeman at Sulmtex.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    },
+    {
+      "id": "zofia_grzelak",
+      "kind": "person",
+      "name": "Zofia Grzelak",
+      "aliases": [
+        "zofia grzelak"
+      ],
+      "card": "Zofia Grzelak, 84, who was a forewoman at Sulmtex from 1962 to 1996.",
+      "sources": [
+        "town.md §9"
+      ],
+      "go": null
+    }
+  ]
+}

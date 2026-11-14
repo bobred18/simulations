@@ -44,21 +44,57 @@ START_FILES: dict[str, str] = {
     "notebook-hours.md": "The 212 lessons of the good hour and the bad hour.",
 }
 
+# The fixture fallback: a world without world/projects.json still gives the
+# day-0 snapshot the four project ids, with no hidden truth to run.  The real
+# records come from world/projects.json (B4c choice 4).
 PROJECTS: dict[str, dict[str, Any]] = {
     "overlock": {
         "title": "The overlock",
         "file": "overlock.md",
         "deadline": "2026-12-01",
+        "offer_line": "the overlock on the bench, the cover off",
+        "situation": "The overlock is on the bench with the cover off.",
+        "causes": [],
+        "marks": {},
+        "actions": [],
+        "observe": {},
+        "paid_zl": None,
     },
-    "queue": {
-        "title": "The queue machines",
+    "jadzia_lucznik": {
+        "title": "Mrs Jadzia's Łucznik",
+        "file": "queue.md",
+        "deadline": "2026-11-20",
+        "offer_line": "Mrs Jadzia's Łucznik on the bench",
+        "situation": "Mrs Jadzia's Łucznik is on the bench.",
+        "causes": [],
+        "marks": {},
+        "actions": [],
+        "observe": {},
+        "paid_zl": 120,
+    },
+    "singer_treadle": {
+        "title": "The treadle Singer",
         "file": "queue.md",
         "deadline": None,
+        "offer_line": "the treadle Singer under its sheet",
+        "situation": "The treadle Singer is under a sheet in the garage.",
+        "causes": [],
+        "marks": {},
+        "actions": [],
+        "observe": {},
+        "paid_zl": 120,
     },
     "notebook-hours": {
         "title": "The notebook hours",
         "file": "notebook-hours.md",
         "deadline": None,
+        "offer_line": "the notebook on the kitchen table, the page open",
+        "situation": "",
+        "causes": [],
+        "marks": {},
+        "actions": [],
+        "observe": {},
+        "paid_zl": None,
     },
 }
 
@@ -225,20 +261,10 @@ def _pupils(world: Any) -> dict[str, dict[str, Any]]:
     return pupils
 
 
-def _project(project_id: str) -> dict[str, Any]:
-    spec = PROJECTS[project_id]
-    return schema.new(
-        "ProjectRecord",
-        id=project_id,
-        title=spec["title"],
-        file=spec["file"],
-        status="open",
-        causes=[],
-        actions=[],
-        observe="",
-        tries=[],
-        deadline=spec["deadline"],
-    )
+def _project(project_id: str, spec: Mapping[str, Any]) -> dict[str, Any]:
+    from sim.world import projects as projects_module
+
+    return projects_module.initial_record(project_id, spec)
 
 
 def _relationships(world: Any) -> dict[str, dict[str, Any]]:
@@ -368,7 +394,10 @@ def initial_state(world: Any, versions: Mapping[str, Any] | Any) -> dict[str, An
         person=person,
         others=_others(world),
         pupils=_pupils(world),
-        projects={project_id: _project(project_id) for project_id in PROJECTS},
+        projects={
+            project_id: _project(project_id, spec)
+            for project_id, spec in world.projects.items()
+        },
         consequences=[],
         deck_use={},
         scheduled=[],

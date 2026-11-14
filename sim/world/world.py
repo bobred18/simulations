@@ -13,6 +13,8 @@ from sim.core import run, schema
 from sim.day import stub_templates, templates
 from sim.world import day0
 from sim.world import deck as deck_module
+from sim.world import index as index_module
+from sim.world import projects as projects_module
 from sim.world import triggers as triggers_module
 
 # Every purpose the code calls.  A real world/prompts.json must hold them all
@@ -30,10 +32,13 @@ CALLED_PURPOSES = (
     "referee.social",
     "referee.free",
     "referee.verdict",
+    "referee.project",
     "fragmenter",
     "dream.strip",
     "dream.recombine",
     "others.advance",
+    "world.fact",
+    "world.render",
 )
 
 # ``fx_overlock_buyer`` names Mrs Fabiś, who has no OtherFile, pupil record or
@@ -93,7 +98,9 @@ class World:
                  noise: list[str] | None = None,
                  arrival_pupils: list[dict[str, Any]] | None = None,
                  known_people: set[str] | None = None,
-                 triggers: dict[str, dict[str, list[dict[str, Any]]]] | None = None):
+                 triggers: dict[str, dict[str, list[dict[str, Any]]]] | None = None,
+                 index: dict[str, dict[str, Any]] | None = None,
+                 projects: dict[str, dict[str, Any]] | None = None):
         self.run_dir = Path(run_dir)
         self.run_record = run_record
         self.root_seed = str(run_record["root_seed"])
@@ -125,6 +132,10 @@ class World:
         self.letters = letters
         self.seed_memories = list(seed_memories or [])
         self.noise = list(noise or [])
+        # The town index and the projects' hidden truth.  A fixture world
+        # without the files gets an empty index and the four fallback projects.
+        self.index = dict(index or {})
+        self.projects = dict(projects) if projects is not None else dict(day0.PROJECTS)
 
     # -- loading ---------------------------------------------------------
     @classmethod
@@ -237,13 +248,23 @@ class World:
                 if line.strip()
             ]
 
+        index: dict[str, dict[str, Any]] = {}
+        index_path = world_dir / "index.json"
+        if index_path.is_file():
+            index = index_module.load_index(index_path)
+
+        projects = dict(day0.PROJECTS)
+        projects_path = world_dir / "projects.json"
+        if projects_path.is_file():
+            projects = projects_module.load_projects(projects_path)
+
         world = cls(root, run_record=run_record, config=config,
                     config_hash=config_hash, calendar=calendar,
                     timetable=timetable, pupils=pupils, feelings=feelings,
                     deck=deck, people=people, prompts=prompts, letters=letters,
                     seed_memories=seed_memories, noise=noise,
                     arrival_pupils=arrival_pupils, known_people=known_people,
-                    triggers=triggers_table)
+                    triggers=triggers_table, index=index, projects=projects)
         errors = deck_module.validate_cards(deck, world)
         if errors:
             raise deck_module.DeckError(errors)

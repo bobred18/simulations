@@ -2,15 +2,31 @@
 
 from __future__ import annotations
 
+import re
 from datetime import date as date_type, timedelta
 from typing import Any, Mapping, Sequence
 
 from sim.core import schema
 from sim.core.ops import StateRecorder
 from sim.day import effects, parse, referee, slots
+from sim.world import index as index_module
+from sim.world import projects as projects_module
 from sim.world import secrets as secrets_module
 from sim.world import select, triggers
 from sim.world.world import Draws
+
+RENDER_REASK = "Describe it again with no word for a feeling."
+
+
+def feeling_hits(text: str, feelings: set[str]) -> list[str]:
+    """Whole words of ``feelings.txt`` in ``text`` (I14's scan shape)."""
+    hits: list[str] = []
+    lowered = str(text or "")
+    for word in feelings:
+        if re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", lowered,
+                     re.IGNORECASE):
+            hits.append(word)
+    return sorted(hits)
 
 CLOCKS = {
     "wake": "06:40",
@@ -49,6 +65,7 @@ class DayRun:
         self.texts: list[dict[str, Any]] = []
         self.shown: set[str] = set()
         self.withdrew = False
+        self.went_out = False
         self.draws = Draws(world.root_seed, world.salt(fork_id), log, day)
         self.applied_cards: set[str] = set()
         self.applied_options: set[str] = set()
@@ -138,8 +155,9 @@ class DayRun:
     def _people_slot(self) -> str:
         return ""
 
-    def _places_slot(self) -> str:
-        return ""
+    def _places_slot(self, names: Sequence[Any] | None = None,
+                     limit: int = 2) -> str:
+        return slots.places(self.world, names or [], limit=limit)
 
     def _recall(self, beat: str, step: int = 0,
                 situation: Mapping[str, Any] | None = None) -> str:
@@ -372,7 +390,7 @@ class DayRun:
         extra = {
             "today": today,
             "consequences": slots.consequences(self.state, self.day),
-            "places": self._places_slot(),
+            "places": self._places_slot(situation["places"], 2),
             "pupils": slots.pupils(self.state, self.world, block, self.day),
             "people": self._people_slot(),
             "event": self._cards_text(cards),
@@ -451,7 +469,7 @@ class DayRun:
             "event": event_text,
             "people": slots.people(self.state, self.world, card.get("people"),
                                    plan=self.plan, day=self.day),
-            "places": self._places_slot(),
+            "places": self._places_slot(situation["places"], 2),
             "recall": self._recall("event", 0, situation),
             "earlier_today": slots.earlier_today(self.outputs),
         }
@@ -674,7 +692,8 @@ class DayRun:
             "today": slots.today(self.state, self.plan, self.world, CLOCKS["social"]),
             "people": slots.people(self.state, self.world, [other_id],
                                    plan=self.plan, day=self.day),
-            "places": self._places_slot(),
+            "places": self._places_slot(
+                [social["where"]] if social.get("where") else [], 1),
             "event": self._cards_text(self.current_social_cards),
             "recall": recall_text,
             "earlier_today": slots.earlier_today(self.outputs),
@@ -796,10 +815,115 @@ class DayRun:
             rec = self.rec("free", step)
             rec.add("/person/mood/energy", -energy_cost, "formula:energy_per_step",
                     lo=0.0, hi=1.0)
-            answer_text = room_answer(action, self.state, self.plan, self.world)
+            answer_text = self._step_answer(action, step, fields.get("prose", ""))
             previous_action = action
             if action == "bed":
                 break
+
+    def _step_answer(self, action: str | None, step: int, prose: str) -> str:
+        """The world's answer for the next free-time step."""
+        if action and action.startswith("project:"):
+            return self._project_step(action.split(":", 1)[1], step, prose)
+        if action and action.startswith("go:"):
+            answer = self._go_step(action.split(":", 1)[1], step)
+            if answer:
+                # After the step that goes out she is home again: the next
+                # step's offers are the room's (contracts 4.5).
+                self.went_out = True
+            return answer
+        return room_answer(action, self.state, self.plan, self.world)
+
+    def _project_step(self, project_id: str, step: int, prose: str) -> str:
+        spec = self.world.projects.get(project_id)
+        record = self.state.get("projects", {}).get(project_id)
+        if not isinstance(spec, dict) or not isinstance(record, dict):
+            return ""
+        if record.get("status") != "open":
+            return ""
+        actions = spec.get("actions") or []
+        if not actions:
+            # The notebook hours: her text goes to the file, no referee call.
+            return ""
+        options = [(str(action["id"]), str(action["label"]))
+                   for action in actions]
+        chosen = referee.call_project(
+            self.port, self.log, self.world,
+            fork_id=self.fork_id, day=self.day, beat="free", step=step,
+            situation=str(spec.get("situation", "")), her_text=prose,
+            options=options, call_step=1000 + step,
+        )
+        by_id = {str(action["id"]): action for action in actions}
+        recorder = self.rec("free", step)
+        lines: list[str] = []
+        for action_id in chosen:
+            action = by_id.get(action_id)
+            if action is None:
+                continue
+            alternative = projects_module.alternatives_met(
+                action, self.state, self.world, project_id, self.day,
+                draws=self.draws)
+            if alternative is None:
+                result = str(action.get("unmet", ""))
+            else:
+                result = projects_module.apply_action(
+                    self.state, self.world, self.draws, recorder, project_id,
+                    action, alternative, self.day, step)
+            projects_module.append_try(recorder, project_id, self.day,
+                                       action_id, result)
+            if result:
+                lines.append(result)
+            if projects_module.is_solved(record):
+                lines.extend(projects_module.solve(
+                    self.state, recorder, project_id, spec))
+                break
+        if not lines:
+            return projects_module.DEFAULT_ANSWER
+        return " ".join(lines)
+
+    def _variation_text(self, place_id: str, step: int) -> str:
+        for card_id in self.plan.get("variations", []):
+            card = self.world.deck_by_id.get(card_id)
+            if card is None:
+                continue
+            if place_id in (card.get("places") or []):
+                self._bump_use(card, "free", step)
+                return str(card.get("text", ""))
+        return ""
+
+    def _go_step(self, place_id: str, step: int) -> str:
+        entry = (self.world.index or {}).get(place_id)
+        if not isinstance(entry, dict):
+            return ""
+        variation = self._variation_text(place_id, step)
+        clock = _clock_add(CLOCKS["free"], 30 * (step - 1))
+        weather_line = str((self.plan.get("weather") or {}).get("line", ""))
+        messages = self.world.render_prompt("world.render", {
+            "place_card": str(entry.get("card", "")),
+            "variation_card": variation,
+            "weather": weather_line,
+            "time": clock,
+        })
+        call_step = 1000 + step
+        call_id = f"{self.fork_id}/{self.day:02d}/free/{call_step}/0"
+        answer = self.port.complete(call_id, "world.render", messages)
+        hits = feeling_hits(answer, self.world.feelings)
+        if hits:
+            try:
+                reask = self.world.line("reask", "render")
+            except (KeyError, TypeError):
+                reask = RENDER_REASK
+            retry_messages = list(messages) + [
+                {"role": "user", "content": reask or RENDER_REASK},
+            ]
+            retry_id = f"{self.fork_id}/{self.day:02d}/free/{call_step}/1"
+            answer = self.port.complete(retry_id, "world.render", retry_messages)
+            if feeling_hits(answer, self.world.feelings):
+                self.note("free", step, {
+                    "what": "render_fallback",
+                    "place": place_id,
+                })
+                answer = str(entry.get("card", ""))
+        return answer
 
     def _offers(self, step: int) -> list[dict[str, str]]:
         suppressed = set(self.plan.get("suppressed_offers", []))
@@ -818,17 +942,27 @@ class DayRun:
             project = self.state["projects"][project_id]
             if project.get("status") != "open":
                 continue
-            if project_id == "overlock":
-                line = "the overlock on the bench, the cover off"
-            else:
-                line = f"{project.get('title', project_id)} on the bench"
-            offers.append({"key": f"project:{project_id}", "line": line})
+            spec = self.world.projects.get(project_id) or {}
+            line = spec.get("offer_line") or (
+                f"{project.get('title', project_id)} on the bench")
+            offers.append({"key": f"project:{project_id}", "line": str(line)})
         items = [
             str(item).lower().replace("-", " ")
             for item in self.plan.get("weather", {}).get("items", [])
         ]
         if any("ski jumping" in item for item in items):
             offers.append({"key": "tv", "line": "the television, the ski jumping on"})
+        # Going out (contracts 4.5): the places open at this step's clock, at
+        # most four, by id order; outdoor places only in dry weather.
+        clock = _clock_add(CLOCKS["free"], 30 * (step - 1))
+        entries = [] if self.went_out else index_module.go_offers(
+            self.world.index, self.plan.get("weekday", ""), clock,
+            self.plan.get("weather") or {}, limit=4)
+        for entry in entries:
+            offers.append({
+                "key": f"go:{entry['id']}",
+                "line": index_module.go_line(entry),
+            })
         # `computer` is omitted until B5.
         offers.append({"key": "bed", "line": "it is late enough"})
         if self.withdrew:
@@ -954,7 +1088,8 @@ def room_answer(action: str | None, state: Any, plan: Mapping[str, Any],
         return f"From the window: {weather} The street is empty."
     if action in ("notes", "bed"):
         return ""
-    # B5: radio, shelf, project, go, tv and computer answers.
+    # Projects and going out are answered by DayRun._step_answer (B4c).
+    # B5: radio, shelf, tv and computer answers.
     return ""
 
 

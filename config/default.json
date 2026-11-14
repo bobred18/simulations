@@ -430,6 +430,14 @@
     "others.advance": {
       "model": "deepseek-flash",
       "params": {"temperature": 0.7, "max_tokens": 80, "thinking": {"type": "disabled"}}
+    },
+    "world.fact": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 0.0, "max_tokens": 80, "thinking": {"type": "disabled"}}
+    },
+    "world.render": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 0.7, "max_tokens": 240, "thinking": {"type": "disabled"}}
     }
   }
 }

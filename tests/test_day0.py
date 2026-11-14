@@ -56,10 +56,12 @@ class Day0Tests(unittest.TestCase):
             {"overlock.md", "queue.md", "notebook-hours.md"},
         )
         self.assertEqual(set(self.state["projects"]),
-                         {"overlock", "queue", "notebook-hours"})
+                         {"overlock", "jadzia_lucznik", "singer_treadle",
+                          "notebook-hours"})
         for project in self.state["projects"].values():
             self.assertEqual(project["status"], "open")
             self.assertEqual(project["causes"], [])
+            self.assertEqual(project["marks"], {})
 
     def test_pupils_and_hours(self) -> None:
         self.assertEqual(len(self.state["pupils"]), 9)

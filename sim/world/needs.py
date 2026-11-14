@@ -56,6 +56,7 @@ class NeedsContext:
     log: Any = None
     beat: str = "plan"
     step: int = 0
+    project_id: str = ""
 
 
 def _error(text: str, detail: str) -> NeedsError:
@@ -212,6 +213,12 @@ def _parse_string(text: str) -> Pred:
                             "op": match.group(3), "value": float(match.group(4))},
                     False, text)
 
+    if text.startswith("mark:"):
+        name = text[5:].strip()
+        if not name:
+            raise NeedsError("empty mark name")
+        return Pred("mark", {"name": name}, False, text)
+
     if text.startswith("last_night:"):
         name = text[11:].strip()
         if not name:
@@ -312,6 +319,12 @@ def _holds_one(pred: Pred, ctx: NeedsContext) -> bool:
             ">": value > target,
             "<": value < target,
         }[op]
+    if pred.op == "mark":
+        record = state.get("projects", {}).get(ctx.project_id)
+        if not isinstance(record, dict):
+            return False
+        value = (record.get("marks") or {}).get(args["name"], 0)
+        return isinstance(value, int) and value > 0
     if pred.op == "last_night":
         return bool(state["person"]["flags"].get(args["name"]))
     if pred.op == "marek_shift":

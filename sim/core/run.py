@@ -21,6 +21,7 @@ EXPECTED_WORLD_FILES = (
     "letters/day-06.md",
     "letters/day-20.md",
     "noise.txt",
+    "projects.json",
     "prompts.json",
     "pupils.json",
     "radio.jsonl",

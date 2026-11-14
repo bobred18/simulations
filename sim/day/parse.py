@@ -25,6 +25,8 @@ REFEREE_SOCIAL_RE = re.compile(
     r"^\s*([a-z_]+(?::[a-z0-9_.]+)?)(\s*,\s*[a-z_]+(?::[a-z0-9_.]+)?)*\s*$"
 )
 REFEREE_VERDICT_RE = re.compile(r"^\s*(first|second|third_or_later|never|none)\s*$")
+REFEREE_PROJECT_RE = re.compile(
+    r"^\s*([a-z0-9_]+)(?:\s*,\s*([a-z0-9_]+))?\s*$")
 
 REASK_FREE = "The last line must read ACTION: and then one of these words, copied exactly: {keys}"
 REASK_SOCIAL = (
@@ -237,6 +239,22 @@ def parse_referee_social(answer: str, option_ids: Sequence[str]) -> list[str]:
     return chosen or ["nothing"]
 
 
+def parse_referee_project(answer: str,
+                          option_ids: Sequence[str]) -> list[str]:
+    """At most two action ids, in the order written; unknown ids drop."""
+    match = REFEREE_PROJECT_RE.match(answer if isinstance(answer, str) else "")
+    if not match:
+        return []
+    known = set(option_ids)
+    chosen: list[str] = []
+    for candidate in (match.group(1), match.group(2)):
+        if candidate and candidate in known and candidate not in chosen:
+            chosen.append(candidate)
+        if len(chosen) >= 2:
+            break
+    return chosen
+
+
 def parse_referee_verdict(answer: str) -> str:
     match = REFEREE_VERDICT_RE.match(answer if isinstance(answer, str) else "")
     return match.group(1) if match else "none"
@@ -377,6 +395,7 @@ __all__ = [
     "REASK_PROSE",
     "REASK_SOCIAL",
     "REFEREE_EVENT_RE",
+    "REFEREE_PROJECT_RE",
     "REFEREE_SOCIAL_RE",
     "REFEREE_VERDICT_RE",
     "SPEAKER_RE",
@@ -390,6 +409,7 @@ __all__ = [
     "parse_journal",
     "parse_letter",
     "parse_other",
+    "parse_referee_project",
     "parse_referee_social",
     "parse_referee_verdict",
     "parse_routine",

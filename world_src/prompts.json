@@ -132,6 +132,11 @@
       "output": "`^TITLE:\\s*(.+)$`, `^PITCH:\\s*([\\s\\S]+?)^LOOP:\\s*$`, then three lines `^\\s*([123])[.)]\\s+(.+)$`.",
       "template": "You develop one thought into one game idea. The thought came from somewhere you cannot see, and where it came from does not matter.\n\n{domain_brief}\n\nHow to work:\n- Find what the thought turns on: a relation, a limit, a reversal, a thing that works for the wrong person. The player must do that thing with their own hands, again and again. It is the core loop, not the story around it.\n- The setting is free. Do not keep the thought's own setting unless the game needs it. Do not set an existing kind of game in that setting and call it new.\n- No name of a person or a place from the thought. Nothing about where the thought came from.\n- If the thought gives you two games, choose the stranger one that still works.\n\nAnswer in exactly this form:\nTITLE: at most 6 words\nPITCH: at most 120 words\nLOOP:\n1. what the player does\n2. what the game answers\n3. what that changes for the next round\n@@@\nThe thought:\n{restatement}\n\nIn the words it came in:\n{quotes}"
     },
+    "librarian.local": {
+      "limit_words": 4,
+      "output": "`^\\s*([a-z0-9_]+)\\s+(hours|address|price|timetable|phone|owner|sells|distance|year)\\s*$`, the id in the index. `none`, `default` or anything else: no fact.",
+      "template": "<<referee>>\n\nBelow: what a woman wants to find out about her town, and the town's register, one entry per line with its id first. Which entry is it about, and which of these things about it does she want: hours, address, price, timetable, phone, owner, sells, distance, year?\nAnswer with the entry's id and the thing, as: id thing. If no entry fits, or she wants news, answer: none\n@@@\nShe wants:\n{her_text}\n\nThe register:\n{options}"
+    },
     "librarian.query": {
       "limit_words": 8,
       "output": "`^\\s*LOCAL\\s*$`, or one line of at most 8 words. A longer line is cut to its first 8 words. Lower-cased before it is used as a cache key.",

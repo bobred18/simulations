@@ -34,7 +34,7 @@ class CompiledPromptsBytesTests(unittest.TestCase):
     def test_file_shape(self) -> None:
         prompts = _read_prompts()
         self.assertEqual(sorted(prompts), ["blocks", "lines", "purposes", "slots"])
-        self.assertEqual(len(prompts["purposes"]), 39)
+        self.assertEqual(len(prompts["purposes"]), 40)  # librarian.local (decisions-5 P11)
         for name in ("identity", "voice"):
             self.assertTrue(prompts["slots"][name].strip())
             # The slot ends with one blank line, like the stub slots.

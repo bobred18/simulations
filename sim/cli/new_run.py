@@ -12,6 +12,7 @@ from typing import Any
 from sim.core import calendar, config as config_module, run, schema
 from sim.core.fsutil import write_json_atomic
 from sim.world import day0
+from sim.world import facts
 from sim.world.world import World
 
 _SEED_RE = re.compile(r"^[0-9a-fA-F]+$")
@@ -141,6 +142,10 @@ def create_run(runs_dir: str | Path, seed: str, budget_usd: float,
 
     run.write_fork(run.fork_dir(target, "S"), fork_record)
     run.write_run(target, run_record)
+
+    # The run-wide town-fact store (contracts 1, 7.6): created here so every
+    # fork of the run sees one file; an old run gets it on first use.
+    facts.create_store(facts.store_path(target))
 
     world = World.load(target)
     state = day0.initial_state(world, versions)

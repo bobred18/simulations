@@ -376,6 +376,9 @@ SCHEMAS: dict[str, dict[str, dict[str, Any]]] = {
         "observe": STR,
         "tries": array(obj("ProjectTry")),
         "deadline": nullable(STR),
+        # The workshop's marks (B4c): harm counts, find counters and learn
+        # flags.  Optional so a pre-B4c snapshot still validates.
+        "marks": optional(mapping(_int(0)), {}),
     },
     "Cause": {
         "id": STR,

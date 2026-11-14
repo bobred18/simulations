@@ -294,6 +294,50 @@ PURPOSES: dict[str, dict[str, Any]] = {
         "limit_words": 40,
         "temperature": 0.7,
     },
+    "referee.project": _referee(
+        "Below: what a woman wrote about her work on a machine, and the list "
+        "of things that can be done to it. Answer with the ids of what she "
+        "does in this text, in the order she does them: one id, or two with a "
+        "comma between. Looking, thinking and planning are not doing. If she "
+        "does none of them, answer default.\n@@@\n"
+        "The machine:\n{situation}\n\n"
+        "Her text:\n{her_text}\n\n"
+        "What can be done:\n{options}",
+        10,
+    ),
+    "world.fact": {
+        "template": (
+            "You keep the register of a small Polish town. Someone asks a "
+            "question the register does not answer yet. Write the one plain "
+            "fact that answers it, so it can be entered and stay true. One "
+            "fact, at most 40 words, in plain sentences. It is a standing "
+            "fact: an address, an hour, a price, a distance, a material, a "
+            "year, who runs a place. It says nothing of what a person hides, "
+            "plans or wants.\n@@@\n"
+            "The question: {question}\n\n"
+            "The card:\n{index_card}\n\n"
+            "[[Stored facts:\n{stored_facts}\n]]"
+        ),
+        "limit_words": 40,
+        "temperature": 0.0,
+    },
+    "world.render": {
+        "template": (
+            "Describe a place as a woman finds it when she walks in or stops "
+            "there. Second person, present tense. She has lived in this town "
+            "all her life, so nothing here is new to her. Give what is in "
+            "front of her now: what stands where, who is at work, what can be "
+            "heard and smelled, the light and the weather. Add nothing that "
+            "happens. No word for what it is like to be here or what the place "
+            "means. At most 120 words. The description alone.\n@@@\n"
+            "The place:\n{place_card}\n\n"
+            "[[Also there today:\n{variation_card}\n]]"
+            "Weather: {weather}\n"
+            "Time: {time}\n"
+        ),
+        "limit_words": 120,
+        "temperature": 0.7,
+    },
 }
 
 # The B.5, B.6 and B.7 wordings, copied so a fixture world without a
@@ -332,6 +376,7 @@ LINES: dict[str, dict[str, str]] = {
         "person.letter": "The page is empty. Write it.",
         "harness": "Answer in the format given and add nothing.",
         "dream.strip": "These must not appear: {hits}. Give the lines again.",
+        "render": "Describe it again with no word for a feeling.",
         "leak": "You said more than you meant to. You do not bring this up today: {secret_text}. Say your lines again without it.",
     },
 }
