@@ -9,9 +9,20 @@ from datetime import date
 from pathlib import Path
 from unittest import mock
 
-from sim.room.cache import CacheMiss, WebCache
+from sim.room.cache import CacheMiss, CacheRefused, WebCache as _WebCache
 from sim.room.fetch import FetchRefused, NoNetwork, Page
 from sim.room.search import Result
+from tests.support import web_config
+
+CACHE_CONFIG = web_config()
+
+
+class WebCache(_WebCache):
+    """Every test cache gets the full run config (B5b settings rule)."""
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("config", CACHE_CONFIG)
+        super().__init__(*args, **kwargs)
 
 
 class CountingSearcher:
@@ -92,6 +103,37 @@ class SearchCacheTests(unittest.TestCase):
             self.assertEqual(record["results"][0]["url"], "https://example.org/a")
 
 
+class RefusingSearcher:
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def search(self, q: str):
+        del q
+        self.calls += 1
+        raise FetchRefused("connect")
+
+
+class SearchRefusalCacheTests(unittest.TestCase):
+    def test_a_search_refusal_is_cached_and_replayed(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            searcher = RefusingSearcher()
+            live = WebCache(root, searcher, NoNetwork(), live=True)
+            with self.assertRaises(CacheRefused) as first:
+                live.search("q")
+            self.assertEqual(first.exception.reason, "connect")
+            self.assertEqual(searcher.calls, 1)
+            record = json.loads(live.search_path("q").read_bytes())
+            self.assertEqual(record["refused"], "connect")
+            self.assertEqual(record["results"], [])
+
+            replay = WebCache(root, NoNetwork(), NoNetwork(), live=False)
+            with self.assertRaises(CacheRefused) as second:
+                replay.search("q")
+            self.assertEqual(second.exception.reason, "connect")
+            self.assertEqual(searcher.calls, 1)
+
+
 class PageCacheTests(unittest.TestCase):
     def test_live_page_is_written_then_read_as_a_hit(self) -> None:
         with tempfile.TemporaryDirectory() as name:
@@ -147,7 +189,7 @@ class PageCacheTests(unittest.TestCase):
                 NoNetwork(),
                 fetcher,
                 live=True,
-                config={"news_max_age_days": 100_000},
+                config=web_config(news_max_age_days=100_000),
             )
             self.assertEqual(cache.page("https://example.org/old"), (None, False))
             record = json.loads(cache.page_path("https://example.org/old").read_bytes())

@@ -9,6 +9,10 @@ from typing import Any, Mapping, Sequence
 from sim.core import schema
 from sim.core.ops import StateRecorder
 from sim.day import effects, parse, referee, slots
+from sim.room import answers as room_answers
+from sim.room import habituation as habituation_module
+from sim.room import lookup as lookup_module
+from sim.room import room_settings
 from sim.world import index as index_module
 from sim.world import projects as projects_module
 from sim.world import secrets as secrets_module
@@ -51,7 +55,7 @@ class DayRun:
 
     def __init__(self, state: Any, world: Any, plan: Mapping[str, Any],
                  log: Any, port: Any, day: int, fork_id: str,
-                 valence_start: float):
+                 valence_start: float, cache: Any = None):
         self.state = state
         self.world = world
         self.plan = plan
@@ -61,6 +65,12 @@ class DayRun:
         self.fork_id = fork_id
         self.config = world.config
         self.valence_start = float(valence_start)
+        self.cache = cache
+        # The lookup's text is shown in the next free step's ``read`` slot and
+        # then cleared.  Both fields are day-local, never state (B5b).
+        self.lookup_read = ""
+        self.looper_offer: dict[str, Any] | None = None
+        self.net_down: bool | None = None
         self.outputs: list[dict[str, Any]] = []
         self.texts: list[dict[str, Any]] = []
         self.shown: set[str] = set()
@@ -752,6 +762,9 @@ class DayRun:
             project_id = None
             if previous_action and previous_action.startswith("project:"):
                 project_id = previous_action.split(":", 1)[1]
+            # The lookup's text is shown once, on the step after the computer.
+            read_text = self.lookup_read
+            self.lookup_read = ""
             if step == 1:
                 situation = {
                     "people": [],
@@ -775,7 +788,7 @@ class DayRun:
                 "today": slots.today(self.state, self.plan, self.world, clock),
                 "room": room_text,
                 "answer": slots.answer(answer_text),
-                "read": "",
+                "read": slots.read(read_text),
                 "files": slots.files(self.state, project_id),
                 "event": "",
                 "recall": self._recall("free", step, situation),
@@ -796,31 +809,34 @@ class DayRun:
             )
             fields = result.fields
             action = fields.get("action")
-            note_text = fields.get("notes") or (
-                fields.get("prose", "") if action == "notes" else ""
-            )
+            prose = fields.get("prose", "")
+            lookup_want = fields.get("lookup") or ""
+            note_text = fields.get("notes") or (prose if action == "notes" else "")
             if note_text:
                 self.append_file("morning_notes", note_text,
                                  "formula:file_write", "free", step)
             for name, text in (fields.get("writes") or {}).items():
                 self.append_file(name, text, "formula:file_write", "free", step)
-            if fields.get("lookup"):
-                self.note("free", step, {"lookup_wanted": fields["lookup"]})
-            self.output(clock, "free", fields.get("prose", ""),
-                        ref=result.call_id,
+            if lookup_want:
+                self.note("free", step, {"lookup_wanted": lookup_want})
+            self.output(clock, "free", prose, ref=result.call_id,
                         label=f"{clock}, at home, her words")
             if step == 1:
-                self._apply_planned_cards(free_cards, "free", step,
-                                          fields.get("prose", ""))
+                self._apply_planned_cards(free_cards, "free", step, prose)
             rec = self.rec("free", step)
             rec.add("/person/mood/energy", -energy_cost, "formula:energy_per_step",
                     lo=0.0, hi=1.0)
-            answer_text = self._step_answer(action, step, fields.get("prose", ""))
+            level = habituation_module.update(
+                rec, self.state, action, prose, self.day, step, self.config)
+            answer_text = self._step_answer(action, step, prose, lookup_want,
+                                            level)
             previous_action = action
+            self._buy_step(step, prose)
             if action == "bed":
                 break
 
-    def _step_answer(self, action: str | None, step: int, prose: str) -> str:
+    def _step_answer(self, action: str | None, step: int, prose: str,
+                     lookup: str = "", level: str = "full") -> str:
         """The world's answer for the next free-time step."""
         if action and action.startswith("project:"):
             return self._project_step(action.split(":", 1)[1], step, prose)
@@ -831,7 +847,102 @@ class DayRun:
                 # step's offers are the room's (contracts 4.5).
                 self.went_out = True
             return answer
+        return self._room_step(action, step, prose, lookup, level)
+
+    # -- 5a. the room's own answers (B5b) --------------------------------
+    def _room_step(self, action: str | None, step: int, prose: str,
+                   lookup: str, level: str) -> str:
+        if action == "computer":
+            outcome = self._lookup_step(step, prose, lookup)
+            self.lookup_read = outcome.read
+            return ""
+        if action == "radio":
+            return room_answers.radio_answer(
+                self.world, self.draws, self.day, step, level, self.config)
+        if action == "shelf":
+            return room_answers.shelf_answer(
+                self.state, self.world, self.draws, self.day, step, level,
+                self.config)
+        if action == "window":
+            variation = self._variation_text("home", step)
+            return room_answers.window_answer(
+                self.plan, variation, level, self.config)
+        if action == "tv":
+            return room_answers.tv_line(self.plan)
         return room_answer(action, self.state, self.plan, self.world)
+
+    def _lookup_step(self, step: int, prose: str,
+                     lookup: str) -> lookup_module.LookupOutcome:
+        cache = self._web_cache()
+        room = room_settings(self.config)
+        if self.net_down is None:
+            u = self.draws.world(f"net_down:{self.day}", "connection down",
+                                 beat="free", step=step)
+            self.net_down = u < float(room["connection_down_p"])
+        want = lookup or prose
+        outcome = lookup_module.run_lookup(
+            state=self.state, world=self.world, cache=cache, port=self.port,
+            log=self.log, recorder=self.rec("free", step), draws=self.draws,
+            fork_id=self.fork_id, day=self.day, beat="free", step=step,
+            want=want, down=bool(self.net_down),
+            offer_open=self.looper_offer is not None,
+        )
+        if outcome.offer is not None:
+            self.looper_offer = outcome.offer
+        return outcome
+
+    def _web_cache(self) -> Any:
+        if self.cache is not None:
+            return self.cache
+        from sim.room.cache import WebCache
+        from sim.room.fetch import NoNetwork
+        from sim.room.search import ShelfFetcher, ShelfSearch
+
+        self.cache = WebCache(
+            self.world.run_dir,
+            ShelfSearch(self.world.shelf, self.config),
+            ShelfFetcher(self.world.shelf, self.config),
+            live=True, config=self.config)
+        return self.cache
+
+    def _buy_step(self, step: int, prose: str) -> None:
+        """A later free step with a looper offer open asks the referee (P13)."""
+        offer = self.looper_offer
+        if not offer or step <= int(offer.get("step", 0)):
+            return
+        tin = (self.state.get("person") or {}).get("money", {}).get("tin", 0)
+        if float(tin) < int(offer["price"]):
+            # Not enough in the tin: no referee call, nothing bought (Opus,
+            # B5b review; apply_buy would otherwise clamp the tin at 0).
+            return
+        options = [
+            ("looper", "the lower looper for the Textima"),
+            ("no", "she does not buy it"),
+        ]
+        chosen = referee.call_single(
+            self.port, self.log, self.world,
+            fork_id=self.fork_id, day=self.day, beat="free", step=step,
+            purpose="referee.buy",
+            slots={
+                "situation": str(offer.get("text", "")),
+                "her_text": prose,
+                "options": referee.option_lines(options),
+            },
+            options=options, default_id="no", call_step=6000 + step,
+        )
+        if chosen != "looper":
+            return
+        due_day = lookup_module.looper_due_day(
+            self.draws, self.day, step, self.config)
+        lookup_module.apply_buy(
+            self.state, self.rec("free", step),
+            price=int(offer["price"]), due_day=due_day)
+        self.looper_offer = None
+        self.note("free", step, {
+            "what": "looper_bought",
+            "price": int(offer["price"]),
+            "due_day": due_day,
+        })
 
     def _project_step(self, project_id: str, step: int, prose: str) -> str:
         spec = self.world.projects.get(project_id)
@@ -936,6 +1047,14 @@ class DayRun:
         ]
         if "phone" in suppressed:
             offers = [offer for offer in offers if offer["key"] != "phone"]
+        room = room_settings(self.config)
+        used_today = sum(
+            1 for record in self.state.get("lookups", [])
+            if int(record.get("day", -1)) == self.day
+        )
+        if used_today < int(room["lookups_per_day"]):
+            offers.append({"key": "computer",
+                           "line": "the computer on the desk by the window"})
         for project_id in sorted(self.state.get("projects", {})):
             if "project" in suppressed:
                 break
@@ -946,11 +1065,7 @@ class DayRun:
             line = spec.get("offer_line") or (
                 f"{project.get('title', project_id)} on the bench")
             offers.append({"key": f"project:{project_id}", "line": str(line)})
-        items = [
-            str(item).lower().replace("-", " ")
-            for item in self.plan.get("weather", {}).get("items", [])
-        ]
-        if any("ski jumping" in item for item in items):
+        if room_answers.tv_available(self.plan):
             offers.append({"key": "tv", "line": "the television, the ski jumping on"})
         # Going out (contracts 4.5): the places open at this step's clock, at
         # most four, by id order; outdoor places only in dry weather.
@@ -963,7 +1078,6 @@ class DayRun:
                 "key": f"go:{entry['id']}",
                 "line": index_module.go_line(entry),
             })
-        # `computer` is omitted until B5.
         offers.append({"key": "bed", "line": "it is late enough"})
         if self.withdrew:
             self._first_overlock(offers)
@@ -1080,23 +1194,26 @@ class DayRun:
 
 def room_answer(action: str | None, state: Any, plan: Mapping[str, Any],
                 world: Any) -> str:
-    """The world's answer for the next step (B.4); B5 fills the rest."""
+    """The plain answer for phone, window, notes and bed (B.4).
+
+    The other room answers are built by :class:`DayRun`, which has the draws,
+    the feeds and the habituation level: radio, shelf, tv and computer (B5b).
+    """
     if action == "phone":
         return "Nothing on the phone. No missed calls."
     if action == "window":
         weather = plan.get("weather", {}).get("line", "")
-        return f"From the window: {weather} The street is empty."
+        return f"From the window: {weather} {room_answers.STREET_LINE}"
     if action in ("notes", "bed"):
         return ""
-    # Projects and going out are answered by DayRun._step_answer (B4c).
-    # B5: radio, shelf, tv and computer answers.
     return ""
 
 
 def run_beats(state: Any, world: Any, plan: Mapping[str, Any], log: Any,
               port: Any, day: int, fork_id: str,
-              valence_start: float) -> Any:
-    run = DayRun(state, world, plan, log, port, day, fork_id, valence_start)
+              valence_start: float, cache: Any = None) -> Any:
+    run = DayRun(state, world, plan, log, port, day, fork_id, valence_start,
+                 cache=cache)
     run.wake()
     run.routine()
     run.event()

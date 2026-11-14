@@ -4,14 +4,22 @@ import io
 import socket
 import unittest
 
-from sim.room import WEB_DEFAULTS
 from sim.room.fetch import (
     FakeFetcher,
     FetchRefused,
-    LiveFetcher,
+    LiveFetcher as _LiveFetcher,
     NoNetwork,
     Page,
 )
+from tests.support import web_config
+
+WEB = web_config()
+
+
+def LiveFetcher(*args, **kwargs):
+    """Every test fetcher gets the full run config (B5b settings rule)."""
+    kwargs.setdefault("config", WEB)
+    return _LiveFetcher(*args, **kwargs)
 
 PUBLIC = "93.184.216.34"
 PUBLIC_OTHER = "1.1.1.1"
@@ -471,10 +479,11 @@ class FakePortTests(unittest.TestCase):
             NoNetwork().search("query")
 
     def test_default_constants_are_the_contract_values(self) -> None:
-        self.assertEqual(WEB_DEFAULTS["timeout_seconds"], 10.0)
-        self.assertEqual(WEB_DEFAULTS["max_bytes"], 2_000_000)
-        self.assertEqual(WEB_DEFAULTS["max_redirects"], 3)
-        self.assertIn("onet.pl", WEB_DEFAULTS["news_domains"])
+        web = WEB["web"]
+        self.assertEqual(web["timeout_seconds"], 10.0)
+        self.assertEqual(web["max_bytes"], 2_000_000)
+        self.assertEqual(web["max_redirects"], 3)
+        self.assertIn("onet.pl", web["news_domains"])
 
 
 if __name__ == "__main__":

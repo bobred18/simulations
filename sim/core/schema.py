@@ -33,6 +33,7 @@ LOG_KINDS = (
     "draw",
     "model_call",
     "fetch",
+    "web",
     "fact",
     "beat_output",
     "parse",
@@ -422,7 +423,7 @@ SCHEMAS: dict[str, dict[str, dict[str, Any]]] = {
         "want": STR,
         "q": STR,
         "k": _int(0),
-        "mode": enum("hit", "neighbour", "far"),
+        "mode": enum("hit", "neighbour", "far", "local", "none", "down"),
         "url": STR,
         "title": STR,
         "excerpt_hash": STR,
@@ -430,9 +431,9 @@ SCHEMAS: dict[str, dict[str, dict[str, Any]]] = {
     },
     "HabituationEntry": {
         "day": INT,
-        "step": STR,
+        "step": INT,
         "text_hash": STR,
-        "counts": INT,
+        "counts": mapping(INT),
     },
     "Habituation": {
         "recent": array(obj("HabituationEntry")),

@@ -27,6 +27,14 @@ REFEREE_SOCIAL_RE = re.compile(
 REFEREE_VERDICT_RE = re.compile(r"^\s*(first|second|third_or_later|never|none)\s*$")
 REFEREE_PROJECT_RE = re.compile(
     r"^\s*([a-z0-9_]+)(?:\s*,\s*([a-z0-9_]+))?\s*$")
+LIBRARIAN_LOCAL_RE = re.compile(
+    r"^\s*([a-z0-9_]+)\s+"
+    r"(hours|address|price|timetable|phone|owner|sells|distance|year)\s*$")
+LIBRARIAN_LOCAL_ATTRIBUTES = (
+    "hours", "address", "price", "timetable", "phone", "owner", "sells",
+    "distance", "year",
+)
+LIBRARIAN_QUERY_WORDS = 8
 
 REASK_FREE = "The last line must read ACTION: and then one of these words, copied exactly: {keys}"
 REASK_SOCIAL = (
@@ -260,6 +268,48 @@ def parse_referee_verdict(answer: str) -> str:
     return match.group(1) if match else "none"
 
 
+def parse_librarian_query(text: str) -> str:
+    """``LOCAL`` or the lower-cased search line, cut to eight words (7.10).
+
+    Anything empty gives ``""``.  A line longer than eight words keeps its
+    first eight, as prompts.md says.
+    """
+    if not isinstance(text, str):
+        return ""
+    line = ""
+    for candidate in text.splitlines():
+        if candidate.strip():
+            line = candidate.strip()
+            break
+    if not line:
+        return ""
+    cleaned = line.strip().strip('"\'').strip()
+    if cleaned.upper() == "LOCAL":
+        return "LOCAL"
+    words = cleaned.lower().split()
+    return " ".join(words[:LIBRARIAN_QUERY_WORDS])
+
+
+def parse_librarian_local(text: str,
+                          index_ids: Any = None) -> tuple[str, str] | None:
+    """``<id> <attribute>`` from the closed register list, or ``None`` (P11)."""
+    if not isinstance(text, str):
+        return None
+    line = ""
+    for candidate in text.splitlines():
+        if candidate.strip():
+            line = candidate.strip()
+            break
+    match = LIBRARIAN_LOCAL_RE.match(line)
+    if not match:
+        return None
+    entity, attribute = match.group(1), match.group(2)
+    known = set(index_ids or ())
+    if entity not in known:
+        return None
+    return entity, attribute
+
+
 EMPTY_FIELDS: dict[str, dict[str, Any]] = {
     "person.wake": {"prose": "", "notes": ""},
     "person.routine": {"prose": "", "writes": {}, "bad_writes": []},
@@ -386,6 +436,9 @@ __all__ = [
     "BRACKET_RE",
     "EMPTY_FIELDS",
     "END_RE",
+    "LIBRARIAN_LOCAL_ATTRIBUTES",
+    "LIBRARIAN_LOCAL_RE",
+    "LIBRARIAN_QUERY_WORDS",
     "LOOKUP_RE",
     "NOTES_RE",
     "NOT_TONIGHT_RE",
@@ -408,6 +461,8 @@ __all__ = [
     "parse_free",
     "parse_journal",
     "parse_letter",
+    "parse_librarian_local",
+    "parse_librarian_query",
     "parse_other",
     "parse_referee_project",
     "parse_referee_social",

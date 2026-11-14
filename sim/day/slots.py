@@ -9,8 +9,11 @@ from __future__ import annotations
 
 import calendar as calendar_module
 import math
+import re
 from datetime import date as date_type, timedelta
 from typing import Any, Iterable, Mapping
+
+SENTENCE_END_RE = re.compile(r"[.?!][\"')\]]*$")
 
 BUDGET = {
     "preoccupations": 250,
@@ -470,15 +473,38 @@ def room(offers: Iterable[Mapping[str, str]]) -> str:
     return fit_items(items, BUDGET["room"])
 
 
+def _cut_words(text: str, max_words: int) -> str:
+    """Cut to a budget at a sentence end inside the last 40 words.
+
+    Contracts 6.1 rule 6 allows this for a read excerpt; the answer slot uses
+    the same rule so a quoted shelf excerpt is never cut mid-sentence.
+    """
+    words = str(text or "").split()
+    if max_words <= 0:
+        return ""
+    if len(words) <= max_words:
+        # Keep the paragraph breaks of a read text or a shelf answer.
+        return str(text).strip()
+    lower_bound = max(0, max_words - 40)
+    cut = max_words
+    for index in range(max_words - 1, lower_bound - 1, -1):
+        if SENTENCE_END_RE.search(words[index]):
+            cut = index + 1
+            break
+    return " ".join(words[:cut])
+
+
 def answer(text: str | None) -> str:
     if not text:
         return ""
-    return fit_items([(1.0, text)], BUDGET["answer"])
+    return _cut_words(text, BUDGET["answer"])
 
 
 def read(text: str | None) -> str:
-    """The librarian's excerpt arrives with B5/B6."""
-    return ""
+    """The librarian's excerpt, with its heading (contracts 6.2, 7.10)."""
+    if not text:
+        return ""
+    return _cut_words(text, BUDGET["read"])
 
 
 def letter(state: Mapping[str, Any], world: Any, plan: Mapping[str, Any],

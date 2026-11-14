@@ -5,13 +5,36 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from sim.room.cache import WebCache
+from sim.room.cache import WebCache as _WebCache
 from sim.room.fetch import FakeFetcher, NoNetwork, Page
 from sim.room.passage import best_passage, passages
-from sim.room.search import Result, ShelfFetcher, ShelfSearch, WikipediaSearch, _is_news
+from sim.room.search import (
+    Result,
+    ShelfFetcher,
+    ShelfSearch as _ShelfSearch,
+    WikipediaSearch as _WikipediaSearch,
+    _is_news,
+)
 from sim.room.web import resolve
+from tests.support import web_config
 
 SHELF = Path(__file__).resolve().parents[1] / "world_src" / "shelf.jsonl"
+WEB = web_config()
+
+
+def WebCache(*args, **kwargs):
+    kwargs.setdefault("config", WEB)
+    return _WebCache(*args, **kwargs)
+
+
+def ShelfSearch(*args, **kwargs):
+    kwargs.setdefault("config", WEB)
+    return _ShelfSearch(*args, **kwargs)
+
+
+def WikipediaSearch(*args, **kwargs):
+    kwargs.setdefault("config", WEB)
+    return _WikipediaSearch(*args, **kwargs)
 
 
 def load_shelf() -> list[dict]:
@@ -170,22 +193,33 @@ class ResolveFailureTests(unittest.TestCase):
             root = Path(name)
             cache = cache_for(root, results, {})
             result = resolve(cache, "all-refused", 0.0, 0.0)
-            self.assertIsNone(result)
+            self.assertEqual(result.mode, "none")
+            self.assertEqual(len(result.fetches), 4)
             stored = list((root / "web" / "pages").glob("*.json"))
             self.assertEqual(len(stored), 3)
 
-    def test_no_search_results_returns_none(self) -> None:
+    def test_no_search_results_returns_a_none_result_with_its_fetch(self) -> None:
         with tempfile.TemporaryDirectory() as name:
             root = Path(name)
             cache = cache_for(root, [], {})
-            self.assertIsNone(resolve(cache, "nothing", 0.0, 0.0))
+            result = resolve(cache, "nothing", 0.0, 0.0)
+            self.assertEqual(result.mode, "none")
+            self.assertEqual((result.url, result.title, result.excerpt),
+                             ("", "", ""))
+            self.assertEqual(result.words, 0)
+            self.assertEqual(len(result.fetches), 1)
+            self.assertEqual(result.fetches[0]["query"], "nothing")
+            self.assertFalse(result.fetches[0]["hit"])
 
     def test_no_results_is_deterministic_on_a_second_call(self) -> None:
         with tempfile.TemporaryDirectory() as name:
             root = Path(name)
             cache = cache_for(root, [], {})
-            self.assertIsNone(resolve(cache, "nothing", 0.5, 0.5))
-            self.assertIsNone(resolve(cache, "nothing", 0.5, 0.5))
+            first = resolve(cache, "nothing", 0.5, 0.5)
+            second = resolve(cache, "nothing", 0.5, 0.5)
+            self.assertEqual(first.mode, "none")
+            self.assertEqual(second.mode, "none")
+            self.assertTrue(second.fetches[0]["hit"])
 
 
 class ResolveExcerptTests(unittest.TestCase):
@@ -292,7 +326,7 @@ class ShelfTests(unittest.TestCase):
                         (first.url, first.excerpt),
                         (second.url, second.excerpt),
                     )
-            self.assertIsNone(resolve(cache, "zzzz qqqq", 0.0, 0.0))
+            self.assertEqual(resolve(cache, "zzzz qqqq", 0.0, 0.0).mode, "none")
 
 
 class PassageTests(unittest.TestCase):
@@ -313,7 +347,7 @@ class PassageTests(unittest.TestCase):
 
     def test_best_passage_prefers_the_most_overlap_and_keeps_earlier_ties(self) -> None:
         text = "robin song first.\n\nrobin song second.\n\nunrelated end."
-        config = {"passage_target_words": 4}
+        config = web_config(passage_target_words=4)
         self.assertEqual(
             best_passage(text, "robin song", config=config),
             "robin song first.",

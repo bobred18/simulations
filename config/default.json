@@ -219,29 +219,71 @@
     "p_per_week_per_free_slot": 0.5
   },
   "exam_pass_p": 0.3333333333333333,
-  "lookups_per_day": 2,
-  "connection_down_p": 0.03,
-  "librarian_modes": {
-    "hit": 0.75,
-    "neighbour": 0.18,
-    "far": 0.07
-  },
-  "habituation": {
-    "recent_weight": 0.35,
-    "established_weight": 0.6,
-    "lookup_shortening": 0.5,
-    "lookup_short_words": 120,
-    "neighbour_shortening": 0.4
-  },
-  "shelf_weights": {
-    "art_nature": {
-      "value": 0.17,
-      "_note": "0.05 + 0.4 * Openness/100; for her 0.17"
+  "web": {
+    "user_agent": "sulmierz-sim/0.1 (research simulation)",
+    "timeout_seconds": 10.0,
+    "max_bytes": 2000000,
+    "read_chunk_bytes": 65536,
+    "max_redirects": 3,
+    "redirect_codes": [301, 302, 303, 307, 308],
+    "allowed_ports": [80, 443],
+    "accept": ["text/html", "text/plain"],
+    "news_max_age_days": 60,
+    "news_domains": [
+      "onet.pl",
+      "wp.pl",
+      "interia.pl",
+      "tvn24.pl",
+      "gazeta.pl",
+      "rp.pl",
+      "wyborcza.pl",
+      "polsatnews.pl",
+      "rmf24.pl",
+      "tokfm.pl",
+      "radiozet.pl",
+      "se.pl",
+      "fakt.pl",
+      "niezalezna.pl",
+      "wpolityce.pl",
+      "natemat.pl",
+      "bbc.co.uk",
+      "bbc.com",
+      "cnn.com",
+      "reuters.com",
+      "theguardian.com",
+      "nytimes.com",
+      "apnews.com",
+      "washingtonpost.com",
+      "dw.com",
+      "aljazeera.com",
+      "bloomberg.com",
+      "ft.com"
+    ],
+    "search_limit": 10,
+    "shelf_limit": 5,
+    "shelf_snippet_words": 30,
+    "lookup_weights": {
+      "hit": 0.75,
+      "neighbour": 0.18,
+      "far": 0.07
     },
-    "idea_dense": {
-      "value": 0.51,
-      "_note": "0.1 + 0.6 * Intellect/100; for her 0.51"
-    }
+    "lookup_max_tries": 3,
+    "passage_target_words": 250,
+    "passage_max_words": 400,
+    "habituated_max_words": 120
+  },
+  "room": {
+    "habituation_full_below": 0.35,
+    "habituation_flat_at": 0.6,
+    "lookup_habit_threshold": 0.5,
+    "lookup_short_words": 120,
+    "lookup_neighbour_weight": 0.4,
+    "lookup_far_weight": 0.07,
+    "lookups_per_day": 2,
+    "connection_down_p": 0.03,
+    "shelf_excerpt_words": 300,
+    "looper_price_zl": [60, 90],
+    "looper_post_days": [3, 6]
   },
   "budget_cap": {
     "source": "run.json budget_usd"

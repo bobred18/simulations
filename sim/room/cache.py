@@ -33,6 +33,14 @@ class CacheMiss(KeyError):
         return f"cache miss: {self.key}"
 
 
+class CacheRefused(FetchRefused):
+    """A search (or page) the live adapter refused; the refusal is cached."""
+
+    def __init__(self, key: str, reason: str) -> None:
+        self.key = key
+        super().__init__(reason)
+
+
 def _now_iso() -> str:
     return (
         datetime.now(timezone.utc)
@@ -139,18 +147,38 @@ class WebCache:
         return results
 
     def search(self, q: str) -> tuple[list[Result], bool]:
-        """Return ``(results, hit)``; replay refuses a miss."""
+        """Return ``(results, hit)``; replay refuses a miss.
+
+        A search the live adapter refuses is stored as a refusal, first write
+        wins, like a page refusal.  Both the live refusal and its replay
+        raise :class:`CacheRefused`, so the lookup can answer with the
+        connection-down line (B5b).
+        """
         path = self.search_path(q)
         if path.is_file():
-            return self._from_search_record(self._read(path)), True
+            data = self._read(path)
+            if "refused" in data:
+                raise CacheRefused(self.search_key(q), str(data["refused"]))
+            return self._from_search_record(data), True
         if not self.live:
             raise CacheMiss(self.search_key(q))
 
-        results = [_result_dict(item) for item in self.searcher.search(q)]
+        fetched_at = _now_iso()
+        try:
+            results = [_result_dict(item) for item in self.searcher.search(q)]
+        except FetchRefused as exc:
+            self._store(path, {
+                "q": q, "results": [], "refused": exc.reason,
+                "fetched_at": fetched_at,
+            })
+            raise CacheRefused(self.search_key(q), exc.reason) from exc
         stored = self._store(
             path,
-            {"q": q, "results": results, "fetched_at": _now_iso()},
+            {"q": q, "results": results, "fetched_at": fetched_at},
         )
+        if "refused" in stored:
+            # Another fork's refusal won the first write.
+            raise CacheRefused(self.search_key(q), str(stored["refused"]))
         return self._from_search_record(stored), False
 
     def _recent(self, published: Any, fetched_at: str) -> bool:
@@ -162,7 +190,7 @@ class WebCache:
         except (TypeError, ValueError):
             return False
         age = (fetched_date - published_date).days
-        maximum = int(self.config.get("news_max_age_days", 60))
+        maximum = int(self.config["news_max_age_days"])
         return 0 <= age <= maximum
 
     def _page_from_record(self, data: Mapping[str, Any]) -> Page:
@@ -216,4 +244,4 @@ class WebCache:
         return self._page_from_record(stored), False
 
 
-__all__ = ["CacheMiss", "WebCache"]
+__all__ = ["CacheMiss", "CacheRefused", "WebCache"]

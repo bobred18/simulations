@@ -96,7 +96,8 @@ def _is_news(url: str, domains: Iterable[str]) -> bool:
 
 
 def _keep(urls: list[Result], config: Mapping[str, Any] | None) -> list[Result]:
-    domains = settings(config).get("news_domains", [])
+    # ``config`` is the already-resolved ``web`` section.
+    domains = (config or {}).get("news_domains", [])
     return [item for item in urls if not _is_news(item.url, domains)]
 
 
@@ -110,7 +111,7 @@ class WikipediaSearch:
         self.config = settings(config)
 
     def search(self, q: str) -> list[Result]:
-        limit = int(self.config.get("search_limit", 10))
+        limit = int(self.config["search_limit"])
         encoded = _quote(q)
         url = (
             f"{self.API}?action=query&list=search&srsearch={encoded}"
@@ -173,8 +174,8 @@ class ShelfSearch:
                 scored.append((score, item_id, item))
         scored.sort(key=lambda row: (-row[0], row[1]))
 
-        limit = int(self.config.get("shelf_limit", 5))
-        snippet_words = int(self.config.get("shelf_snippet_words", 30))
+        limit = int(self.config["shelf_limit"])
+        snippet_words = int(self.config["shelf_snippet_words"])
         results: list[Result] = []
         for _score, item_id, item in scored[:limit]:
             excerpt = SPACE_RE.sub(

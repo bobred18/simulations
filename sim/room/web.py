@@ -3,7 +3,9 @@
 ``resolve`` is the single entry point B5b uses.  It reads the run-wide cache
 for a search, chooses ``hit``, ``neighbour`` or ``far`` from the caller's
 draws, and returns the fetch entries the caller logs (contracts 3.13 and
-7.10).  No draw is computed here.
+7.10).  No draw is computed here.  It never returns ``None``: a search with
+no results, or with no usable page left, gives ``mode == "none"`` and the
+fetch entries are kept.
 """
 
 from __future__ import annotations
@@ -12,7 +14,6 @@ import hashlib
 from dataclasses import dataclass, field
 from typing import Any, Mapping
 
-from sim.room import WEB_DEFAULTS
 from sim.room.passage import best_passage
 
 MODE_ORDER = ("hit", "neighbour", "far")
@@ -110,6 +111,18 @@ def _build(
     )
 
 
+def _none_result(fetches: list[dict[str, Any]]) -> WebResult:
+    """The deterministic empty answer (B5b): never ``None``."""
+    return WebResult(
+        mode="none",
+        url="",
+        title="",
+        excerpt="",
+        words=0,
+        fetches=list(fetches),
+    )
+
+
 def resolve(
     cache: Any,
     q: str,
@@ -117,20 +130,15 @@ def resolve(
     u_pick: float,
     weights: Mapping[str, Any] | None = None,
     max_words: int = 400,
-) -> WebResult | None:
-    """Resolve one query; return ``None`` when no usable page remains.
+) -> WebResult:
+    """Resolve one query; ``mode == "none"`` when no usable page remains.
 
     ``u_mode`` and ``u_pick`` are plain floats drawn by the caller.  Every
     page attempt, including a refused one, appears in ``fetches`` in order.
     """
     config = getattr(cache, "config", None) or {}
-    max_tries = int(config.get("lookup_max_tries", WEB_DEFAULTS["lookup_max_tries"]))
-    search_hit = False
-    results: list[Any]
+    max_tries = int(config["lookup_max_tries"])
     results, search_hit = cache.search(q)
-    if not results:
-        return None
-
     fetches: list[dict[str, Any]] = [
         {
             "query": q,
@@ -138,6 +146,9 @@ def resolve(
             "hit": search_hit,
         }
     ]
+    if not results:
+        return _none_result(fetches)
+
     page_calls = 0
 
     def load(url: str) -> Any | None:
@@ -155,9 +166,7 @@ def resolve(
         )
         return page
 
-    chosen_weights = dict(
-        config.get("lookup_weights", WEB_DEFAULTS["lookup_weights"])
-    )
+    chosen_weights = dict(config["lookup_weights"])
     if weights is not None:
         chosen_weights.update(weights)
     mode = _choose_mode(u_mode, chosen_weights)
@@ -170,7 +179,7 @@ def resolve(
                 return _build(
                     mode, page, q, max_words, str(_field(result, "title", "")), fetches
                 )
-        return None
+        return _none_result(fetches)
 
     if mode == "neighbour":
         start = _neighbour_index(results, u_pick)
@@ -181,7 +190,7 @@ def resolve(
                 return _build(
                     mode, page, q, max_words, str(_field(result, "title", "")), fetches
                 )
-        return None
+        return _none_result(fetches)
 
     # far: fetch result pages in order until one has a page, follow one link.
     for index, result in enumerate(results[:max_tries]):
@@ -222,8 +231,8 @@ def resolve(
                     str(_field(fallback, "title", "")),
                     fetches,
                 )
-        return None
-    return None
+        return _none_result(fetches)
+    return _none_result(fetches)
 
 
 __all__ = ["WebResult", "resolve"]

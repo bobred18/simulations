@@ -34,6 +34,10 @@ _PAYLOAD_FIELDS = {
         "required": {"cache_key", "hit"},
         "optional": {"query", "url"},
     },
+    "web": {
+        "required": {"cache_key", "hit"},
+        "optional": {"query", "url"},
+    },
     "fact": {
         "required": {"entity", "attribute", "fact_id", "created"},
         "optional": set(),
@@ -111,7 +115,7 @@ def validate_payload(kind: str, payload: Any) -> list[str]:
             if field in payload and not isinstance(payload[field], str):
                 errors.append(f"payload.{field}: expected string")
 
-    elif kind == "fetch":
+    elif kind in {"fetch", "web"}:
         if "cache_key" in payload and not isinstance(payload["cache_key"], str):
             errors.append("payload.cache_key: expected string")
         if "hit" in payload and not isinstance(payload["hit"], bool):

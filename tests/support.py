@@ -14,6 +14,18 @@ REPO = Path(__file__).resolve().parents[1]
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 
+def default_config() -> dict[str, Any]:
+    """The repo's full config/default.json, for callers that need ``web``."""
+    return read_json(REPO / "config" / "default.json")
+
+
+def web_config(**overrides: Any) -> dict[str, Any]:
+    """A full run config with chosen ``web`` values laid over the defaults."""
+    config = default_config()
+    config["web"].update(overrides)
+    return config
+
+
 def make_run_dir(base: Path, run_id: str = "t", budget: float = 1.0,
                  seed: str = "5eed0001") -> Path:
     root = base / run_id
@@ -108,6 +120,29 @@ def make_b4c_run(base: Path, run_id: str = "b", seed: str = "5eed0008",
     root = make_world_run(base, run_id=run_id, seed=seed, budget=budget)
     world_dir = root / "world"
     for name in ("index.json", "projects.json", "ids.json"):
+        shutil.copyfile(REPO / "world_src" / name, world_dir / name)
+
+    from sim.world import day0
+    from sim.world.world import World
+
+    record = run.read_run(root)
+    record["versions"] = current_versions(root)
+    run.write_run(root, record)
+    world = World.load(root)
+    state = day0.initial_state(world, record["versions"])
+    errors = schema.validate("ForkState", state)
+    if errors:
+        raise AssertionError("; ".join(errors))
+    run.write_snapshot(run.fork_dir(root, "S"), 0, state)
+    return root
+
+
+def make_room_run(base: Path, run_id: str = "room", seed: str = "5eed0008",
+                  budget: float = 1.0) -> Path:
+    """A B4c run plus the B5b room feeds (``radio.jsonl``, ``shelf.jsonl``)."""
+    root = make_b4c_run(base, run_id=run_id, seed=seed, budget=budget)
+    world_dir = root / "world"
+    for name in ("radio.jsonl", "shelf.jsonl"):
         shutil.copyfile(REPO / "world_src" / name, world_dir / name)
 
     from sim.world import day0

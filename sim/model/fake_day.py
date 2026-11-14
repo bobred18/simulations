@@ -133,6 +133,144 @@ def _call_step(call_id: str) -> int:
         return 0
 
 
+def _call_day(call_id: str) -> int:
+    try:
+        return int(call_id.split("/")[1])
+    except (IndexError, ValueError):
+        return 0
+
+
+# B5b: the fake person tries the computer on these days and steps.  Day 2 is
+# the two-lookup day (a LOCAL question, then the looper); days 5 and 8 add one
+# web lookup each, so a ten-day S run makes four.
+COMPUTER_DAYS = {2: "the office opening hours",
+                 5: "how a diesel engine works",
+                 8: "the history of the postal service"}
+LOOPER_DAY = 2
+LOOPER_WANT = "a new lower looper for the overlock"
+
+
+def _free(messages: list[dict[str, Any]], call_id: str = "") -> str:
+    text = "\n".join(
+        str(message.get("content", ""))
+        for message in messages
+        if message.get("role") == "user"
+    )
+    keys: list[str] = []
+    for match in OFFER_RE.finditer(text):
+        key = match.group(1)
+        if key not in keys:
+            keys.append(key)
+    step = _call_step(call_id)
+    day = _call_day(call_id)
+    if step == 3 and day == LOOPER_DAY:
+        # The offer from step 2 is open; she orders the looper.
+        prose = (
+            "I take the card out of the drawer, count the money in the tin "
+            "and write the address for the lower looper."
+        )
+        return prose + "\nACTION: notes"
+    if step == 1 and day in COMPUTER_DAYS and "computer" in keys:
+        prose = _variant(messages, FREE_PROSE)
+        return (prose + "\nLOOK UP: " + COMPUTER_DAYS[day]
+                + "\nACTION: computer")
+    if step == 2 and day == LOOPER_DAY and "computer" in keys:
+        prose = _variant(messages, FREE_PROSE)
+        return prose + "\nLOOK UP: " + LOOPER_WANT + "\nACTION: computer"
+    if step >= 3 or not keys:
+        action = "bed"
+        prose = "I turn the light off and go up. The car is on the drive."
+    else:
+        # Exercise the B4c engines: step 1 takes a project with actions, step
+        # 2 goes out.
+        project = next((key for key in (
+            "project:overlock", "project:jadzia_lucznik",
+            "project:singer_treadle") if key in keys), None)
+        if project is None:
+            project = next((key for key in keys
+                            if key.startswith("project:")), None)
+        going = next((key for key in keys if key.startswith("go:")), None)
+        if step == 1 and project:
+            action = project
+        elif step == 2 and going:
+            action = going
+        else:
+            action = next((key for key in keys if key != "bed"), "bed")
+        prose = _variant(messages, FREE_PROSE)
+    return prose + "\nACTION: " + action
+
+
+def _prompt_tail(messages: list[dict[str, Any]]) -> str:
+    text = "\n".join(
+        str(message.get("content", ""))
+        for message in messages
+        if message.get("role") == "user"
+    )
+    if "@@@" in text:
+        return text.rsplit("@@@", 1)[1].strip()
+    return text.strip()
+
+
+LIBRARY_QUERIES = (
+    "history of the post office",
+    "how a diesel engine works",
+    "european robin",
+    "concrete",
+    "the watch",
+)
+LOCAL_WORDS = (
+    "hour", "open", "opening", "price", "address", "where", "town", "shop",
+    "office", "library", "timetable", "bus", "train", "market",
+)
+
+
+def _librarian_query(messages: list[dict[str, Any]], call_id: str = "") -> str:
+    want = _prompt_tail(messages).lower()
+    if "looper" in want:
+        return "sewing machine looper"
+    if any(word in want for word in LOCAL_WORDS):
+        return "LOCAL"
+    digest = _digest(messages)
+    return LIBRARY_QUERIES[int(digest[:8], 16) % len(LIBRARY_QUERIES)]
+
+
+def _librarian_local(messages: list[dict[str, Any]], call_id: str = "") -> str:
+    text = "\n".join(
+        str(message.get("content", ""))
+        for message in messages
+        if message.get("role") == "user"
+    )
+    register = text.split("The register:", 1)[1] if "The register:" in text else ""
+    ids = re.findall(r"(?m)^([a-z0-9_]+): ", register)
+    if not ids or "news" in text.lower():
+        return "none"
+    entry = "office" if "office" in ids else ids[0]
+    return f"{entry} hours"
+
+
+def _world_fact(messages: list[dict[str, Any]], call_id: str = "") -> str:
+    question = _prompt_tail(messages).lower()
+    if "hour" in question or "open" in question:
+        return "The school office opens at eight in the morning and closes at four in the afternoon."
+    if "price" in question:
+        return "The school's lessons cost sixty zloty for one hour."
+    return "The place has stood where it stands since the war."
+
+
+def _referee_buy(messages: list[dict[str, Any]], call_id: str = "") -> str:
+    text = "\n".join(
+        str(message.get("content", ""))
+        for message in messages
+        if message.get("role") == "user"
+    )
+    her_text = text.split("Her text:", 1)[1] if "Her text:" in text else ""
+    her_text = her_text.split("Answer one of:", 1)[0].lower()
+    if "looper" in her_text and any(word in her_text for word in (
+            "write", "send", "order", "buy", "take the card")):
+        return "looper"
+    return "no"
+
+
 def _wake(messages: list[dict[str, Any]], call_id: str = "") -> str:
     return _variant(messages, WAKE_PROSE) + "\n\nNOTES:\n" + _variant(
         messages, WAKE_NOTES)
@@ -161,41 +299,6 @@ def _other(messages: list[dict[str, Any]], call_id: str = "") -> str:
     if _call_step(call_id) >= 2:
         text += "\nEND"
     return text
-
-
-def _free(messages: list[dict[str, Any]], call_id: str = "") -> str:
-    text = "\n".join(
-        str(message.get("content", ""))
-        for message in messages
-        if message.get("role") == "user"
-    )
-    keys: list[str] = []
-    for match in OFFER_RE.finditer(text):
-        key = match.group(1)
-        if key not in keys:
-            keys.append(key)
-    step = _call_step(call_id)
-    if step >= 3 or not keys:
-        action = "bed"
-        prose = "I turn the light off and go up. The car is on the drive."
-    else:
-        # Exercise the B4c engines: step 1 takes a project with actions, step
-        # 2 goes out.
-        project = next((key for key in (
-            "project:overlock", "project:jadzia_lucznik",
-            "project:singer_treadle") if key in keys), None)
-        if project is None:
-            project = next((key for key in keys
-                            if key.startswith("project:")), None)
-        going = next((key for key in keys if key.startswith("go:")), None)
-        if step == 1 and project:
-            action = project
-        elif step == 2 and going:
-            action = going
-        else:
-            action = next((key for key in keys if key != "bed"), "bed")
-        prose = _variant(messages, FREE_PROSE)
-    return prose + "\nACTION: " + action
 
 
 def _letter(messages: list[dict[str, Any]], call_id: str = "") -> str:
@@ -348,7 +451,10 @@ def day_registry() -> dict[str, Callable[..., str]]:
         "referee.free": _referee,
         "referee.verdict": _referee,
         "referee.project": _referee_project,
-        "referee.buy": _referee,
+        "referee.buy": _referee_buy,
+        "librarian.query": _librarian_query,
+        "librarian.local": _librarian_local,
+        "world.fact": _world_fact,
         "world.render": _render,
         "fragmenter": _fragmenter,
         "dream.strip": _dream_strip,

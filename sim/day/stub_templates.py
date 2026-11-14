@@ -321,6 +321,40 @@ PURPOSES: dict[str, dict[str, Any]] = {
         "limit_words": 40,
         "temperature": 0.0,
     },
+    "librarian.query": {
+        "template": (
+            "A woman sits at a computer. She has said, in her own words, what "
+            "she wants to find. Turn it into what she would type into a search "
+            "box. Use her own terms, at most 8 words, English, no quotation "
+            "marks and no operators. If it is about her own town or the next "
+            "one, a person there, a shop, an office, opening hours, a price or "
+            "a timetable, or if she wants news, answer with the one word "
+            "LOCAL. Answer with the search words alone, or LOCAL.\n@@@\n"
+            "{want}"
+        ),
+        "limit_words": 8,
+        "temperature": 0.0,
+    },
+    "librarian.local": _referee(
+        "Below: what a woman wants to find out about her town, and the town's "
+        "register, one entry per line with its id first. Which entry is it "
+        "about, and which of these things about it does she want: hours, "
+        "address, price, timetable, phone, owner, sells, distance, year? "
+        "Answer with the entry's id and the thing, as: id thing. If no entry "
+        "fits, or she wants news, answer: none\n@@@\n"
+        "She wants:\n{her_text}\n\n"
+        "The register:\n{options}",
+        4,
+    ),
+    "referee.buy": _referee(
+        "Below: something a woman was offered, with its price, and what she "
+        "wrote. Does she buy it or order it in this text? Meaning to is not "
+        "buying.\n@@@\n"
+        "The offer:\n{situation}\n\n"
+        "Her text:\n{her_text}\n\n"
+        "Answer one of:\n{options}",
+        5,
+    ),
     "world.render": {
         "template": (
             "Describe a place as a woman finds it when she walks in or stops "

@@ -28,6 +28,7 @@ DATED_CAUSES = frozenset({
 })
 FORMULA_CAUSES = frozenset({
     "body_night",
+    "buy",
     "closeness_drift",
     "consequence_tick",
     "contact",
@@ -37,8 +38,11 @@ FORMULA_CAUSES = frozenset({
     "energy_per_step",
     "file_write",
     "fragmenter",
+    "habituation",
+    "lookup",
     "mood_night",
     "others_advance",
+    "post_arrival",
     "project_action",
     "project_paid",
     "project_status",

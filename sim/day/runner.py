@@ -125,8 +125,30 @@ def _check_prev(run_dir: Path, fork_id: str, day: int, world: Any = None
     return prev, fork_path, fork_record
 
 
+def _web_cache(root: Path, world: Any, port: Any, replay: bool) -> Any:
+    """The run mode's web cache (B5b): fake shelf, live web, or NoNetwork."""
+    from sim.room.cache import WebCache
+    from sim.room.fetch import LiveFetcher, NoNetwork
+    from sim.room.search import ShelfFetcher, ShelfSearch, WikipediaSearch
+
+    config = world.config
+    mode = getattr(getattr(port, "backend", None), "mode", "")
+    if replay or mode == "replay":
+        return WebCache(root, NoNetwork(), NoNetwork(), live=False,
+                        config=config)
+    if mode == "fake":
+        return WebCache(
+            root,
+            ShelfSearch(getattr(world, "shelf", []) or [], config),
+            ShelfFetcher(getattr(world, "shelf", []) or [], config),
+            live=True, config=config)
+    fetcher = LiveFetcher(config=config)
+    return WebCache(root, WikipediaSearch(fetcher, config), fetcher,
+                    live=True, config=config)
+
+
 def run_day(run_dir: str | Path, fork_id: str, day: int, port: Any, world: Any,
-            log: Any = None, *, replay: bool = False) -> Any:
+            log: Any = None, *, replay: bool = False, cache: Any = None) -> Any:
     """Run one day from the day-1 snapshot and write the day snapshot."""
     root = Path(run_dir)
     prev, fork_path, fork_record = _check_prev(root, fork_id, day, world)
@@ -149,6 +171,13 @@ def run_day(run_dir: str | Path, fork_id: str, day: int, port: Any, world: Any,
     recorder.set("/day", day, "dated:day_start")
     recorder.set("/date", world.date(day), "dated:day_start")
     recorder.set("/person/body/hours_driven", 0.0, "dated:day_start")
+    flags = (state.get("person") or {}).get("flags") or {}
+    due_day = flags.get("looper_due_day")
+    if (isinstance(due_day, int) and not isinstance(due_day, bool)
+            and due_day == day and not flags.get("looper_bought")):
+        # The ordered looper reaches the post on its day (P13).
+        recorder.set("/person/flags/looper_bought", True,
+                     "formula:post_arrival")
     valence_start = float(state["person"]["mood"]["valence"])
 
     plan = plan_day(state, day, world, log, write_plan=not replay)
@@ -157,8 +186,10 @@ def run_day(run_dir: str | Path, fork_id: str, day: int, port: Any, world: Any,
             recorder.add("/person/money/deposit", int(item["amount"]),
                          "dated:money", lo=0)
 
+    if cache is None:
+        cache = _web_cache(root, world, port, replay)
     day_run = beats.run_beats(state, world, plan, log, port, day, fork_id,
-                              valence_start)
+                              valence_start, cache=cache)
     run_night(state, day, world, port, log, fork_id, day_run.texts,
               valence_start)
 
