@@ -431,7 +431,8 @@ Run
   days: 28
   versions: Versions
   budget_usd: float
-  cost_usd: float
+  cost_usd: float           cost_nusd / 1e9, rounded; for reading only
+  cost_nusd: int            the spend in nano-dollars (1e-9 USD); the meter and the cap use this
   forks: list[str]
   status: str
 
@@ -466,7 +467,10 @@ LogEntry
 
 payload by kind:
   model_call: call_id, purpose, model, params, request_blob, request_hash,
-              response_text, usage {in, out, cache_hit}, cost_usd, wall_ms
+              response_text, usage {in, out, cache_hit}, cost_usd, cost_nusd, wall_ms
+              (cost_nusd is the exact integer; cost_usd is it rounded to 4 places.
+               Canonical floats keep 4 places, and a Flash call costs about 0.0002 USD.
+               Changed in session 5, B1 review.)
   draw:       scope, key, u, used_for
   state_op:   op, path, before, after, cause      cause = card id, option id, formula name or dated item
   fetch:      query or url, cache_key, hit

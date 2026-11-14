@@ -1,0 +1,283 @@
+{
+  "effect_sizes": {
+    "S": 0.05,
+    "M": 0.15,
+    "L": 0.35
+  },
+  "valence_scale": {
+    "value": 0.85,
+    "_note": "0.5 + Volatility/100; for her 0.85"
+  },
+  "valence_baseline_pull": 0.25,
+  "lingering_half_life_volatility": {
+    "value": 8.5,
+    "_note": "2 + (100 - Volatility)/10 days; for her 8.5"
+  },
+  "tension_half_life_grudge": {
+    "value": 60,
+    "_note": "7 * (60/7) ** ((70 - Compassion)/32) days; for her 60"
+  },
+  "hidden_tension_half_life": {
+    "value": 8.5,
+    "weronika_override": 365,
+    "_note": "3 + Politeness/4 days unless overridden; for her 8.5, Weronika 365"
+  },
+  "closeness_drift": {
+    "per_day": -0.002,
+    "after_days_without_contact": 14
+  },
+  "retrieve_min": 0.15,
+  "new_fragment_stability": {
+    "base_days": 2,
+    "per_salience_days": 3,
+    "_note": "2 + 3 * salience days"
+  },
+  "recall_stability": {
+    "multiplier": 1.6,
+    "maximum_days": 720
+  },
+  "seed_memory_stability": {
+    "base_days": 400,
+    "per_salience_days": 100,
+    "_note": "400 + 100 * salience days"
+  },
+  "dream_remember_nothing": {
+    "p": 0.35,
+    "p_after_under_5h": 0.65,
+    "short_sleep_hours": 5
+  },
+  "dream_kept": {
+    "min_fraction": 0.25,
+    "max_fraction": 0.5
+  },
+  "dream_noise_words": {
+    "value": 5,
+    "_note": "3 + round(5 * Openness/100); for her 5"
+  },
+  "sleep": {
+    "hours": 7.0,
+    "hours_when_woken_at_4": 6.0,
+    "p_woken_at_4": 0.7142857142857143,
+    "window_open_hours": -1.0,
+    "hard_day_hours": -0.5
+  },
+  "window_open_p": 0.3,
+  "morning_energy": {
+    "value": 0.55,
+    "_note": "clamp(0.85 * sleep/8 - 0.03 * back, 0.1, 1); for her 0.55"
+  },
+  "routine_variations": {
+    "value": 1.2,
+    "_note": "0.4 + 4 * (1 - Orderliness/100) a lesson day; for her 1.2"
+  },
+  "social_beat": {
+    "value": 0.62,
+    "_note": "0.45 + 0.6 * Enthusiasm/100; for her 0.62"
+  },
+  "she_opens": {
+    "value": 0.7,
+    "_note": "p = Assertiveness/100, with an unresolved line at tension >= 0.3; for her 0.70"
+  },
+  "withdrawal_after_bad_event": {
+    "value": 0.6,
+    "_note": "p = Withdrawal/100; for her 0.60"
+  },
+  "free_time_steps": {
+    "base": 2,
+    "per_industriousness": 4,
+    "holiday_sunday_bonus": 2,
+    "maximum": 7,
+    "_note": "round(2 + 4 * Industriousness/100 * energy), +2 on holidays and Sundays, at most 7"
+  },
+  "overlock_named_first": {
+    "value": 0.72,
+    "_note": "p = Industriousness/100; for her 0.72"
+  },
+  "energy_per_step": {
+    "cost": 0.08,
+    "stop_below": 0.15
+  },
+  "P_EVENT": {
+    "S": 0.6,
+    "A": 0.1,
+    "B": 0.7,
+    "C": 0.7,
+    "D": 0.7,
+    "E": 0.6
+  },
+  "KIND_WEIGHTS": {
+    "S": {
+      "personal": 0.45,
+      "social": 0.3,
+      "world": 0.25
+    },
+    "A": {
+      "personal": 0.34,
+      "social": 0.33,
+      "world": 0.33
+    },
+    "B": {
+      "personal": 0.8,
+      "social": 0.1,
+      "world": 0.1
+    },
+    "C": {
+      "personal": 0.1,
+      "social": 0.8,
+      "world": 0.1
+    },
+    "D": {
+      "personal": 0.1,
+      "social": 0.1,
+      "world": 0.8
+    },
+    "E": {
+      "personal": 0.45,
+      "social": 0.3,
+      "world": 0.25
+    }
+  },
+  "KIND_ORDER": [
+    "personal",
+    "social",
+    "world"
+  ],
+  "secret_gate": {
+    "hide_below": 0.4,
+    "if_asked_up_to": 0.75,
+    "draw_jitter": 0.1,
+    "_note": "hide < 0.4 <= if asked < 0.75 <= tell; draw gives +/-0.1"
+  },
+  "social_outcomes": {
+    "matter_settled": {
+      "tension": -0.05,
+      "closeness": 0.03
+    },
+    "friction_aloud": {
+      "tension": 0.1,
+      "closeness": -0.02
+    },
+    "friction_swallowed": {
+      "hidden_tension": 0.1
+    },
+    "apology_her": {
+      "tension": -0.15
+    },
+    "apology_them": {
+      "tension": -0.1
+    },
+    "secret_told:<id>": {
+      "secret_revealed": true,
+      "unresolved_added": true
+    },
+    "asked:<want>": {
+      "want_status": "asked"
+    },
+    "granted:<want>": {
+      "want_status": "granted",
+      "closeness": 0.03
+    },
+    "refused:<want>": {
+      "want_status": "refused",
+      "closeness": -0.03
+    },
+    "nothing": {}
+  },
+  "cancellations": {
+    "p_per_lesson": 0.06
+  },
+  "arrivals": {
+    "p_per_week_per_free_slot": 0.5
+  },
+  "exam_pass_p": 0.3333333333333333,
+  "lookups_per_day": 2,
+  "connection_down_p": 0.03,
+  "librarian_modes": {
+    "hit": 0.75,
+    "neighbour": 0.18,
+    "far": 0.07
+  },
+  "habituation": {
+    "recent_weight": 0.35,
+    "established_weight": 0.6,
+    "lookup_shortening": 0.5,
+    "lookup_short_words": 120,
+    "neighbour_shortening": 0.4
+  },
+  "shelf_weights": {
+    "art_nature": {
+      "value": 0.17,
+      "_note": "0.05 + 0.4 * Openness/100; for her 0.17"
+    },
+    "idea_dense": {
+      "value": 0.51,
+      "_note": "0.1 + 0.6 * Intellect/100; for her 0.51"
+    }
+  },
+  "budget_cap": {
+    "source": "run.json budget_usd"
+  },
+  "models": {
+    "deepseek-flash": {
+      "input_cache_hit": 0.006,
+      "input_cache_miss": 0.3,
+      "output": 1.2,
+      "peak": {
+        "input_cache_hit": 0.006,
+        "input_cache_miss": 0.3,
+        "output": 1.2
+      },
+      "off_peak": {
+        "input_cache_hit": 0.003,
+        "input_cache_miss": 0.15,
+        "output": 0.6
+      },
+      "price_basis": "peak",
+      "price_source": "https://api-docs.deepseek.com/quick_start/pricing",
+      "price_checked": "2026-11-14"
+    },
+    "deepseek-v4-pro": {
+      "input_cache_hit": 0.044,
+      "input_cache_miss": 1.32,
+      "output": 3.96,
+      "peak": {
+        "input_cache_hit": 0.044,
+        "input_cache_miss": 1.32,
+        "output": 3.96
+      },
+      "off_peak": {
+        "input_cache_hit": 0.022,
+        "input_cache_miss": 0.66,
+        "output": 1.98
+      },
+      "price_basis": "peak",
+      "price_source": "https://api-docs.deepseek.com/quick_start/pricing",
+      "price_checked": "2026-11-14"
+    }
+  },
+  "price_source": "https://api-docs.deepseek.com/quick_start/pricing",
+  "price_checked": "2026-11-14",
+  "pricing_basis": "peak",
+  "purposes": {
+    "default": {
+      "model": "deepseek-flash",
+      "params": {
+        "temperature": 0.7,
+        "max_tokens": 4096,
+        "thinking": {
+          "type": "disabled"
+        }
+      }
+    },
+    "ping": {
+      "model": "deepseek-flash",
+      "params": {
+        "max_tokens": 64,
+        "temperature": 0,
+        "thinking": {
+          "type": "disabled"
+        }
+      }
+    }
+  }
+}
