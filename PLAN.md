@@ -35,7 +35,7 @@ Each session reads `PLAN.md` and `HANDOFF.md` first. Before it ends, it updates 
 | 1 | Opus high | Decisions | — | done 2026-11-13 |
 | 2 | Opus **xhigh** | Contracts | 1 | done 2026-11-13 |
 | 3 | Fable high | Prompts | 2 | done 2026-11-13 |
-| 4 | Opus high | The other people | 2 (runs in parallel with 3) | not started |
+| 4 | Opus high | The other people | 2 (runs in parallel with 3) | done 2026-11-14 |
 | 5 | Opus high | Build orchestration (can split into 5a and 5b) | 2; 3 and 4 by build phase B4 | not started |
 | 6 | Opus high | Phase 0 run | 5 | not started |
 | 7 | Fable high | Read the three days | 6 | not started |

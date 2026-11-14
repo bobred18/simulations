@@ -1,5 +1,44 @@
 # Handoff
 
+## After session 4 (the other people), 2026-11-14, Opus 5.5 high
+
+**Done.**
+- `design/people.md` (design file 5). It holds:
+  - what each of the six tests (1) and her day-0 records of them (2);
+  - the six OtherFiles in the contracts 3.8 schema, as ```json blocks for B4 (3): Marek, Weronika, Zbigniew, Bogusia, Rysiek, Teresa, with 10 secrets, their tells, readiness and triggers;
+  - when each secret can come out with no trigger (4);
+  - the letters (5): day 6 and day 20 stand; how a letter reaches every fork (a delivery card in the `event` slot, then the letter beat that evening). This settles prompts Part E point 2;
+  - the drafts from contracts §13 (6): the overlock's truth kept, with 13 actions written out; the hour-before table kept; the transfer pupil written (Sebastian Wawrzyniak, from day 6, exam day 14); the roadworks on day 6 kept; the two queue machines written; Weronika's tension split kept (section 2);
+  - where the identity card's cut facts go (7): a table of fact to card. This settles prompts Part E point 13, except the facts that fit no card (J3);
+  - the flat check (8): Marek and Teresa are marked "at risk" for Fable in session 7, not polished;
+  - open points (9) and what was checked (10).
+- `design/cards-people.md`: 38 authored cards. 15 fixed cards (with the two letter-delivery cards), 7 probe cards (p1 to p6 and p2_result), 16 want cards for the 13 wants that have a card (Weronika's has none on purpose). The header gives the defaults, a grammar for `needs` and two new effect forms.
+- `PLAN.md`: session 4 marked done.
+
+**Verified** (script `check_people.py`, run with `py -3.11` from the session scratchpad; last run 0 fails; people.md §10 has the full list):
+- all JSON blocks parse; the person files have every 3.8 field;
+- `life` 234 to 286 words, `talk` 115 to 145 with 4 or 5 sample lines;
+- every card text 40 to 120 words, at least one effect, exactly one default option;
+- 85 date mentions match their weekdays; every dated card's `from_day` matches its date;
+- the readiness table equals `readiness0 + growth × day`;
+- no feeling word (85-word list) and no idea word in any person or card string;
+- no tell in a card before its reveal, and none in seed §3 to §6, town MODEL READS or prompts Part B;
+- LF endings.
+The first run found 7 fails: 3 short cards, 3 tells that collided with MODEL READS text ("Hanover" is in the town's distance table, "31 March" in the hospital line, "the buyer" in the overlock buyer's card), and one script false positive. One feeling word ("glad") was in Bogusia's `life`. All are fixed.
+
+**Assumed, not checked.**
+- The word lists are the script's own. B4 runs I12 and I14 again with `world/feelings.txt`, `world/forbidden.txt` and the whole deck.
+- The overlock and the queue machines were not played through. Whether a fork can solve the overlock before 1 December is untested.
+- No model has spoken as any of the six. The flat check is one reader's judgment.
+- The `needs` grammar was not parsed by any code.
+
+**Open.**
+- Jakub (people.md §9): J1, whether Marek's departure and Weronika's possible arrival load the last week too much (recommend keep); J2, whether to write letter 2 after reading reply 1, with a pause after day 7 (default: no); J3, whether to raise the identity card to about 1,000 words for the facts that fit no card (recommend yes; same as prompts Part E point 13).
+- Session 5 (people.md §9): P1 the dream rule and Weronika's hidden tension; P2 the card builder's substring rule for seed §3 in the second person; P3 trigger kinds and `asked_about:` ids for `referee.social`; P4 the hour-before override for the transfer pupil; P5 Teresa's exam day moves Damian's block; P6 a card that reads a world draw; P7 two new effect forms; P8 parse the `needs` grammar.
+- Session 7: Fable reads Marek and Teresa first (people.md §8). The fix, if needed, is in their `talk`.
+
+**Next: session 5 (Opus high, build orchestration).** Starter prompt in `PLAN.md`. It needs contracts, prompts, people and cards-people.
+
 ## After session 3 (prompts), 2026-11-13, Fable 5.2
 
 **Done.**
