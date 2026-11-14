@@ -10,7 +10,9 @@
 - d1 data (10631c6) and the d2 deck (fc66766) are committed, with build-log rows.
 - B2 (the day) is reviewed and committed with `design/decisions-5.md` and the contracts edits. Opus fixed 2 findings (the verdict rule, the thin `feelings.txt`); `design/build-log.md` has the row and the notes for B3 to B5. 151 tests pass.
 - B3 (the night) is reviewed and committed: 1 finding fixed by Opus (fragment refs are call ids, not log seqs; contracts 3.4 edited). 219 tests pass. `design/build-log.md` has the row, the finding and the notes for B4 and B5.
-- Next: the core review, an Opus xhigh subagent (contracts 12: every invariant I1 to I15 holds in the code; sections 2 to 6 followed). Brief it to read in full what the B3 review did not: `sim/night/{dream,body,decay}.py`, `sim/core/forks.py`, the beats diff of commit B3. Then B4 (prep: P10, Opus writes the identity-card additions).
+- In flight (launched 2026-11-14): the core review, an Opus xhigh Agent subagent, writing `design/core-review.md` (read-only otherwise; run ids corecheck1/2). It reads in full `sim/night/{dream,body,decay}.py`, `sim/core/forks.py` and the B3 beats diff. When it ends: triage the findings (fix small ones, brief dsh for larger), add a build-log row "Core review", commit. If this session dies first, rerun it from the brief shape in the build log.
+- P10 done (2026-11-14): the identity card in `design/prompts.md` (slot: identity) is 854 words, with the body, the cannot-dos and the two beliefs back in seed §3's words; the nine planted facts of seed §3 are in it and the feeling scan finds none. B4 loads that card in place of the stub in `sim/day/stub_templates.py`.
+- Then the B4 brief, after the core review triage (its findings may change the brief).
 
 **Finished workers (2026-11-14).** Three dsh workers ran in the background, launched from the repo root:
 - `b2` (`.ds/brief_b2.md`): B2, the day. Review it against contracts 4 and 6 and I1, I2, I6, I10, I14, then commit, then a build-log row.
