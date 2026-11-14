@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date as date_type
 from typing import Any, Mapping
 
 from sim.core import canon, schema
@@ -141,6 +142,48 @@ def _lingering(name: str, obj: str, strength: float, clock: str) -> dict[str, An
     )
 
 
+def _monthly_strength(config: Mapping[str, Any], day_date: date_type) -> float:
+    monthly = ((config.get("night") or {}).get("monthly") or {})
+    low = float(monthly.get("low", 0.4))
+    high = float(monthly.get("high", 0.6))
+    first = int(monthly.get("from", 8))
+    last = int(monthly.get("to", 11))
+    return high if first <= day_date.day <= last else low
+
+
+def _seed_fragments(world: Any) -> list[dict[str, Any]]:
+    """The fifteen seed memories of seed sheet section 4 (contracts 3.4)."""
+    fragments: list[dict[str, Any]] = []
+    base = date_type(2026, 11, 10)
+    for item in getattr(world, "seed_memories", []) or []:
+        year = int(item["year"])
+        text = str(item["text"])
+        salience = int(item["salience"])
+        fragments.append(schema.new(
+            "Fragment",
+            id=str(item["id"]),
+            text=text,
+            source=schema.new(
+                "FragmentSource",
+                kind="seed",
+                ref=f"seed:{item['id']}",
+                span=[0, len(text)],
+            ),
+            day=(date_type(year, 7, 1) - base).days,
+            year=year,
+            people=[str(person) for person in item.get("people", [])],
+            place=item.get("place"),
+            feeling=item.get("feeling", "none"),
+            salience=salience,
+            strength=1.0,
+            stability=400.0 + 100.0 * salience,
+            last_recalled=0,
+            recalls=0,
+            retrievable=True,
+        ))
+    return fragments
+
+
 def _skills() -> dict[str, dict[str, Any]]:
     rows = (
         ("machine_repair", "machine repair", 0.7, 0.01),
@@ -238,6 +281,7 @@ def _others(world: Any) -> dict[str, dict[str, Any]]:
 
 def initial_state(world: Any, versions: Mapping[str, Any] | Any) -> dict[str, Any]:
     identity = world.identity_slot_text()
+    monthly = _monthly_strength(world.config, date_type(2026, 11, 10))
     person = schema.new(
         "Person",
         identity_hash=canon.sha256_hex(identity.encode("utf-8")),
@@ -249,7 +293,7 @@ def initial_state(world: Any, versions: Mapping[str, Any] | Any) -> dict[str, An
             energy=0.55,
             lingering=[
                 _lingering("resentment", "zbigniew", 0.6, "grudge"),
-                _lingering("unease", "weronika", 0.4, "monthly"),
+                _lingering("unease", "weronika", monthly, "monthly"),
                 _lingering("stubbornness", "overlock", 0.5, "project"),
             ],
         ),
@@ -276,7 +320,7 @@ def initial_state(world: Any, versions: Mapping[str, Any] | Any) -> dict[str, An
             ],
         ),
         relationships=_relationships(world),
-        memory=[],
+        memory=_seed_fragments(world),
         skills=_skills(),
         files=dict(START_FILES),
         preoccupations=[

@@ -1,0 +1,186 @@
+[
+  {
+    "id": "M01",
+    "year": 1986,
+    "age": 8,
+    "place": "school hall",
+    "people": [
+      "mrs zawadzka"
+    ],
+    "feeling": "shame",
+    "salience": 4,
+    "text": "Teacher's Day, second class. I had \"Lokomotywa\". I said \"Stoi na stacji lokomotywa\" and then nothing. The hall smelled of floor polish and carnations. I counted the wall bars. Mrs Zawadzka took the microphone and said, \"Thank you, Dorotka, sit down.\" Somebody's father laughed. I still know the whole poem."
+  },
+  {
+    "id": "M02",
+    "year": 1988,
+    "age": 10,
+    "place": "Sulmtex sewing hall",
+    "people": [
+      "mother"
+    ],
+    "feeling": "pain",
+    "salience": 4,
+    "text": "Mother took me into the hall on a Saturday shift. Two hundred machines. You could not hear a word, the women read lips. It smelled of oil and hot cloth. She let me press the pedal on her Textima. I put my left hand where the cloth goes. The needle went through the nail. The forewoman poured spirit on it and said I would remember. She was right."
+  },
+  {
+    "id": "M03",
+    "year": 1989,
+    "age": 11,
+    "place": "Jarosławiec, the plant's holiday camp",
+    "people": [
+      "artur"
+    ],
+    "feeling": "fear",
+    "salience": 3,
+    "text": "The pier at the camp. Artur from Group 3 pushed me in for a bet. The water was green and it was loud inside my ears. The lifeguard pulled me out by the hair. I had a 5-złoty coin in my fist the whole time and did not let go. I have not been in water above the knee since."
+  },
+  {
+    "id": "M04",
+    "year": 1992,
+    "age": 14,
+    "place": "the PKS depot yard",
+    "people": [
+      "father"
+    ],
+    "feeling": "shame",
+    "salience": 4,
+    "text": "Sunday, the depot yard, father's Fiat 126p. Yellow, the colour was called Bahama. The choke lever was between the seats. I stalled it 11 times. He counted out loud each time. On the way home he drove and said nothing, and at the gate he said, \"Next Sunday.\" I teach in the same yard now."
+  },
+  {
+    "id": "M05",
+    "year": 1996,
+    "age": 18,
+    "place": "the exam centre in Mirogoszcz",
+    "people": [
+      "the examiner"
+    ],
+    "feeling": "shame",
+    "salience": 4,
+    "text": "14 May 1996. White Fiat Uno. Hill start. I rolled back, he said more than 20 cm, and he pressed his brake. He was eating sunflower seeds and did not stop. I passed on 2 July. At home I said I passed the first time because father was telling the neighbours already. I have said it ever since."
+  },
+  {
+    "id": "M06",
+    "year": 2009,
+    "age": 31,
+    "place": "the bypass",
+    "people": [
+      "mr wolski"
+    ],
+    "feeling": "anger",
+    "salience": 4,
+    "text": "Hour 9. He put his hand on my knee at 70 km/h and said I had a nice way of explaining. I told him to pull over. He got out to check a tyre I said was soft. I moved across and drove off. It was 6 km to town and it was sleeting. Zbyszek gave him his money back and told me I could have handled it more calmly."
+  },
+  {
+    "id": "M07",
+    "year": 2011,
+    "age": 33,
+    "place": "crossing of Kolejowa and 3 Maja",
+    "people": [
+      "paulina"
+    ],
+    "feeling": "fear",
+    "salience": 4,
+    "text": "Hour 3. Paulina went through on red. I was on the brake with my whole weight and it was not enough. A bread van hit the rear right door. The sound was like a wardrobe falling. Nobody was hurt. The van driver bought her a tea. Since then nobody goes onto that crossing before hour 6."
+  },
+  {
+    "id": "M08",
+    "year": 2012,
+    "age": 34,
+    "place": "a petrol station in Slovenia",
+    "people": [
+      "marek",
+      "weronika"
+    ],
+    "feeling": "anger",
+    "salience": 3,
+    "text": "Driving to Makarska in the Octavia, 1,300 km. I told Marek about his following distance from Katowice to Maribor. At the station he put the keys on the roof on my side and got in the back with Weronika. I drove the rest and the whole way home. He has not driven with me in the car since unless there was no other way."
+  },
+  {
+    "id": "M09",
+    "year": 2014,
+    "age": 36,
+    "place": "the WORD car park in Mirogoszcz",
+    "people": [
+      "bartek",
+      "mother"
+    ],
+    "feeling": "grief",
+    "salience": 5,
+    "text": "9 November. I was waiting for Bartek. The phone was on silent in the door pocket. Seven missed calls from mother. Bartek came out with the paper, he had passed, he wanted to hug me. I drove him home first, 34 km, because the car had to go back. Then the hospital. Father had been dead since half past ten. He was in the garage, by the vice."
+  },
+  {
+    "id": "M10",
+    "year": 2016,
+    "age": 37,
+    "place": "the school office",
+    "people": [
+      "zbigniew"
+    ],
+    "feeling": "anger",
+    "salience": 3,
+    "text": "2 February. A pupil's mother complained to Zbyszek that the car smelled of smoke. He told me at the desk, with Patrycja from the accounts listening. I had most of a packet of blue L&M. I put it in the glovebox and did not smoke again. The packet stayed there a year so that he would see it."
+  },
+  {
+    "id": "M11",
+    "year": 2017,
+    "age": 39,
+    "place": "the Rio",
+    "people": [
+      "marta olszak"
+    ],
+    "feeling": "none",
+    "salience": 3,
+    "text": "Marta Olszak. First lesson, ten minutes: hands like wood, eyes on the bonnet. I wrote \"never\". She passed the first time, no errors, on 6 October. The route was the easy one and Lesiak was in a good mood. One swallow."
+  },
+  {
+    "id": "M12",
+    "year": 2019,
+    "age": 41,
+    "place": "the cemetery in Sulmierz",
+    "people": [
+      "kacper wrona",
+      "his mother"
+    ],
+    "feeling": "grief",
+    "salience": 5,
+    "text": "Kacper Wrona. I wrote \"first time, fast hands\" and he passed in June 2018. On 23 March 2019 he took the Dąbrówka bend in his father's BMW at 140. Three in the car, one lived. At the funeral I stood at the back by the tap. His mother looked at me over the others. She did not say anything. I did not cross anything out in the notebook."
+  },
+  {
+    "id": "M13",
+    "year": 2020,
+    "age": 42,
+    "place": "the garage",
+    "people": [
+      "rysiek"
+    ],
+    "feeling": "pride",
+    "salience": 4,
+    "text": "April 2020, the school was shut for nine weeks and I had 2,080 zł of standstill benefit. Mother's Łucznik 466 had stood since 1998. Rysiek said over the fence it would never sew, the hook was out and I would not find it. I had the paper manual and a feeler gauge. On the sixth day it made a seam on a strip of sheet. I hung the strip on the fence."
+  },
+  {
+    "id": "M14",
+    "year": 2023,
+    "age": 45,
+    "place": "the WORD car park in Mirogoszcz",
+    "people": [
+      "weronika",
+      "lesiak"
+    ],
+    "feeling": "anger",
+    "salience": 5,
+    "text": "17 August, 31 degrees, the tar was soft. Weronika's second try. Lesiak got out first and shook his head: she had cut in front of a bus on the Sybiraków roundabout. Two instructors from Mirogoszcz were standing by me. I said, \"I would have failed you too.\" She took the bus home. She has not sat behind a wheel with me since."
+  },
+  {
+    "id": "M15",
+    "year": 2022,
+    "age": 44,
+    "place": "the Rio, parked at the office",
+    "people": [
+      "jakub"
+    ],
+    "feeling": "relief",
+    "salience": 3,
+    "text": "Kuba, 2022. My phone had a cleaner on it that I did not put there. Every hour it said the phone was dirty and wanted money. He looked at it for 10 seconds before his lesson and said it was a virus dressed as a cleaner. It was gone in 2 minutes. On the yard he failed twice and in town once, and he passed the 4th time. With the phone he passed the first time."
+  }
+]

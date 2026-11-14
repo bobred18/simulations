@@ -37,7 +37,7 @@ class ImportScanTests(unittest.TestCase):
     def test_day_world_and_night_packages_are_offline(self) -> None:
         import sim.day.beats
         import sim.day.runner
-        import sim.night.stub
+        import sim.night.night
         import sim.world.plan
         import sim.world.world
 

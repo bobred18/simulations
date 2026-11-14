@@ -240,7 +240,9 @@ Fragment
   id: str                   "M01".."M15" for seed memories; else f"{fork_id}-{day:02d}-{n:02d}"
   text: str                 verbatim, at most 80 words
   source: {kind: "seed" | "beat" | "said" | "read" | "letter" | "dream",
-           ref: str,         log seq, file name or lookup id
+           ref: str,         the call id of the model call that gave the text (stable
+                             in replay, unlike a log seq; B3 review), a letter
+                             id, "seed:Mnn", a file name or a lookup id
            span: [int, int]} character span in the source text
   day: int                  the day it happened; a seed memory gets minus the days before 2026-11-11
   year: int

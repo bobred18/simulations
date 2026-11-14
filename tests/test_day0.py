@@ -42,7 +42,7 @@ class Day0Tests(unittest.TestCase):
         self.assertEqual(set(lingering), {"resentment", "unease", "stubbornness"})
         self.assertEqual(lingering["resentment"]["object"], "zbigniew")
         self.assertEqual(lingering["resentment"]["strength"], 0.6)
-        self.assertEqual(lingering["unease"]["strength"], 0.4)
+        self.assertEqual(lingering["unease"]["strength"], 0.6)
         self.assertEqual(lingering["stubbornness"]["strength"], 0.5)
 
     def test_body_money_files_projects(self) -> None:

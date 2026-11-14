@@ -27,6 +27,13 @@ B5_LINES = [
 IDEA_WORDS = re.compile(r"\b(idea|ideas|game|brainstorm|creative|invent|inspiration)\b",
                         re.IGNORECASE)
 
+# decisions-5 E1: harness-side templates that map feelings are out of I14's
+# scope.  The fragmenter names the charge list; the dream templates are
+# harness-side too.
+FEELING_TEMPLATE_EXEMPT = frozenset({
+    "fragmenter", "dream.strip", "dream.recombine",
+})
+
 
 def _word_pattern(words: set[str]) -> re.Pattern[str]:
     ordered = sorted(words, key=len, reverse=True)
@@ -61,6 +68,8 @@ class FeelingScanTests(unittest.TestCase):
 
     def test_stub_fixed_text_is_clean(self) -> None:
         for purpose, spec in stub_templates.PURPOSES.items():
+            if purpose in FEELING_TEMPLATE_EXEMPT:
+                continue
             with self.subTest(purpose=purpose):
                 self.assertClean(purpose, templates.fixed_text(
                     spec["template"], stub_templates.STUB_PROMPTS["blocks"]))
@@ -70,6 +79,8 @@ class FeelingScanTests(unittest.TestCase):
     def test_stub_slot_headings_are_clean(self) -> None:
         slot_marker = re.compile(r"\{[a-z_]+\}")
         for purpose, spec in stub_templates.PURPOSES.items():
+            if purpose in FEELING_TEMPLATE_EXEMPT:
+                continue
             for match in templates.SPAN_RE.finditer(spec["template"]):
                 body = slot_marker.sub("", match.group(1))
                 with self.subTest(purpose=purpose, body=body):

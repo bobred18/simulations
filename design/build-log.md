@@ -6,6 +6,7 @@ PLAN session 5 asks for the trial's numbers (VISION 18): findings per review, br
 |---|---|---|---|---|---|---|---|
 | B1 skeleton | `.ds/brief_b1.md` | 20 min | 74k / 185k / 13.6M | 74 pass | 3 | no | Opus, about 40 lines |
 | B2 the day | `.ds/brief_b2.md` | 37 min | 584k / 291k / 69.5M | 150 pass (151 after review) | 2 | no | Opus, about 70 lines and 1 deck card |
+| B3 the night | `.ds/brief_b3.md` | 25 min | 622k / 198k / 50.7M | 218 pass (219 after review) | 1 | no | Opus, about 60 lines |
 
 ## B1 review findings (2026-11-14)
 
@@ -60,3 +61,16 @@ PLAN session 5 asks for the trial's numbers (VISION 18): findings per review, br
 - The E3 closing step of free time is not hooked in; B5 adds it.
 - `config/default.json` holds both `free_time` (B2) and `free_time_steps` plus `energy_per_step` (B1); the code reads `free_time` first. Merge them in B4.
 - Tag damping counts each card once per 7 days (from `deck_use.last_day`), not each showing.
+
+## B3 review findings (2026-11-14)
+
+1. **Fragment refs were log seq numbers.** A live call that fails and is retried writes an `error` entry; replay skips those entries, so every later seq moved and a replayed day would give other refs and other bytes (I1). The worker had patched replay to mirror `model_call` entries into its in-memory log, which hid the problem when nothing failed. Fix: `Fragment.source.ref` is now the call id of the call that gave the text (the recombine call for a dream), the replay mirror is gone, and contracts 3.4 says so. New test `tests/test_replay_after_retry.py`: a fake day with one logged retry error replays to the same bytes. The test passes on the fix; it was not run against the old code (the reasoning above says it would fail).
+
+**Checked by Opus.** `py -3.11 -m unittest discover -s tests`: 219 pass. Done check on `runs/b3check1` (seed 5eed0003): S days 1 to 7 made 11, 10, 12, 9, 9, 12 and 10 fake calls; `replay-day` S day 5 and A day 8 printed OK; the day-5 log has the `day_texts` note, 6 `fragment` entries and one call each for `fragmenter`, `dream.strip` and `dream.recombine`; `forks/A/fork.json` names parent S, day 7, diet A; S's day-7 snapshot and hash are byte-equal to A's copy and unchanged after A's day 8. Read in full: `night.py`, `fragments.py`, `recall.py`, the runner and parse diffs. Not read line by line: `dream.py`, `body.py`, `decay.py`, `forks.py`, the beats diff. The core review covers them.
+
+**Worker's readings, accepted.** Letter fragments use the letter id as ref. Recall ops are logged inside the beat, after the request is built. The window cut uses the flag after Marek's (B4) hook. Morning energy is 0.55 on day 1 and about 0.61 after; no relationship exists yet without `world/people/`, so the hidden-tension sleep cut never fires in the real world until B4.
+
+**For B4 and later.**
+- `world_src/check_data.py` now reports 5 shelf excerpts with feeling words, since `feelings.txt` grew to 121 words. A shelf excerpt is what she reads, not harness text; B5 decides whether I14 exempts it (like a letter) or the excerpts are cut.
+- Others' advance, their memory of her and Marek's nights at home are hooks (`sim/night/others.py`, `body.marek_home_tonight`).
+- A-versus-B diets first differ on day 9 with seed 5eed0003 (diet A has P_EVENT 0.1).

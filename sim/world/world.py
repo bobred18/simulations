@@ -43,7 +43,9 @@ class World:
                  timetable: dict[str, Any], pupils: list[dict[str, Any]],
                  feelings: set[str], deck: list[dict[str, Any]],
                  people: dict[str, dict[str, Any]],
-                 prompts: dict[str, Any], letters: dict[str, str]):
+                 prompts: dict[str, Any], letters: dict[str, str],
+                 seed_memories: list[dict[str, Any]] | None = None,
+                 noise: list[str] | None = None):
         self.run_dir = Path(run_dir)
         self.run_record = run_record
         self.root_seed = str(run_record["root_seed"])
@@ -59,6 +61,8 @@ class World:
         self.people = people
         self.prompts = prompts
         self.letters = letters
+        self.seed_memories = list(seed_memories or [])
+        self.noise = list(noise or [])
 
     # -- loading ---------------------------------------------------------
     @classmethod
@@ -119,10 +123,28 @@ class World:
             for path in sorted(letters_dir.glob("*.md")):
                 letters[path.stem] = path.read_text(encoding="utf-8")
 
+        seed_memories: list[dict[str, Any]] = []
+        seed_path = world_dir / "seed_memories.json"
+        if seed_path.is_file():
+            data = _read_json(seed_path)
+            seed_memories = data["memories"] if isinstance(data, dict) else data
+            if not isinstance(seed_memories, list):
+                raise ValueError(f"{seed_path}: expected a list of memories")
+
+        noise: list[str] = []
+        noise_path = world_dir / "noise.txt"
+        if noise_path.is_file():
+            noise = [
+                line.strip()
+                for line in noise_path.read_text(encoding="utf-8").splitlines()
+                if line.strip()
+            ]
+
         return cls(root, run_record=run_record, config=config,
                    config_hash=config_hash, calendar=calendar,
                    timetable=timetable, pupils=pupils, feelings=feelings,
-                   deck=deck, people=people, prompts=prompts, letters=letters)
+                   deck=deck, people=people, prompts=prompts, letters=letters,
+                   seed_memories=seed_memories, noise=noise)
 
     @staticmethod
     def _load_prompts(path: Path) -> dict[str, Any]:

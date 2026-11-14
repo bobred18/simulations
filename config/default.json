@@ -226,6 +226,49 @@
   "budget_cap": {
     "source": "run.json budget_usd"
   },
+  "night": {
+    "fragmenter_split_words": 3000,
+    "max_fragments": 8,
+    "max_fragment_words": 80,
+    "salience": {
+      "start": 2,
+      "had_effect": 1,
+      "tension_min": 0.5,
+      "valence_move": 0.2,
+      "routine_no_card": -1,
+      "min": 1,
+      "max": 5
+    },
+    "monthly": {
+      "low": 0.4,
+      "high": 0.6,
+      "from": 8,
+      "to": 11
+    },
+    "skill_loss_per_day": 0.002,
+    "back_threshold_hours": 8,
+    "energy": {
+      "sleep_coefficient": 0.85,
+      "sleep_divisor": 8,
+      "back_coefficient": 0.03,
+      "minimum": 0.1,
+      "maximum": 1.0
+    },
+    "dream": {
+      "today": 3,
+      "old_after_days": 7,
+      "hidden_tension_min": 0.3
+    },
+    "recall": {
+      "situation_picks": 3,
+      "shared_person": 2,
+      "same_place": 1,
+      "jaccard_weight": 3,
+      "mood_min": 0.2,
+      "old_after_days": 30,
+      "negative_min_salience": 4
+    }
+  },
   "models": {
     "deepseek-flash": {
       "input_cache_hit": 0.006,
@@ -339,6 +382,18 @@
     "referee.verdict": {
       "model": "deepseek-flash",
       "params": {"temperature": 0.0, "max_tokens": 10, "thinking": {"type": "disabled"}}
+    },
+    "fragmenter": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 0, "max_tokens": 1600, "thinking": {"type": "disabled"}}
+    },
+    "dream.strip": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 0, "max_tokens": 600, "thinking": {"type": "disabled"}}
+    },
+    "dream.recombine": {
+      "model": "deepseek-flash",
+      "params": {"temperature": 1.5, "max_tokens": 300, "thinking": {"type": "disabled"}}
     }
   }
 }

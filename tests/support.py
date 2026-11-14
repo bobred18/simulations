@@ -54,8 +54,11 @@ def make_world_run(base: Path, run_id: str = "w", seed: str = "5eed0002",
     """A B2 fixture run: world_src data, a deck, one person, day-0 snapshot."""
     root = make_run_dir(base, run_id=run_id, budget=budget, seed=seed)
     world_dir = root / "world"
-    for name in ("timetable.json", "pupils.json", "feelings.txt"):
-        shutil.copyfile(REPO / "world_src" / name, world_dir / name)
+    for name in ("timetable.json", "pupils.json", "feelings.txt", "noise.txt",
+                 "seed_memories.json"):
+        source = REPO / "world_src" / name
+        if source.is_file():
+            shutil.copyfile(source, world_dir / name)
     shutil.copyfile(REPO / "config" / "default.json", world_dir / "config.json")
     write_json_atomic(world_dir / "calendar.json", calendar.build_calendar(seed))
     if deck is not None:

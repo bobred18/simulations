@@ -216,6 +216,32 @@ class StateRecorder:
     def remove(self, path: str, item: Any, cause: str) -> dict[str, Any]:
         return self._emit(make_op(self.state, "remove", path, cause, item=item))
 
+    # -- helpers used by the night: skip an op when nothing rounded changes --
+    def set_if_changed(self, path: str, value: Any, cause: str) -> dict[str, Any] | None:
+        before = read_path(self.state, path)
+        if _same_written(before, value):
+            return None
+        return self.set(path, value, cause)
+
+    def add_if_changed(self, path: str, delta: Any, cause: str, *,
+                       lo: Any = None, hi: Any = None) -> dict[str, Any] | None:
+        before = read_path(self.state, path)
+        after = before + delta
+        after = _clamp(after, lo, hi)
+        if _same_written(before, after):
+            return None
+        return self.add(path, delta, cause, lo=lo, hi=hi)
+
+
+def _same_written(before: Any, after: Any) -> bool:
+    """True when the two values write the same canonical floats."""
+    if isinstance(before, float) or isinstance(after, float):
+        try:
+            return round(float(before), 4) == round(float(after), 4)
+        except (TypeError, ValueError):
+            return False
+    return before == after
+
 
 __all__ = [
     "OP_KINDS",

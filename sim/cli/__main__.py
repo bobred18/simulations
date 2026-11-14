@@ -6,7 +6,7 @@ import argparse
 import sys
 from typing import Sequence
 
-from sim.cli import new_run, ping, replay_day, run_day
+from sim.cli import fork, new_run, ping, replay_day, run_day
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -21,6 +21,9 @@ def build_parser() -> argparse.ArgumentParser:
     replay_parser = subparsers.add_parser(
         "replay-day", help="replay a day from its log and compare bytes")
     replay_day.add_arguments(replay_parser)
+    fork_parser = subparsers.add_parser(
+        "fork", help="start a fork from a parent's saved day")
+    fork.add_arguments(fork_parser)
     return parser
 
 
@@ -35,6 +38,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_day.command(args)
     if args.command == "replay-day":
         return replay_day.command(args)
+    if args.command == "fork":
+        return fork.command(args)
     parser.error(f"unknown command: {args.command}")
     return 2
 

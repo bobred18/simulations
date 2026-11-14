@@ -264,18 +264,42 @@ def preoccupations(state: Mapping[str, Any], day: int, world: Any) -> str:
 
 def recall_for_beat(state: Mapping[str, Any], beat: str, day: int,
                     plan: Mapping[str, Any] | None = None,
-                    world: Any = None) -> list[dict[str, Any]]:
-    """B3 fills recall scoring and the recall ops; B2 renders nothing."""
-    return []
+                    world: Any = None,
+                    situation: Mapping[str, Any] | None = None,
+                    draws: Any = None, shown: set[str] | None = None,
+                    step: int = 0, withdrew: bool = False
+                    ) -> list[dict[str, Any]]:
+    """B3 recall scoring (contracts 6.3); nothing without a situation/draws."""
+    if draws is None or world is None:
+        return []
+    from sim.night import recall as night_recall
+
+    return night_recall.recall_for_beat(
+        state, beat, day, plan, world, situation=situation, draws=draws,
+        shown=shown, step=step, withdrew=withdrew)
+
+
+def render_recall(fragments: Iterable[Mapping[str, Any]], day: int,
+                  plan: Mapping[str, Any] | None = None) -> str:
+    """Render the chosen fragments in order; fit_items keeps the first."""
+    items: list[tuple[float, str]] = []
+    for index, fragment in enumerate(fragments):
+        prefix = when_words(fragment.get("day", day), day,
+                            plan["date"] if plan else "2026-11-11")
+        items.append((100.0 - index, f"({prefix}) {fragment.get('text', '')}"))
+    return fit_items(items, BUDGET["recall"])
 
 
 def recall(state: Mapping[str, Any], beat: str, day: int,
-           plan: Mapping[str, Any] | None = None, world: Any = None) -> str:
-    items: list[tuple[float, str]] = []
-    for index, fragment in enumerate(recall_for_beat(state, beat, day, plan, world)):
-        prefix = when_words(fragment.get("day", day), day, plan["date"] if plan else "2026-11-11")
-        items.append((100.0 - index, f"({prefix}) {fragment.get('text', '')}"))
-    return fit_items(items, BUDGET["recall"])
+           plan: Mapping[str, Any] | None = None, world: Any = None,
+           situation: Mapping[str, Any] | None = None,
+           draws: Any = None, shown: set[str] | None = None,
+           step: int = 0, withdrew: bool = False) -> str:
+    return render_recall(
+        recall_for_beat(state, beat, day, plan, world, situation=situation,
+                        draws=draws, shown=shown, step=step,
+                        withdrew=withdrew),
+        day, plan)
 
 
 def people(state: Mapping[str, Any], world: Any,
@@ -480,6 +504,7 @@ __all__ = [
     "read",
     "recall",
     "recall_for_beat",
+    "render_recall",
     "room",
     "today",
     "voice",

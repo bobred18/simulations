@@ -40,6 +40,7 @@ class ParseResult:
     ok: bool
     fields: dict[str, Any] = field(default_factory=dict)
     detail: str = ""
+    call_id: str | None = None   # the call whose text this is (fragment refs)
 
 
 def _fail(detail: str, fields: dict[str, Any]) -> ParseResult:
@@ -323,6 +324,7 @@ def call_with_reask(port: Any, log: Any, *, fork_id: str, day: int, beat: str,
         })
         if result.ok:
             _log_output(log, day, beat, step, purpose, call_id, result, False)
+            result.call_id = call_id
             return result
         if attempt == 0:
             messages = append_reask(messages, reask_line(purpose, offers))
@@ -332,11 +334,13 @@ def call_with_reask(port: Any, log: Any, *, fork_id: str, day: int, beat: str,
         result = empty_result(purpose)
     call_id = f"{fork_id}/{day:02d}/{beat}/{step}/{attempts - 1}"
     _log_output(log, day, beat, step, purpose, call_id, result, True)
+    result.call_id = call_id
     return result
 
 
 def _log_output(log: Any, day: int, beat: str, step: int, purpose: str,
-                call_id: str, result: ParseResult, fallback: bool) -> None:
+                call_id: str, result: ParseResult,
+                fallback: bool) -> dict[str, Any] | None:
     payload: dict[str, Any] = {
         "call_id": call_id,
         "purpose": purpose,
@@ -344,7 +348,7 @@ def _log_output(log: Any, day: int, beat: str, step: int, purpose: str,
         "fallback": fallback,
     }
     payload.update(copy.deepcopy(result.fields))
-    log.write(day, beat, step, "beat_output", payload)
+    return log.write(day, beat, step, "beat_output", payload)
 
 
 __all__ = [

@@ -196,6 +196,85 @@ def _referee(messages: list[dict[str, Any]], call_id: str = "") -> str:
     return "default"
 
 
+BLOCK_RE = re.compile(
+    r"^\[(t\d+)\]\s*(.*?)\n(.*?)(?=^\[t\d+\]|\Z)", re.MULTILINE | re.DOTALL)
+NUMBERED_RE = re.compile(r"^\s*(\d+)[.)]\s+(.+)$", re.MULTILINE)
+WORDS_RE = re.compile(r"(?m)^Words:\s*(.+)$")
+
+
+def _all_text(messages: list[dict[str, Any]]) -> str:
+    return "\n".join(
+        str(message.get("content", ""))
+        for message in messages
+        if message.get("role") == "user"
+    )
+
+
+def _first_sentence(text: str) -> str:
+    match = re.search(r"[.!?](?:\s|$)", text)
+    sentence = text[:match.end()].strip() if match else text.strip()
+    words = sentence.split()
+    if len(words) > 80:
+        sentence = " ".join(words[:80])
+    return sentence
+
+
+def _fragmenter(messages: list[dict[str, Any]], call_id: str = "") -> str:
+    text = _all_text(messages)
+    lines: list[str] = []
+    for match in BLOCK_RE.finditer(text):
+        block_id = match.group(1)
+        body = match.group(3).strip()
+        if not body:
+            continue
+        quote = _first_sentence(body)
+        if not quote:
+            continue
+        lines.append(json.dumps({
+            "src": block_id,
+            "quote": quote,
+            "people": [],
+            "place": None,
+            "feeling": "none",
+        }, ensure_ascii=False))
+        if len(lines) >= 8:
+            break
+    return "\n".join(lines) if lines else "NONE"
+
+
+def _dream_strip(messages: list[dict[str, Any]], call_id: str = "") -> str:
+    text = _all_text(messages)
+    lines: list[str] = []
+    for match in NUMBERED_RE.finditer(text):
+        lines.append(f"{match.group(1)}. Someone does something with it.")
+    return "\n".join(lines) if lines else "NONE"
+
+
+RECOMBINE_SENTENCES = (
+    "The {word} is on the stairs.",
+    "Someone puts the {word} in the sink.",
+    "The {word} stands where the door was.",
+    "Someone carries the {word} into the yard.",
+    "The {word} turns over in the hall.",
+    "Someone counts the {word} twice.",
+    "The {word} is smaller than the window.",
+    "Someone paints the {word} green.",
+    "The {word} is in the wrong room.",
+    "Someone sits on the {word} and waits.",
+)
+
+
+def _dream_recombine(messages: list[dict[str, Any]], call_id: str = "") -> str:
+    text = _all_text(messages)
+    match = WORDS_RE.search(text)
+    words = [part.strip() for part in match.group(1).split(",")] if match else []
+    words = [word for word in words if word] or ["stone"]
+    return " ".join(
+        template.format(word=words[index % len(words)])
+        for index, template in enumerate(RECOMBINE_SENTENCES)
+    )
+
+
 def day_registry() -> dict[str, Callable[..., str]]:
     """Purpose -> fake function, for ``FakeBackend(config, day_registry())``."""
     return {
@@ -213,6 +292,9 @@ def day_registry() -> dict[str, Callable[..., str]]:
         "referee.verdict": _referee,
         "referee.project": _referee,
         "referee.buy": _referee,
+        "fragmenter": _fragmenter,
+        "dream.strip": _dream_strip,
+        "dream.recombine": _dream_recombine,
     }
 
 

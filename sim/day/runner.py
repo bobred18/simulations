@@ -12,7 +12,7 @@ from sim.day import beats
 from sim.model.meter import CostMeter
 from sim.model.port import ModelPort
 from sim.model.replay import ReplayBackend
-from sim.night.stub import night_stub
+from sim.night.night import run_night
 from sim.world.plan import plan_day
 
 
@@ -65,6 +65,8 @@ def run_day(run_dir: str | Path, fork_id: str, day: int, port: Any, world: Any,
     if bind is not None and not replay:
         bind(log)
     recorder = StateRecorder(state, log, day=day, beat="day", step=0)
+    if state.get("fork_id") != fork_id:
+        recorder.set("/fork_id", fork_id, "dated:fork_start")
     recorder.set("/day", day, "dated:day_start")
     recorder.set("/date", world.date(day), "dated:day_start")
     recorder.set("/person/body/hours_driven", 0.0, "dated:day_start")
@@ -76,8 +78,10 @@ def run_day(run_dir: str | Path, fork_id: str, day: int, port: Any, world: Any,
             recorder.add("/person/money/deposit", int(item["amount"]),
                          "dated:money", lo=0)
 
-    beats.run_beats(state, world, plan, log, port, day, fork_id, valence_start)
-    night_stub(state, day, log)
+    day_run = beats.run_beats(state, world, plan, log, port, day, fork_id,
+                              valence_start)
+    run_night(state, day, world, port, log, fork_id, day_run.texts,
+              valence_start)
 
     errors = schema.validate("ForkState", state)
     if errors:

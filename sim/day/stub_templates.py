@@ -217,6 +217,68 @@ PURPOSES: dict[str, dict[str, Any]] = {
         "none: she gives no verdict\n",
         5,
     ),
+    "fragmenter": {
+        "template": (
+            "You keep the memory of one woman's day as pieces, not as a "
+            "summary. From the texts below, choose the passages she would "
+            "still have in a month. Copy each passage exactly, character for "
+            "character, from one text. Change nothing and join nothing.\n\n"
+            "A pick is one run of at most 80 words and must "
+            "stand alone. Choose at most {max_fragments}. A thin day gives two "
+            "or three; a day with nothing in it gives none.\n\n"
+            "For each pick answer one JSON object on its own line and nothing "
+            "else:\n"
+            '{"src":"t1","quote":"...","people":[],"place":null,'
+            '"feeling":"none"}\n'
+            "src is the id of the text; quote is the exact passage; people are "
+            "ids from the people list; place is one id from the place list or "
+            "null; the last word is one word from the list below. When there "
+            "is no pick, answer with the one word NONE.\n@@@\n"
+            "People: {people_index}\n"
+            "Places: {place_index}\n"
+            "Words for the charge: {feeling_list}\n\n"
+            "The day's texts:\n{day_texts}\n"
+        ),
+        "limit_words": 800,
+        "temperature": 0.0,
+    },
+    "dream.strip": {
+        "template": (
+            "Below are numbered pieces of one person's memory. Rewrite each "
+            "as one or two sentences that keep only its shape and its charge: "
+            "who stands where to whom, what is done, what goes wrong or right, "
+            "what is held back.\n\n"
+            "Take out every name of a person, a place, a firm or a brand. Take "
+            "out every noun for a thing, a tool, a vehicle, a food, a job or a "
+            "building: say something or it, or leave it out. Take out every "
+            "number and date. People become someone, an older one, a child, "
+            "the one who watches.\n\n"
+            "Keep the numbering. One line per piece. Nothing else.\n@@@\n"
+            "{fragments}\n"
+        ),
+        "limit_words": 40,
+        "temperature": 0.0,
+    },
+    "dream.recombine": {
+        "template": (
+            "Write a dream. Not a story about a dream: the dream itself, in "
+            "the first person and the present tense.\n\n"
+            "It is made of the numbered lines below. They hold no names and "
+            "no things. The dream supplies the things, and it takes them from "
+            "the word list. Every word in the list is in the dream as a solid "
+            "thing or a place, in the wrong size, the wrong room or the wrong "
+            "use. Mix the lines.\n\n"
+            "One thing after another, with no reasons given. Nothing is "
+            "explained. No names of people or places. No comparisons. No "
+            "waking up, and no ending that closes anything.\n\n"
+            "10 to 14 short sentences. At most 150 words. The dream alone.\n"
+            "@@@\n"
+            "Lines:\n{stripped}\n\n"
+            "Words: {noise_words}\n"
+        ),
+        "limit_words": 150,
+        "temperature": 1.5,
+    },
 }
 
 # The identity card ends with a blank line and one blank line follows the
