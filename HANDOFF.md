@@ -1,5 +1,18 @@
 # Handoff
 
+## During session 5 (build orchestration), 2026-11-14, Opus 5.5 high
+
+**B1 done** (commit 9a88851). dsh built `sim/core`, `sim/model`, `sim/cli` (`new-run`, `ping`), `config/default.json`, `world_src/README.md` and 74 unit tests from `.ds/brief_b1.md`. Opus reviewed it and fixed 3 findings; `design/build-log.md` has them and the trial numbers.
+
+**Verified.** `py -3.11 -m unittest discover -s tests`: 74 pass. `py -3.11 -m sim new-run --runs-dir runs --seed 5eed0001 --budget 1 --run-id b1check2`, then `py -3.11 -m sim ping --run runs/b1check2`: one live Flash call logged, 4,500 nano-dollars, the key in no file.
+
+**Facts for the next briefs.**
+- Code layout: `sim/<package>/`, tests in `tests/` (unittest), run `py -3.11 -m sim <cmd>`. State is plain JSON dicts; `sim/core/schema.py` validates every section-3 record.
+- Costs are integer nano-dollars (`cost_nusd`); contracts 3.11 and 3.13 say so.
+- The DeepSeek key comes from env, else `~/.dsh/.credentials.yaml` refs. `/models` lists `deepseek-flash` and `deepseek-v4-pro`; use Flash (CLAUDE.md: Pro is not stronger).
+- Recursive delete is blocked by the deny rules: use a new run id instead of deleting `runs/<id>`.
+- B2 needs from the design: contracts 4, 6, 3 and 10 (I1, I2, I6, I10, I14); the day-0 state from seed §7; the timetable in town §11; stub templates that carry every slot of 6.4.
+
 ## After session 4 (the other people), 2026-11-14, Opus 5.5 high
 
 **Done.**
