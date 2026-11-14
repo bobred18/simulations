@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
+import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from sim.core import canon, fsutil
 
@@ -36,10 +38,19 @@ VERSION_FIELDS = (
 )
 ALL_VERSION_FIELDS = VERSION_FIELDS
 
-# decisions-5 P9 (not yet in force): world files that may be added after a
-# fork has started without changing the frozen world hash.  Empty until the
-# letters rule lands.
-ALLOWED_LATER_WORLD_ADDITIONS: frozenset[str] = frozenset()
+# decisions-5 P9: the day-20 letter may be added after a run has started.  It
+# is excluded from world_hash and recorded (with its sha256) in run.json.
+ALLOWED_LATER_WORLD_ADDITIONS: frozenset[str] = frozenset({"letters/day-20.md"})
+
+# The run.json lock (core review M4).  A single file is both the mutex and the
+# visible diagnostic: a stale lock is never stolen.
+LOCK_NAME = "run.lock"
+LOCK_TIMEOUT_SECONDS = 30.0
+LOCK_RETRY_SECONDS = 0.015
+
+
+class RunLockTimeout(RuntimeError):
+    """The run.json lock could not be taken before the deadline."""
 
 
 class SnapshotHashMismatch(RuntimeError):
@@ -243,11 +254,156 @@ def read_snapshot(fork_dir_path: str | Path, day: int) -> Any:
 # ---------------------------------------------------------------------------
 
 def write_run(run_dir: str | Path, record: dict[str, Any]) -> bytes:
+    """Write run.json atomically.  Writers must normally use update_run."""
     return fsutil.write_json_atomic(_run(run_dir) / "run.json", record)
 
 
 def read_run(run_dir: str | Path) -> dict[str, Any]:
-    return fsutil.read_json(_run(run_dir) / "run.json")
+    """Read run.json, retrying briefly if Windows denies the open."""
+    path = _run(run_dir) / "run.json"
+    for attempt in range(20):
+        try:
+            return fsutil.read_json(path)
+        except PermissionError:
+            if attempt == 19:
+                raise
+            time.sleep(0.005)
+    raise AssertionError("unreachable")
+
+
+def _lock_path(run_dir: str | Path) -> Path:
+    return _run(run_dir) / LOCK_NAME
+
+
+def _acquire_lock(run_dir: str | Path, *, timeout: float = LOCK_TIMEOUT_SECONDS) -> Path:
+    """Take run.lock with O_CREAT|O_EXCL; never steal a stale lock."""
+    path = _lock_path(run_dir)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    deadline = time.monotonic() + max(0.0, float(timeout))
+    while True:
+        try:
+            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except (FileExistsError, PermissionError):
+            # Windows sometimes reports EACCES rather than EEXIST when a
+            # competing O_EXCL create wins.  Both mean the lock is held.
+            if time.monotonic() >= deadline:
+                raise RunLockTimeout(
+                    f"timed out after {timeout:.1f}s waiting for the run.json "
+                    f"lock {path}; remove that file only after checking that "
+                    "no simulation process is still running"
+                ) from None
+            time.sleep(LOCK_RETRY_SECONDS)
+            continue
+        try:
+            os.write(fd, f"pid={os.getpid()}\n".encode("ascii"))
+        finally:
+            os.close(fd)
+        return path
+
+
+def _release_lock(path: Path) -> None:
+    try:
+        path.unlink()
+    except FileNotFoundError:
+        pass
+
+
+def update_run(run_dir: str | Path,
+               fn: Callable[[dict[str, Any]], dict[str, Any] | None],
+               *, timeout: float = LOCK_TIMEOUT_SECONDS) -> dict[str, Any]:
+    """Read, mutate and atomically write run.json under run.lock.
+
+    ``fn`` may mutate the record in place or return a replacement.  The rename
+    is retried a few times because Windows can deny it while a reader has the
+    old file open.
+    """
+    path = _run(run_dir)
+    lock = _acquire_lock(path, timeout=timeout)
+    try:
+        record = read_run(path)
+        replacement = fn(record)
+        if replacement is not None:
+            record = replacement
+        last_error: PermissionError | None = None
+        for attempt in range(8):
+            try:
+                write_run(path, record)
+                last_error = None
+                break
+            except PermissionError as exc:
+                last_error = exc
+                if attempt == 7:
+                    break
+                time.sleep(0.01 * (attempt + 1))
+        if last_error is not None:
+            raise last_error
+        return record
+    finally:
+        _release_lock(lock)
+
+
+def read_cost(run_dir: str | Path) -> int:
+    """The run's spend in nano-dollars; 0 while run.json does not exist."""
+    path = _run(run_dir) / "run.json"
+    if not path.is_file():
+        return 0
+    return int(read_run(run_dir).get("cost_nusd", 0))
+
+
+def add_cost(run_dir: str | Path, nusd: int, *,
+             timeout: float = LOCK_TIMEOUT_SECONDS) -> int:
+    """Atomically add spend to run.json and return the new total."""
+    amount = int(nusd)
+    if amount < 0:
+        raise ValueError("cost_nusd must be non-negative")
+
+    def apply(record: dict[str, Any]) -> None:
+        total = int(record.get("cost_nusd", 0)) + amount
+        record["cost_nusd"] = total
+        record["cost_usd"] = round(total / 1_000_000_000, 4)
+
+    return int(update_run(run_dir, apply, timeout=timeout)["cost_nusd"])
+
+
+def later_world_hashes(world_dir: str | Path) -> dict[str, str]:
+    """sha256 of every allowed later addition that is present."""
+    world = Path(world_dir)
+    return {
+        relative: canon.sha256_hex((world / relative).read_bytes())
+        for relative in sorted(ALLOWED_LATER_WORLD_ADDITIONS)
+        if (world / relative).is_file()
+    }
+
+
+def check_later_world(run_dir: str | Path) -> dict[str, str]:
+    """Verify the P9 later world additions against run.json.
+
+    A recorded file must exist with the recorded bytes.  A file of an allowed
+    later name must not exist unless run.json records it.
+    """
+    root = _run(run_dir)
+    world = root / "world"
+    record = read_run(root)
+    recorded = record.get("later_world") or {}
+    if not isinstance(recorded, dict):
+        raise ValueError("run.json later_world must be an object")
+    for relative in sorted(ALLOWED_LATER_WORLD_ADDITIONS):
+        target = world / relative
+        if target.is_file() and relative not in recorded:
+            raise ValueError(
+                f"{target} exists but run.json does not record it as a later "
+                "world addition"
+            )
+        if relative in recorded:
+            if not target.is_file():
+                raise FileNotFoundError(
+                    f"run.json records {relative}, but {target} is missing")
+            actual = canon.sha256_hex(target.read_bytes())
+            if actual != recorded[relative]:
+                raise ValueError(
+                    f"{target} changed after it was added: run.json records "
+                    f"{recorded[relative]}, the file hashes to {actual}")
+    return {str(key): str(value) for key, value in recorded.items()}
 
 
 def write_fork(fork_dir_path: str | Path, record: dict[str, Any]) -> bytes:
@@ -271,22 +427,31 @@ __all__ = [
     "DAY1",
     "DAYS",
     "EXPECTED_WORLD_FILES",
+    "LOCK_NAME",
+    "LOCK_RETRY_SECONDS",
+    "LOCK_TIMEOUT_SECONDS",
+    "RunLockTimeout",
     "SnapshotHashMismatch",
     "VERSION_FIELDS",
     "VersionMismatch",
     "Versions",
+    "add_cost",
+    "check_later_world",
     "check_versions",
     "day_log_path",
     "day_plan_path",
     "ensure_run_layout",
     "fork_dir",
     "harness_version",
+    "later_world_hashes",
     "prompts_hash",
+    "read_cost",
     "read_fork",
     "read_run",
     "read_snapshot",
     "snapshot_hash_path",
     "snapshot_path",
+    "update_run",
     "world_hash",
     "world_missing",
     "write_fork",

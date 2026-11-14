@@ -458,6 +458,8 @@ SCHEMAS: dict[str, dict[str, dict[str, Any]]] = {
         "status": with_default(STR, "new"),
         "world_missing": with_default(array(STR), []),
         "measure_version": with_default(STR, ""),
+        # decisions-5 P9: allowed later world additions and their sha256.
+        "later_world": optional(mapping(STR), {}),
     },
     "Fork": {
         "fork_id": with_default(STR, "S"),

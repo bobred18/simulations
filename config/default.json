@@ -395,6 +395,10 @@
   "price_source": "https://api-docs.deepseek.com/quick_start/pricing",
   "price_checked": "2026-11-14",
   "pricing_basis": "peak",
+  "cycle": {
+    "jobs": 6,
+    "lock_timeout_seconds": 30.0
+  },
   "ideas": {
     "collisions_per_week": 10,
     "min_days_apart": 2,

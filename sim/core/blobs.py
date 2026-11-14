@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from pathlib import Path
 from typing import Any
 
@@ -19,14 +20,39 @@ def _blob_path(run_dir: str | Path, sha: str) -> Path:
     return Path(run_dir) / "blobs" / f"{sha}.json"
 
 
+def _same_bytes(path: Path, data: bytes) -> bool:
+    try:
+        return path.read_bytes() == data
+    except PermissionError:
+        return False
+
+
 def put(run_dir: str | Path, obj: Any) -> str:
-    """Write canonical JSON under blobs/<sha>.json and return the sha."""
+    """Write canonical JSON under blobs/<sha>.json and return the sha.
+
+    Parallel forks can race to create the same content-addressed file.  Windows
+    may deny the rename while the other writer owns the target; an existing
+    target with the same bytes is that writer's success, not an error.
+    """
     data = canon.dumps(obj)
     sha = canon.sha256_hex(data)
     path = _blob_path(run_dir, sha)
-    if not path.exists():
-        write_bytes_atomic(path, data)
-    return sha
+    for attempt in range(10):
+        if path.exists():
+            if _same_bytes(path, data):
+                return sha
+            raise ValueError(
+                f"blob {sha} exists with different bytes than its content")
+        try:
+            write_bytes_atomic(path, data)
+            return sha
+        except PermissionError:
+            if path.exists() and _same_bytes(path, data):
+                return sha
+            if attempt == 9:
+                raise
+            time.sleep(0.005 * (attempt + 1))
+    raise AssertionError("unreachable")
 
 
 def get(run_dir: str | Path, sha: str) -> Any:

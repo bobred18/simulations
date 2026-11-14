@@ -93,6 +93,9 @@ def create_run(runs_dir: str | Path, seed: str, budget_usd: float,
     _copy_letters(world_dir, letters_dir)
     if not (world_dir / "letters" / "day-06.md").is_file():
         print(MISSING_DAY_06_WARNING)
+    # P9: a day-20 letter supplied at creation is an allowed later addition,
+    # recorded now because it must be identifiable after the first fork.
+    later_world = run.later_world_hashes(world_dir)
 
     config_path = repo / "config" / "default.json"
     config_bytes = config_path.read_bytes()
@@ -122,6 +125,7 @@ def create_run(runs_dir: str | Path, seed: str, budget_usd: float,
         status="new",
         world_missing=missing,
         measure_version="",
+        later_world=later_world,
     )
     errors = schema.validate("Run", run_record)
     if errors:

@@ -74,8 +74,13 @@ def current_versions(root: Path) -> Any:
 def make_world_run(base: Path, run_id: str = "w", seed: str = "5eed0002",
                    deck: Path | None = FIXTURES / "deck_b2.jsonl",
                    people: Path | None = FIXTURES / "people",
-                   budget: float = 1.0) -> Path:
-    """A B2 fixture run: world_src data, a deck, one person, day-0 snapshot."""
+                   budget: float = 1.0, later_letter: bool = True) -> Path:
+    """A B2 fixture run: world_src data, a deck, one person, day-0 snapshot.
+
+    Since P9, ordinary fork tests need the day-20 letter, so it is frozen and
+    recorded by default; ``later_letter=False`` gives the paused-before-letter
+    shape for the P9 tests.
+    """
     root = make_run_dir(base, run_id=run_id, budget=budget, seed=seed)
     world_dir = root / "world"
     for name in ("timetable.json", "pupils.json", "feelings.txt", "noise.txt",
@@ -91,6 +96,11 @@ def make_world_run(base: Path, run_id: str = "w", seed: str = "5eed0002",
         (world_dir / "people").mkdir(parents=True, exist_ok=True)
         for path in sorted(people.glob("*.json")):
             shutil.copyfile(path, world_dir / "people" / path.name)
+    if later_letter:
+        letters = world_dir / "letters"
+        letters.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(FIXTURES / "letters" / "day-20.md",
+                        letters / "day-20.md")
 
     from sim.world import day0
     from sim.world.world import World
@@ -99,6 +109,7 @@ def make_world_run(base: Path, run_id: str = "w", seed: str = "5eed0002",
     # (core review M1), so the fixture record must carry the real ones.
     record = run.read_run(root)
     record["versions"] = current_versions(root)
+    record["later_world"] = run.later_world_hashes(world_dir)
     run.write_run(root, record)
 
     world = World.load(root)

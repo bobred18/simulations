@@ -7,7 +7,9 @@ import sys
 from typing import Sequence
 
 from sim.cli import (
+    add_letter,
     calibrate_near,
+    cycle,
     fork,
     ideas,
     measure,
@@ -16,6 +18,7 @@ from sim.cli import (
     probe,
     replay_day,
     run_day,
+    run_days,
     scan,
 )
 from sim.world import build_src
@@ -33,9 +36,18 @@ def build_parser() -> argparse.ArgumentParser:
     replay_parser = subparsers.add_parser(
         "replay-day", help="replay a day from its log and compare bytes")
     replay_day.add_arguments(replay_parser)
+    run_days_parser = subparsers.add_parser(
+        "run-days", help="run consecutive days and probe checkpoints")
+    run_days.add_arguments(run_days_parser)
     fork_parser = subparsers.add_parser(
         "fork", help="start a fork from a parent's saved day")
     fork.add_arguments(fork_parser)
+    add_letter_parser = subparsers.add_parser(
+        "add-letter", help="freeze the day-20 letter into a paused run")
+    add_letter.add_arguments(add_letter_parser)
+    cycle_parser = subparsers.add_parser(
+        "cycle", help="run one shared week, fork split, measures and report")
+    cycle.add_arguments(cycle_parser)
     scan_parser = subparsers.add_parser(
         "scan", help="scan a fork's requests for I12 and I13 hits")
     scan.add_arguments(scan_parser)
@@ -68,8 +80,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_day.command(args)
     if args.command == "replay-day":
         return replay_day.command(args)
+    if args.command == "run-days":
+        return run_days.command(args)
     if args.command == "fork":
         return fork.command(args)
+    if args.command == "add-letter":
+        return add_letter.command(args)
+    if args.command == "cycle":
+        return cycle.command(args)
     if args.command == "scan":
         return scan.command(args)
     if args.command == "probe":

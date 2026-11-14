@@ -459,6 +459,9 @@ Fork
   status: str
 ```
 
+- **run.json writes (B7b, core review M4):** every write goes through `run.update_run`: take `run.lock` with `O_CREAT|O_EXCL`, read, change, write atomically, delete the lock. A busy lock is retried every 15 ms up to `cycle.lock_timeout_seconds` (30 s), then fails with the lock's path. A stale lock is never stolen: it is removed by hand after checking no process runs. `add_cost` returns the new total; `ModelPort` sets its meter from `run.json` before each live call and from that total after it, so the cap counts every process's spend. The overshoot is at most one call per running process.
+- **Run status:** `new`, `running`, `paused_for_letter`, `ready` (letter added), `done`, `stopped_budget`, `error`. `later_world` maps each allowed later world file (`letters/day-20.md` only) to its sha256; it is outside `world_hash` (P9).
+
 ### 3.12 Event cards, town facts and lookups
 
 Event cards are in 7.1, town facts in 7.6, lookups in 7.10.
@@ -911,6 +914,7 @@ TownFact
 - The letter beat is offered each evening until she replies or 7 days pass. Not replying is a result too.
 - `LetterRecord: id, from, delivered_day, read_day, reply_day | null, reply_text`. The reply becomes fragments, enters the divergence measure (8.3), and goes into the report.
 - Session 4 confirms the days and writes the delivery cards.
+- **P9 in the build (B7b):** `cycle` runs S's shared week, then sets `paused_for_letter` and exits 4 if `world/letters/day-20.md` is missing. `add-letter --run R --file F` copies the letter in once (never over an existing one), records its sha256 in `run.json` `later_world` and sets `ready`. `fork` and `run-days` refuse while the letter is missing or its bytes differ from the record. A letter given to `new-run` is recorded at creation.
 
 ### 7.10 The room's feeds, the librarian and the fetcher
 
@@ -1053,6 +1057,10 @@ Rating:   n, steal: "yes" | "no", note
 ### 9.5 The cycle report: about 15 minutes of reading
 
 Cost and calls by purpose; the divergence curve with its floor; persona integrity per fork per week, with its parts; the canary table; calibration traces (probe 4 and the deck's trace cards); the idea funnel (sparks, survivors, lensed) by origin and diet; the day-20 replies side by side; each fork's search history; new town facts for review; leaks and parse failures; the link to the blind sheet.
+
+- **The cycle in the build (B7b):** `cycle --run R --cycle N --split D --end E [--jobs J] --fake`. The parent runs S to day D, makes the cold store, probes S at day 0 and D, pauses for the letter (7.9), makes forks A-E and E2 from S at D, then runs each fork's days D+1..E as a `run-days` child process, at most `cycle.jobs` (6) at once, logs in `report/cycle-NN/logs/`. A budget stop (exit 3) starts no new child. Then measures and ideas in the parent, then `report/cycle-NN/report.md`. Every step skips what is on disk, so a rerun makes no call. Exits: 0 done, 1 error, 2 bad arguments, 3 budget, 4 paused for the letter.
+- **Report cost:** the sum of every `model_call` cost in the run's logs (fork days, probes, cold store, every cycle's idea calls, the near calibration) is printed beside `run.json`'s total with `match: yes|NO`. The report links the blind sheet and never reads the blind key.
+- **I15 in the build:** a fork run in parallel and the same fork run alone give byte-equal snapshots; their day logs are equal after blanking `wall_time` and `wall_ms`, the only timing fields.
 
 The prior-art check on surviving ideas (VISION 4.1) is not in the phase 1 build. It runs by hand after Jakub's rating.
 

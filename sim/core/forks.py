@@ -28,6 +28,15 @@ def fork(run_dir: str | Path, parent: str, at_day: int, child: str,
         raise ValueError(f"bad at_day: {at_day!r}")
     if not isinstance(parent, str) or not parent:
         raise ValueError("parent must be a fork id")
+    # P9: the shared week pauses for the second letter; a fork starts only
+    # after it has been frozen into world/ and recorded in run.json.
+    run.check_later_world(root)
+    letter = root / "world" / "letters" / "day-20.md"
+    if not letter.is_file():
+        raise FileNotFoundError(
+            f"the day-20 letter is missing: {letter}; run "
+            f"'py -3.11 -m sim add-letter --run {root} --file <letter>' first"
+        )
     child_dir = run.fork_dir(root, child)
     if child_dir.exists():
         raise FileExistsError(f"fork already exists: {child_dir}")
@@ -62,10 +71,11 @@ def fork(run_dir: str | Path, parent: str, at_day: int, child: str,
         raise ValueError("invalid Fork record: " + "; ".join(errors))
     run.write_fork(child_dir, record)
 
-    run_record = run.read_run(root)
-    forks = sorted(set(run_record.get("forks", [])) | {child})
-    run_record["forks"] = forks
-    run.write_run(root, run_record)
+    def add_to_run(run_record: dict[str, Any]) -> None:
+        run_record["forks"] = sorted(
+            set(run_record.get("forks", [])) | {child})
+
+    run.update_run(root, add_to_run)
     return record
 
 
