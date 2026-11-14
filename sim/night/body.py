@@ -30,7 +30,7 @@ def compute_body(state: Any, day: int, world: Any, draws: Any,
     window_hours = float(sleep_spec.get("window_open_hours", -1.0))
     hard_hours = float(sleep_spec.get("hard_day_hours", -0.5))
 
-    window_open = bool(state["person"].get("flags", {}).get("window_open"))
+    window_open = False
     if marek_home_tonight(world, state, day):
         u = draws.life(f"window:{day}", "window open", beat="night", step=7)
         window_open = u < float(config.get("window_open_p", 0.3))

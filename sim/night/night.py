@@ -65,12 +65,18 @@ def _relationships(state: Any, day: int, world: Any, log: Any) -> None:
         base = f"/person/relationships/{person_id}"
         tension = decay.decayed(float(relationship.get("tension", 0.0)),
                                 grudge_half_life)
+        # Values that decay below 0.0005 snap to zero instead of rounding back
+        # to a tiny constant for ever (core review n1).
+        if tension < 0.0005:
+            tension = 0.0
         recorder.set_if_changed(f"{base}/tension", round(tension, 4),
                                 "formula:decay_tension")
         hidden_half = decay.hidden_half_life(
             state, config, relationship.get("hidden_halflife"))
         hidden = decay.decayed(float(relationship.get("hidden_tension", 0.0)),
                                hidden_half)
+        if hidden < 0.0005:
+            hidden = 0.0
         recorder.set_if_changed(f"{base}/hidden_tension", round(hidden, 4),
                                 "formula:decay_tension")
         last_contact = int(relationship.get("last_contact_day", 0))

@@ -70,10 +70,9 @@ class World:
         root = Path(run_dir)
         world_dir = root / "world"
         run_record = run.read_run(root)
-        if (world_dir / "config.json").is_file():
-            config, config_hash = config_module.load_run_config(root)
-        else:
-            config, config_hash = config_module.load_config(None)
+        # The frozen config must exist in the run; never fall back to the live
+        # repo config (core review m3, contracts 2.4).
+        config, config_hash = config_module.load_run_config(root)
 
         calendar_path = world_dir / "calendar.json"
         if not calendar_path.is_file():
@@ -212,7 +211,9 @@ class World:
     def fork(self, fork_id: str) -> dict[str, Any]:
         path = run.fork_dir(self.run_dir, fork_id) / "fork.json"
         if not path.is_file():
-            return schema.new("Fork", fork_id=fork_id)
+            # A missing fork record is a damaged run, not a default diet
+            # (core review m4, contracts 2.5).
+            raise FileNotFoundError(f"missing fork record: {path}")
         return run.read_fork(run.fork_dir(self.run_dir, fork_id))
 
     def salt(self, fork_id: str) -> str:

@@ -14,12 +14,16 @@ from typing import Any, Mapping, Sequence
 from sim.core import draws as draws_module, schema
 from sim.core.ops import StateRecorder
 from sim.night import decay
+from sim.night.keys import fragment_draw_id
 
 PIECE_RE = re.compile(r"^\s*(\d+)[.)]\s+(.+)$")
 NAME_WORD_RE = re.compile(r"[^\W\d_]{3,}", re.UNICODE)
-SENTENCE_SPLIT_RE = re.compile(r"(?<=[.?])\s+")
+SENTENCE_SPLIT_RE = re.compile(r"(?<=[.?!])\s+")
 
 EXTRA_NAMES = ("Jakub", "Dorota", "Gawlik", "Sulmierz", "Mirogoszcz")
+
+MAX_RECOMBINE_WORDS = 150   # contracts 5, step 5.3
+MAX_DREAM_FRAGMENT_WORDS = 80   # contracts 3.4
 
 
 def _tie_order(fragments: Sequence[Mapping[str, Any]], draws: Any, day: int
@@ -34,9 +38,10 @@ def _tie_order(fragments: Sequence[Mapping[str, Any]], draws: Any, day: int
         group = list(fragments[index:end])
         if len(group) > 1:
             group.sort(key=lambda fragment: (
-                draws.life(f"dream:{day}:today:{fragment['id']}",
-                           "dream today tie", beat="night", step=5),
-                str(fragment["id"]),
+                draws.life(
+                    f"dream:{day}:today:{fragment_draw_id(fragment)}",
+                    "dream today tie", beat="night", step=5),
+                fragment_draw_id(fragment),
             ))
         ordered.extend(group)
         index = end
@@ -208,6 +213,7 @@ def _recombine(world: Any, port: Any, fork_id: str, day: int,
     })
     call_id = f"{fork_id}/{day:02d}/night/1020/0"
     text = port.complete(call_id, "dream.recombine", messages)
+    text = " ".join(str(text or "").split()[:MAX_RECOMBINE_WORDS])
     return text, call_id
 
 
@@ -237,7 +243,9 @@ def _degrade(full: str, day: int, sleep_hours: float, draws: Any,
     last_words = kept[-1].split()
     half = max(1, len(last_words) // 2)
     kept[-1] = " ".join(last_words[:half]).rstrip(".!?")
-    return " ".join(part for part in kept if part)
+    remembered = " ".join(part for part in kept if part)
+    # contracts 3.4: a stored dream fragment holds at most 80 words.
+    return " ".join(remembered.split()[:MAX_DREAM_FRAGMENT_WORDS])
 
 
 def run_dream(state: Any, day: int, world: Any, port: Any, log: Any,

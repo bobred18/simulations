@@ -7,6 +7,7 @@ PLAN session 5 asks for the trial's numbers (VISION 18): findings per review, br
 | B1 skeleton | `.ds/brief_b1.md` | 20 min | 74k / 185k / 13.6M | 74 pass | 3 | no | Opus, about 40 lines |
 | B2 the day | `.ds/brief_b2.md` | 37 min | 584k / 291k / 69.5M | 150 pass (151 after review) | 2 | no | Opus, about 70 lines and 1 deck card |
 | B3 the night | `.ds/brief_b3.md` | 25 min | 622k / 198k / 50.7M | 218 pass (219 after review) | 1 | no | Opus, about 60 lines |
+| Core review | Opus xhigh subagent | 20 min (Claude) | 195k subagent tokens, 145 tool uses | 219 pass | 20: 1 blocker, 4 major, 9 minor, 6 nits | no | dsh `fixcore` (`.ds/brief_fixcore.md`, 16 min, 150k / 67k / 12.6M): 12 findings, 237 pass; Opus: 4 in contract wording; 5 carried to B4, 1 to B7 |
 
 ## B1 review findings (2026-11-14)
 
@@ -74,3 +75,12 @@ PLAN session 5 asks for the trial's numbers (VISION 18): findings per review, br
 - `world_src/check_data.py` now reports 5 shelf excerpts with feeling words, since `feelings.txt` grew to 121 words. A shelf excerpt is what she reads, not harness text; B5 decides whether I14 exempts it (like a letter) or the excerpts are cut.
 - Others' advance, their memory of her and Marek's nights at home are hooks (`sim/night/others.py`, `body.marek_home_tonight`).
 - A-versus-B diets first differ on day 9 with seed 5eed0003 (diet A has P_EVENT 0.1).
+
+## Core review findings (2026-11-14)
+
+`design/core-review.md` holds the findings, the I1 to I15 table and the proof scripts' names. Triage:
+- Fixed by dsh `fixcore`, reviewed by Opus (diff read for B1, M1, M2; suite 237 pass; replays of fixcore1 S5, S8, A8 print OK): B1 (a re-run day renames the aborted log; replay refuses a duplicate call id), M1 (the previous-day check recomputes harness, prompts, world and config hashes; n6 hashes the stub registry; an empty `ALLOWED_LATER_WORLD_ADDITIONS` hook for P9), M2 (`sim/night/keys.py: fragment_draw_id` strips the fork prefix from dream and recall tie keys; twin test with an echoing strip), M3 (the dream slot cuts and is never empty; caps 150 and 80 words), m3, m4 (`fork_settings` in the snapshot: diet, salt, twin_of checked), m8 (replay compares draws), m9, n1, n2, n5.
+- Contract wording by Opus: m2 (3.4 span in the parsed text), m6 (5.1 today's 3 by salience, ties keyed without the fork prefix), m7 (dated money at day start), n4 (closeness drift from the 15th day).
+- Carried to B4: m1 (identity bundle hash, recomputed), m5 (closed op causes, `formula:closeness_drift`), I7's constraint table, I3's atomic first fact write, the I12 and I13 scans.
+- Carried to B7: M4 (run.json cost read-modify-write with no lock).
+- Trial note: the core review cost about one B-phase of Claude time and found one blocker that no phase review had seen (the re-run day's log). Worth keeping as a phase.

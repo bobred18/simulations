@@ -15,6 +15,7 @@ from sim.model.fake import FakeBackend
 from sim.model.fake_day import day_registry
 from sim.model.meter import CostMeter
 from sim.model.port import ModelPort
+from sim.night.keys import fragment_draw_id
 from sim.world.world import World
 from tests.support import make_world_run, run_fake_day
 
@@ -28,11 +29,11 @@ def _seven_days(base: Path) -> Path:
     return root
 
 
-def _run_days(root: Path, fork_id: str, days) -> None:
+def _run_days(root: Path, fork_id: str, days, registry=None) -> None:
     world = World.load(root)
     config, _hash = config_module.load_run_config(root)
     for day in days:
-        backend = FakeBackend(config, day_registry())
+        backend = FakeBackend(config, registry or day_registry())
         port = ModelPort(config, backend, meter=CostMeter(float("inf")),
                          run_dir=root)
         run_day(root, fork_id, day, port, world)
@@ -52,10 +53,17 @@ def _normalise(state, fork_id: str) -> str:
                   r'"FORK-\1-\2"', data)
     # Fragment source refs are call ids, which start with the fork id.
     data = re.sub(rf'"{re.escape(fork_id)}/(\d\d)/', r'"FORK/\1/', data)
+    # Twin forks legitimately differ in their own fork settings record.
+    data = re.sub(r'"fork_settings":\s*\{[^}]*\}', '"fork_settings":"FORK"', data)
     return data
 
 
 class ForkTests(unittest.TestCase):
+    def test_m2_fragment_draw_id_drops_only_the_fork_prefix(self) -> None:
+        self.assertEqual(fragment_draw_id("E-09-02"), "09-02")
+        self.assertEqual(fragment_draw_id("E2-09-02"), "09-02")
+        self.assertEqual(fragment_draw_id("M01"), "M01")
+
     def test_the_child_snapshot_is_a_byte_copy(self) -> None:
         with tempfile.TemporaryDirectory() as name:
             root = _seven_days(Path(name))
@@ -125,6 +133,61 @@ class ForkTests(unittest.TestCase):
                 second = run.read_snapshot(run.fork_dir(root, "E2"), day)
                 self.assertEqual(_normalise(first, "E"),
                                  _normalise(second, "E2"), day)
+
+    def test_m2_twin_requests_are_equal_with_an_echoing_strip(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            root = _seven_days(Path(name))
+            fork(root, "S", 7, "E", "E")
+            fork(root, "S", 7, "E2", "E", twin_of="E")
+
+            def echo_strip(messages, call_id=""):
+                return messages[-1]["content"]
+
+            registry = dict(day_registry())
+            registry["dream.strip"] = echo_strip
+            _run_days(root, "E", [8, 9, 10], registry)
+            _run_days(root, "E2", [8, 9, 10], registry)
+
+            def requests(fork_id: str, day: int) -> list[list[str]]:
+                entries = read_log(run.day_log_path(
+                    run.fork_dir(root, fork_id), day))
+                return [
+                    [entry["payload"]["call_id"].split("/", 1)[1],
+                     entry["payload"]["request_hash"]]
+                    for entry in entries if entry["kind"] == "model_call"
+                ]
+
+            for day in (8, 9, 10):
+                with self.subTest(day=day):
+                    first = requests("E", day)
+                    self.assertEqual(first, requests("E2", day))
+                    self.assertTrue(
+                        any("/night/1010/" in call_id
+                            for call_id, _hash in first),
+                        "the echoing strip must have been called",
+                    )
+
+    def test_m4_fork_settings_are_stored_and_a_later_edit_raises(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            root = _seven_days(Path(name))
+            fork(root, "S", 7, "A", "A")
+            _run_days(root, "A", [8])
+            state = run.read_snapshot(run.fork_dir(root, "A"), 8)
+            self.assertEqual(state["fork_settings"], {
+                "diet": "A", "salt": "", "twin_of": None,
+            })
+            record = run.read_fork(run.fork_dir(root, "A"))
+            record["diet"] = "B"
+            run.write_fork(run.fork_dir(root, "A"), record)
+            with self.assertRaises(ValueError):
+                _run_days(root, "A", [9])
+
+    def test_m4_world_fork_refuses_a_missing_fork_json(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            root = _seven_days(Path(name))
+            (run.fork_dir(root, "S") / "fork.json").unlink()
+            with self.assertRaises(FileNotFoundError):
+                World.load(root).fork("S")
 
     def test_a_is_unchanged_by_running_b_between_its_days(self) -> None:
         with tempfile.TemporaryDirectory() as name:

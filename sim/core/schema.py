@@ -113,9 +113,15 @@ SCHEMAS: dict[str, dict[str, dict[str, Any]]] = {
         "world_hash": STR,
         "config_hash": STR,
     },
+    "ForkSettings": {
+        "diet": enum("S", "A", "B", "C", "D", "E"),
+        "salt": STR,
+        "twin_of": nullable(STR),
+    },
     "ForkState": {
         "versions": obj("Versions"),
         "fork_id": STR,
+        "fork_settings": obj("ForkSettings"),
         "day": _int(0),
         "date": STR,
         "person": obj("Person"),

@@ -312,11 +312,11 @@ def people(state: Mapping[str, Any], world: Any,
     )
     seen: list[str] = []
     for person_id in selected:
+        if len(seen) == 3:
+            break
         if person_id in seen or person_id not in world.people:
             continue
         seen.append(person_id)
-        if len(seen) > 3:
-            break
     items: list[tuple[float, str]] = []
     current_day = int(day if day is not None else state.get("day", 0))
     current_date = plan["date"] if plan else "2026-11-11"
@@ -386,11 +386,20 @@ def event(card: Mapping[str, Any] | None) -> str:
     return fit_items([(1.0, card.get("text", ""))], BUDGET["event"])
 
 
+DREAM_HEADING = "What is left of the dream:"
+DREAM_NOTHING = "You do not remember your dreams."
+
+
 def dream(state: Mapping[str, Any]) -> str:
     text = (state.get("next_morning") or {}).get("dream")
     if not text:
-        return "You do not remember your dreams."
-    return fit_items([(1.0, "What is left of the dream:\n" + str(text))], BUDGET["dream"])
+        return DREAM_NOTHING
+    # The dream is the one slot allowed a mid-sentence cut (6.1 rule 6), and it
+    # is never empty (rule 7); keep the heading and cut the text to budget.
+    kept = " ".join(str(text).split()[:BUDGET["dream"] - words(DREAM_HEADING)])
+    if not kept:
+        return DREAM_NOTHING
+    return DREAM_HEADING + "\n" + kept
 
 
 def earlier_today(outputs: Iterable[Mapping[str, Any]], *, journal: bool = False) -> str:

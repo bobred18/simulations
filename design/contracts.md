@@ -243,7 +243,9 @@ Fragment
            ref: str,         the call id of the model call that gave the text (stable
                              in replay, unlike a log seq; B3 review), a letter
                              id, "seed:Mnn", a file name or a lookup id
-           span: [int, int]} character span in the source text
+           span: [int, int]} character span in the source text: for a model
+                             call, the parsed text (markers removed, trimmed),
+                             not the raw response (core review m2)
   day: int                  the day it happened; a seed memory gets minus the days before 2026-11-11
   year: int
   people: list[str]
@@ -589,21 +591,21 @@ Nothing else changes state (I5, I6).
 night(state: ForkState, day_log: list[LogEntry], world: World) -> (ForkState, list[LogEntry])
 ```
 
-The person sees none of it. The steps run in this order.
+The person sees none of it. The steps run in this order. Dated money (the 10th's transfer, the loan, pay) is not a night step: it is applied at the start of the day it is dated, as a `dated:*` op before the first beat, so that day's beats see it (core review m7).
 
 1. **Fragments.** One `fragmenter` call (temperature 0), or two if the day's texts pass 3,000 words. Input: the day's texts with ids: her beat outputs, what the others said to her, what she read, letters. Output: up to 8 fragments, each a verbatim quote with its source id, people, place and a feeling from the list. The harness checks every quote against its source; a quote that is not a substring is dropped and logged (I11). The harness sets salience (*tune*): start at 2; +1 if the fragment comes from a card or a social outcome with an effect; +1 if it names a person with tension ≥ 0.5 or the object of a lingering feeling; +1 if the day's valence moved by 0.2 or more; −1 if it comes from a routine block with no card; clamp to 1..5.
 2. **Mood.** Valence moves back toward baseline: `v += (baseline - v) * 0.25`. Each lingering feeling decays by its clock's half-life (section 11). Energy for tomorrow is set in step 7.
-3. **Relationships.** Open tension halves on the grudge clock, `h = 7 * (60/7) ** ((70 - Compassion) / 32)` days: 60 days at her 38, 7 days at 70. Hidden tension halves in `3 + Politeness/4` days (8.5 at her 22) unless the record has an override. Closeness falls by 0.002 a day after 14 days without contact.
+3. **Relationships.** Open tension halves on the grudge clock, `h = 7 * (60/7) ** ((70 - Compassion) / 32)` days: 60 days at her 38, 7 days at 70. Hidden tension halves in `3 + Politeness/4` days (8.5 at her 22) unless the record has an override. Closeness falls by 0.002 a day after 14 days without contact: the first fall is on the 15th day after the last contact (core review n4).
 4. **Memory decay.** `strength = exp(-(day - last_recalled) / stability)`; `retrievable = strength >= 0.15`. A new fragment starts with `stability = 2 + 3 * salience` days. A recall multiplies stability by 1.6, up to 720. Seed memories start with stability `400 + 100 * salience` and `last_recalled = 0`, so they stay in reach for the whole run. Nothing is deleted.
 5. **The dream.**
-   1. Select (life draws): the 3 strongest fragments made today; 1 older than 7 days, weighted by strength; 1 that is no longer retrievable, weighted by salience; and, if any relationship has hidden tension ≥ 0.3, 1 fragment with that person.
+   1. Select (life draws): the 3 fragments made today with the highest salience (all have strength 1.0; ties by a life draw keyed on the fragment id without its fork prefix, so twins agree; core review m6, M2); 1 older than 7 days, weighted by strength; 1 that is no longer retrievable, weighted by salience; and, if any relationship has hidden tension ≥ 0.3, 1 fragment with that person.
    2. Strip: `dream.strip` (temperature 0) removes names, places and the nouns of things, and keeps the feeling and the structure. The harness scans the result for any name in the town index and re-asks once on a hit.
    3. Recombine: `dream.recombine` (temperature 1.5, *tune*) with noise words from `world/noise.txt`, `3 + round(5 * Openness/100)` of them (5 for her: Python rounds 1.5 to 2). At most 150 words.
    4. Degrade, with no model: with p 0.35 (0.65 after under 5 hours of sleep) she remembers nothing, and the slot reads "You do not remember your dreams." Else keep a run of 25 to 50% of the sentences (life draw) and cut the last one in the middle.
    - The degraded text goes to `next_morning.dream` and becomes a fragment of kind `dream`. The full dream stays in the log, for the harvester only.
 6. **The others.** One `others.advance` call per person who had contact with her today or has an agenda item tomorrow; everyone else every third night (*tune*). It writes their `today` line for tomorrow and a mood step (−, 0, +). Agenda outcomes come from world draws, not from this call. What she said to them today enters their memory as fragments.
 7. **Body.** Sleep (life draws, *tune*): 7.0 hours, or 6.0 when she wakes at 4:00 (p 5/7); −1 hour when `window_open`; −0.5 after a salience-5 fragment today or with any hidden tension ≥ 0.4. Back: 3 after 8 or more hours driven, else 1. Energy next morning: `clamp(0.85 * sleep/8 - 0.03 * back, 0.1, 1)`; for 6 hours and back 3 that is 0.55, the sheet's start. `window_open` is set by Marek on nights he is home (p 0.3, *tune*).
-8. **Ticks.** Consequences end; dated money; skills without practice lose 0.002 a day; pupils' hours.
+8. **Ticks.** Consequences end; skills without practice lose 0.002 a day; pupils' hours.
 9. **Snapshot.** Write `day-NN.state.json` and its hash.
 
 ---

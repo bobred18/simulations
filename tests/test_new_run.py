@@ -9,6 +9,7 @@ from pathlib import Path
 from sim.cli.new_run import create_run, default_run_id
 from sim.core import calendar, canon, config, run, schema
 from sim.core.draws import draw
+from sim.day import stub_templates
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -66,7 +67,8 @@ class NewRunTests(unittest.TestCase):
         default_config, digest = config.load_config(REPO / "config" / "default.json")
         self.assertEqual(run_record["versions"]["config_hash"], digest)
         self.assertEqual(
-            run_record["versions"]["prompts_hash"], canon.sha256_hex(b"")
+            run_record["versions"]["prompts_hash"],
+            canon.canonical_hash(stub_templates.STUB_PROMPTS),
         )
         self.assertEqual(
             run_record["versions"]["world_hash"], run.world_hash(root / "world")

@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from sim.core import canon, config, fsutil, run, schema
+from sim.day import stub_templates
 
 
 class SnapshotTests(unittest.TestCase):
@@ -148,11 +149,14 @@ class WorldHashingTests(unittest.TestCase):
             (world / "calendar.json").write_bytes(b'{"days":[]}\n')
             self.assertNotEqual(run.world_hash(world), first)
 
-    def test_prompts_hash_uses_empty_string_when_missing(self) -> None:
+    def test_n6_prompts_hash_uses_the_stub_registry_when_missing(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             world = Path(temp) / "world"
             world.mkdir()
-            self.assertEqual(run.prompts_hash(world), canon.sha256_hex(b""))
+            self.assertEqual(
+                run.prompts_hash(world),
+                canon.canonical_hash(stub_templates.STUB_PROMPTS),
+            )
             (world / "prompts.json").write_bytes(b'{"p":1}\n')
             self.assertEqual(
                 run.prompts_hash(world),

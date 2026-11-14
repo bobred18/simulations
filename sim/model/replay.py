@@ -42,7 +42,14 @@ class ReplayBackend:
         for entry in self.entries:
             call_id = entry.get("payload", {}).get("call_id")
             if isinstance(call_id, str):
-                self.by_call_id.setdefault(call_id, entry)
+                if call_id in self.by_call_id:
+                    # Two attempts in one log cannot both be the recorded call
+                    # (contracts 2.3); refuse instead of silently taking the
+                    # first (core review B1).
+                    raise ValueError(
+                        f"duplicate model_call for call_id {call_id!r}"
+                    )
+                self.by_call_id[call_id] = entry
 
     @classmethod
     def from_log(cls, path: str | Path) -> "ReplayBackend":

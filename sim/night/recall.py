@@ -13,6 +13,7 @@ from typing import Any, Iterable, Mapping, Sequence
 
 from sim.core.ops import StateRecorder
 from sim.night import decay
+from sim.night.keys import fragment_draw_id
 
 NEGATIVE_FEELINGS = ("shame", "anger", "fear", "grief", "pain")
 POSITIVE_FEELINGS = ("pride", "relief", "appetite")
@@ -95,9 +96,9 @@ def _tie_break(tied: list[dict[str, Any]], draws: Any, day: int, beat: str,
         tied,
         key=lambda fragment: (
             draws.life(
-                f"recall:{day}:{beat}:{step}:tie:{fragment['id']}",
+                f"recall:{day}:{beat}:{step}:tie:{fragment_draw_id(fragment)}",
                 "recall tie", beat=beat, step=step),
-            str(fragment["id"]),
+            fragment_draw_id(fragment),
         ),
     )
 

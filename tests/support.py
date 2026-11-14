@@ -47,6 +47,18 @@ def make_run_dir(base: Path, run_id: str = "t", budget: float = 1.0,
     return root
 
 
+def current_versions(root: Path) -> Any:
+    """The four versions recomputed from the current code and the frozen world."""
+    from sim.core import config as config_module
+
+    return run.Versions(
+        harness_version=run.harness_version(),
+        prompts_hash=run.prompts_hash(root / "world"),
+        world_hash=run.world_hash(root / "world"),
+        config_hash=config_module.load_run_config(root)[1],
+    )
+
+
 def make_world_run(base: Path, run_id: str = "w", seed: str = "5eed0002",
                    deck: Path | None = FIXTURES / "deck_b2.jsonl",
                    people: Path | None = FIXTURES / "people",
@@ -71,8 +83,13 @@ def make_world_run(base: Path, run_id: str = "w", seed: str = "5eed0002",
     from sim.world import day0
     from sim.world.world import World
 
-    world = World.load(root)
+    # The stricter previous-day check recomputes the versions from these bytes
+    # (core review M1), so the fixture record must carry the real ones.
     record = run.read_run(root)
+    record["versions"] = current_versions(root)
+    run.write_run(root, record)
+
+    world = World.load(root)
     state = day0.initial_state(world, record["versions"])
     errors = schema.validate("ForkState", state)
     if errors:
@@ -84,7 +101,6 @@ def make_world_run(base: Path, run_id: str = "w", seed: str = "5eed0002",
 def run_fake_day(root: Path, day: int, registry: dict[str, Any] | None = None,
                  backend: Any = None):
     """Run one fake day; return (state, backend)."""
-    from sim.core.log import LogWriter
     from sim.day.runner import run_day
     from sim.model.fake import FakeBackend
     from sim.model.fake_day import day_registry
@@ -98,8 +114,7 @@ def run_fake_day(root: Path, day: int, registry: dict[str, Any] | None = None,
         backend = FakeBackend(config, registry or day_registry())
     port = ModelPort(config, backend, meter=CostMeter(float("inf")),
                      run_dir=root)
-    log = LogWriter(run.day_log_path(run.fork_dir(root, "S"), day))
-    state = run_day(root, "S", day, port, world, log=log)
+    state = run_day(root, "S", day, port, world)
     return state, backend
 
 

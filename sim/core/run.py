@@ -35,6 +35,11 @@ VERSION_FIELDS = (
 )
 ALL_VERSION_FIELDS = VERSION_FIELDS
 
+# decisions-5 P9 (not yet in force): world files that may be added after a
+# fork has started without changing the frozen world hash.  Empty until the
+# letters rule lands.
+ALLOWED_LATER_WORLD_ADDITIONS: frozenset[str] = frozenset()
+
 
 class SnapshotHashMismatch(RuntimeError):
     """The stored snapshot's bytes do not match its .sha256 file."""
@@ -128,9 +133,17 @@ def ensure_run_layout(run_dir: str | Path, forks: tuple[str, ...] = ("S",)) -> P
 # ---------------------------------------------------------------------------
 
 def prompts_hash(world_dir: str | Path) -> str:
+    """Hash prompts.json, or the compiled stub registry when it is absent.
+
+    The stub templates are the prompts the harness actually renders from until
+    B4 writes world/prompts.json, so hashing the empty string would not guard
+    them (core review n6).
+    """
     path = Path(world_dir) / "prompts.json"
     if not path.exists():
-        return canon.sha256_hex(b"")
+        from sim.day import stub_templates
+
+        return canon.sha256_hex(canon.dumps(stub_templates.STUB_PROMPTS))
     return canon.sha256_hex(path.read_bytes())
 
 
@@ -144,6 +157,8 @@ def world_hash(world_dir: str | Path) -> str:
                 continue
             relative = path.relative_to(world).as_posix()
             if relative == "config.json":
+                continue
+            if relative in ALLOWED_LATER_WORLD_ADDITIONS:
                 continue
             entries.append([relative, canon.sha256_hex(path.read_bytes())])
     return canon.canonical_hash(entries)
@@ -250,6 +265,7 @@ def write_record(run_dir: str | Path, record: dict[str, Any], fork_id: str | Non
 
 
 __all__ = [
+    "ALLOWED_LATER_WORLD_ADDITIONS",
     "ALL_VERSION_FIELDS",
     "DAY1",
     "DAYS",
