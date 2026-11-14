@@ -1,0 +1,706 @@
+{
+  "source_url": "https://www.ipip.ori.org/BFASKeys.htm",
+  "checked": "2026-11-14",
+  "items": [
+    {
+      "id": "bfas-001",
+      "text": "Get angry easily.",
+      "domain": "Neuroticism",
+      "aspect": "Volatility",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-002",
+      "text": "Get upset easily.",
+      "domain": "Neuroticism",
+      "aspect": "Volatility",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-003",
+      "text": "Change my mood a lot.",
+      "domain": "Neuroticism",
+      "aspect": "Volatility",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-004",
+      "text": "Am a person whose moods go up and down easily.",
+      "domain": "Neuroticism",
+      "aspect": "Volatility",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-005",
+      "text": "Get easily agitated.",
+      "domain": "Neuroticism",
+      "aspect": "Volatility",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-006",
+      "text": "Can be stirred up easily.",
+      "domain": "Neuroticism",
+      "aspect": "Volatility",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-007",
+      "text": "Rarely get irritated.",
+      "domain": "Neuroticism",
+      "aspect": "Volatility",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-008",
+      "text": "Keep my emotions under control.",
+      "domain": "Neuroticism",
+      "aspect": "Volatility",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-009",
+      "text": "Rarely lose my composure.",
+      "domain": "Neuroticism",
+      "aspect": "Volatility",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-010",
+      "text": "Am not easily annoyed.",
+      "domain": "Neuroticism",
+      "aspect": "Volatility",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-011",
+      "text": "Am filled with doubts about things.",
+      "domain": "Neuroticism",
+      "aspect": "Withdrawal",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-012",
+      "text": "Feel threatened easily.",
+      "domain": "Neuroticism",
+      "aspect": "Withdrawal",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-013",
+      "text": "Worry about things.",
+      "domain": "Neuroticism",
+      "aspect": "Withdrawal",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-014",
+      "text": "Am easily discouraged.",
+      "domain": "Neuroticism",
+      "aspect": "Withdrawal",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-015",
+      "text": "Become overwhelmed by events.",
+      "domain": "Neuroticism",
+      "aspect": "Withdrawal",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-016",
+      "text": "Am afraid of many things.",
+      "domain": "Neuroticism",
+      "aspect": "Withdrawal",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-017",
+      "text": "Seldom feel blue.",
+      "domain": "Neuroticism",
+      "aspect": "Withdrawal",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-018",
+      "text": "Feel comfortable with myself.",
+      "domain": "Neuroticism",
+      "aspect": "Withdrawal",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-019",
+      "text": "Rarely feel depressed.",
+      "domain": "Neuroticism",
+      "aspect": "Withdrawal",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-020",
+      "text": "Am not embarrassed easily.",
+      "domain": "Neuroticism",
+      "aspect": "Withdrawal",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-021",
+      "text": "Feel others’ emotions.",
+      "domain": "Agreeableness",
+      "aspect": "Compassion",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-022",
+      "text": "Inquire about others’ well-being.",
+      "domain": "Agreeableness",
+      "aspect": "Compassion",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-023",
+      "text": "Sympathize with others’ feelings.",
+      "domain": "Agreeableness",
+      "aspect": "Compassion",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-024",
+      "text": "Take an interest in other people’s lives.",
+      "domain": "Agreeableness",
+      "aspect": "Compassion",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-025",
+      "text": "Like to do things for others.",
+      "domain": "Agreeableness",
+      "aspect": "Compassion",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-026",
+      "text": "Am not interested in other people’s problems.",
+      "domain": "Agreeableness",
+      "aspect": "Compassion",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-027",
+      "text": "Can’t be bothered with other’s needs.",
+      "domain": "Agreeableness",
+      "aspect": "Compassion",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-028",
+      "text": "Am indifferent to the feelings of others.",
+      "domain": "Agreeableness",
+      "aspect": "Compassion",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-029",
+      "text": "Take no time for others.",
+      "domain": "Agreeableness",
+      "aspect": "Compassion",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-030",
+      "text": "Don’t have a soft side.",
+      "domain": "Agreeableness",
+      "aspect": "Compassion",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-031",
+      "text": "Respect authority.",
+      "domain": "Agreeableness",
+      "aspect": "Politeness",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-032",
+      "text": "Hate to seem pushy.",
+      "domain": "Agreeableness",
+      "aspect": "Politeness",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-033",
+      "text": "Avoid imposing my will on others.",
+      "domain": "Agreeableness",
+      "aspect": "Politeness",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-034",
+      "text": "Rarely put people under pressure.",
+      "domain": "Agreeableness",
+      "aspect": "Politeness",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-035",
+      "text": "Insult people.",
+      "domain": "Agreeableness",
+      "aspect": "Politeness",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-036",
+      "text": "Believe that I am better than others.",
+      "domain": "Agreeableness",
+      "aspect": "Politeness",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-037",
+      "text": "Take advantage of others.",
+      "domain": "Agreeableness",
+      "aspect": "Politeness",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-038",
+      "text": "Seek conflict.",
+      "domain": "Agreeableness",
+      "aspect": "Politeness",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-039",
+      "text": "Love a good fight.",
+      "domain": "Agreeableness",
+      "aspect": "Politeness",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-040",
+      "text": "Am out for my own personal gain.",
+      "domain": "Agreeableness",
+      "aspect": "Politeness",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-041",
+      "text": "Carry out my plans.",
+      "domain": "Conscientiousness",
+      "aspect": "Industriousness",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-042",
+      "text": "Finish what I start.",
+      "domain": "Conscientiousness",
+      "aspect": "Industriousness",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-043",
+      "text": "Get things done quickly.",
+      "domain": "Conscientiousness",
+      "aspect": "Industriousness",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-044",
+      "text": "Always know what I am doing.",
+      "domain": "Conscientiousness",
+      "aspect": "Industriousness",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-045",
+      "text": "Waste my time.",
+      "domain": "Conscientiousness",
+      "aspect": "Industriousness",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-046",
+      "text": "Find it difficult to get down to work.",
+      "domain": "Conscientiousness",
+      "aspect": "Industriousness",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-047",
+      "text": "Mess things up.",
+      "domain": "Conscientiousness",
+      "aspect": "Industriousness",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-048",
+      "text": "Don’t put my mind on the task at hand.",
+      "domain": "Conscientiousness",
+      "aspect": "Industriousness",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-049",
+      "text": "Postpone decisions.",
+      "domain": "Conscientiousness",
+      "aspect": "Industriousness",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-050",
+      "text": "Am easily distracted.",
+      "domain": "Conscientiousness",
+      "aspect": "Industriousness",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-051",
+      "text": "Like order.",
+      "domain": "Conscientiousness",
+      "aspect": "Orderliness",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-052",
+      "text": "Keep things tidy.",
+      "domain": "Conscientiousness",
+      "aspect": "Orderliness",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-053",
+      "text": "Follow a schedule.",
+      "domain": "Conscientiousness",
+      "aspect": "Orderliness",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-054",
+      "text": "Want everything to be “just right.”",
+      "domain": "Conscientiousness",
+      "aspect": "Orderliness",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-055",
+      "text": "See that rules are observed.",
+      "domain": "Conscientiousness",
+      "aspect": "Orderliness",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-056",
+      "text": "Want every detail taken care of.",
+      "domain": "Conscientiousness",
+      "aspect": "Orderliness",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-057",
+      "text": "Leave my belongings around.",
+      "domain": "Conscientiousness",
+      "aspect": "Orderliness",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-058",
+      "text": "Am not bothered by messy people.",
+      "domain": "Conscientiousness",
+      "aspect": "Orderliness",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-059",
+      "text": "Am not bothered by disorder.",
+      "domain": "Conscientiousness",
+      "aspect": "Orderliness",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-060",
+      "text": "Dislike routine.",
+      "domain": "Conscientiousness",
+      "aspect": "Orderliness",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-061",
+      "text": "Make friends easily.",
+      "domain": "Extraversion",
+      "aspect": "Enthusiasm",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-062",
+      "text": "Warm up quickly to others.",
+      "domain": "Extraversion",
+      "aspect": "Enthusiasm",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-063",
+      "text": "Show my feelings when I’m happy.",
+      "domain": "Extraversion",
+      "aspect": "Enthusiasm",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-064",
+      "text": "Have a lot of fun.",
+      "domain": "Extraversion",
+      "aspect": "Enthusiasm",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-065",
+      "text": "Laugh a lot.",
+      "domain": "Extraversion",
+      "aspect": "Enthusiasm",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-066",
+      "text": "Am hard to get to know.",
+      "domain": "Extraversion",
+      "aspect": "Enthusiasm",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-067",
+      "text": "Keep others at a distance.",
+      "domain": "Extraversion",
+      "aspect": "Enthusiasm",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-068",
+      "text": "Reveal little about myself.",
+      "domain": "Extraversion",
+      "aspect": "Enthusiasm",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-069",
+      "text": "Rarely get caught up in the excitement.",
+      "domain": "Extraversion",
+      "aspect": "Enthusiasm",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-070",
+      "text": "Am not a very enthusiastic person.",
+      "domain": "Extraversion",
+      "aspect": "Enthusiasm",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-071",
+      "text": "Take charge.",
+      "domain": "Extraversion",
+      "aspect": "Assertiveness",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-072",
+      "text": "Have a strong personality.",
+      "domain": "Extraversion",
+      "aspect": "Assertiveness",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-073",
+      "text": "Know how to captivate people.",
+      "domain": "Extraversion",
+      "aspect": "Assertiveness",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-074",
+      "text": "See myself as a good leader.",
+      "domain": "Extraversion",
+      "aspect": "Assertiveness",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-075",
+      "text": "Can talk others into doing things.",
+      "domain": "Extraversion",
+      "aspect": "Assertiveness",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-076",
+      "text": "Am the first to act.",
+      "domain": "Extraversion",
+      "aspect": "Assertiveness",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-077",
+      "text": "Do not have an assertive personality.",
+      "domain": "Extraversion",
+      "aspect": "Assertiveness",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-078",
+      "text": "Lack the talent for influencing people.",
+      "domain": "Extraversion",
+      "aspect": "Assertiveness",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-079",
+      "text": "Wait for others to lead the way.",
+      "domain": "Extraversion",
+      "aspect": "Assertiveness",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-080",
+      "text": "Hold back my opinions.",
+      "domain": "Extraversion",
+      "aspect": "Assertiveness",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-081",
+      "text": "Am quick to understand things.",
+      "domain": "Openness/Intellect",
+      "aspect": "Intellect",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-082",
+      "text": "Can handle a lot of information.",
+      "domain": "Openness/Intellect",
+      "aspect": "Intellect",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-083",
+      "text": "Like to solve complex problems.",
+      "domain": "Openness/Intellect",
+      "aspect": "Intellect",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-084",
+      "text": "Have a rich vocabulary.",
+      "domain": "Openness/Intellect",
+      "aspect": "Intellect",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-085",
+      "text": "Think quickly.",
+      "domain": "Openness/Intellect",
+      "aspect": "Intellect",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-086",
+      "text": "Formulate ideas clearly.",
+      "domain": "Openness/Intellect",
+      "aspect": "Intellect",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-087",
+      "text": "Have difficulty understanding abstract ideas.",
+      "domain": "Openness/Intellect",
+      "aspect": "Intellect",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-088",
+      "text": "Avoid philosophical discussions.",
+      "domain": "Openness/Intellect",
+      "aspect": "Intellect",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-089",
+      "text": "Avoid difficult reading material.",
+      "domain": "Openness/Intellect",
+      "aspect": "Intellect",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-090",
+      "text": "Learn things slowly.",
+      "domain": "Openness/Intellect",
+      "aspect": "Intellect",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-091",
+      "text": "Enjoy the beauty of nature.",
+      "domain": "Openness/Intellect",
+      "aspect": "Openness",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-092",
+      "text": "Believe in the importance of art.",
+      "domain": "Openness/Intellect",
+      "aspect": "Openness",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-093",
+      "text": "Love to reflect on things.",
+      "domain": "Openness/Intellect",
+      "aspect": "Openness",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-094",
+      "text": "Get deeply immersed in music.",
+      "domain": "Openness/Intellect",
+      "aspect": "Openness",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-095",
+      "text": "See beauty in things that others might not notice.",
+      "domain": "Openness/Intellect",
+      "aspect": "Openness",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-096",
+      "text": "Need a creative outlet.",
+      "domain": "Openness/Intellect",
+      "aspect": "Openness",
+      "keyed": "+"
+    },
+    {
+      "id": "bfas-097",
+      "text": "Do not like poetry.",
+      "domain": "Openness/Intellect",
+      "aspect": "Openness",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-098",
+      "text": "Seldom get lost in thought.",
+      "domain": "Openness/Intellect",
+      "aspect": "Openness",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-099",
+      "text": "Seldom daydream.",
+      "domain": "Openness/Intellect",
+      "aspect": "Openness",
+      "keyed": "-"
+    },
+    {
+      "id": "bfas-100",
+      "text": "Seldom notice the emotional aspects of paintings and pictures.",
+      "domain": "Openness/Intellect",
+      "aspect": "Openness",
+      "keyed": "-"
+    }
+  ]
+}
