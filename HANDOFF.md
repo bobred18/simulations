@@ -33,8 +33,8 @@ The first run found 7 fails: 3 short cards, 3 tells that collided with MODEL REA
 - The `needs` grammar was not parsed by any code.
 
 **Open.**
-- Jakub (people.md §9): J1, whether Marek's departure and Weronika's possible arrival load the last week too much (recommend keep); J2, whether to write letter 2 after reading reply 1, with a pause after day 7 (default: no); J3, whether to raise the identity card to about 1,000 words for the facts that fit no card (recommend yes; same as prompts Part E point 13).
-- Session 5 (people.md §9): P1 the dream rule and Weronika's hidden tension; P2 the card builder's substring rule for seed §3 in the second person; P3 trigger kinds and `asked_about:` ids for `referee.social`; P4 the hour-before override for the transfer pupil; P5 Teresa's exam day moves Damian's block; P6 a card that reads a world draw; P7 two new effect forms; P8 parse the `needs` grammar.
+- Jakub answered on 2026-11-14 (people.md §9, VISION decision log): J1 keep the last week as it is; J2 yes, he writes letter 2 after reading reply 1, so the run stops after day 7 (people.md §5, contracts 7.9); J3 yes, the identity card may grow to 1,000 words (contracts 6.2).
+- Session 5 (people.md §9): P1 the dream rule and Weronika's hidden tension; P2 the card builder's substring rule for seed §3 in the second person; P3 trigger kinds and `asked_about:` ids for `referee.social`; P4 the hour-before override for the transfer pupil; P5 Teresa's exam day moves Damian's block; P6 a card that reads a world draw; P7 two new effect forms; P8 parse the `needs` grammar; P9 the day-7 pause for letter 2; P10 grow the identity card with the facts that fit no card, then re-run the planted-facts check.
 - Session 7: Fable reads Marek and Teresa first (people.md §8). The fix, if needed, is in their `talk`.
 
 **Next: session 5 (Opus high, build orchestration).** Starter prompt in `PLAN.md`. It needs contracts, prompts, people and cards-people.

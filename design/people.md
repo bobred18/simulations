@@ -2,7 +2,7 @@
 
 Design file 5 (seed person, town, prompts, contracts, people). Written 2026-11-14 by Opus 5.5 in session 4 of `PLAN.md`. No code.
 
-**Status.** Written and checked 2026-11-14 (section 10). Not yet read by Jakub. Three points need his answer (section 9). The cards that go with these files are in `design/cards-people.md`.
+**Status.** Written and checked 2026-11-14 (section 10). Jakub answered its three points on 2026-11-14 (section 9). The cards that go with these files are in `design/cards-people.md`.
 
 **Who reads what.**
 - dsh (build phase B4) extracts each ```json block in section 3 into `world/people/<id>.json`, and the relationship table in section 2 into the day-0 snapshot. The schema is contracts 3.8.
@@ -531,7 +531,12 @@ The check script (section 10) recomputes this table.
 - Nothing in a letter may ask her for ideas (VISION principle 2). A question about her life is fine.
 - The letter may hold idea words: rule 4 of contracts 6.1 binds templates, not letters.
 
-**Option for Jakub (section 9, J2).** He may write the second letter after reading her reply to the first. That needs a pause in the run after day 7, before the forks start. The second letter is still one text for every fork. Cost: one stop in the run and a day of his time. Default: both letters are written before the run.
+**Letter 2 is written after reply 1 (Jakub, 2026-11-14, J2).**
+- Jakub writes `letters/day-06.md` before the run.
+- The run stops at the end of day 7, after fork `S` is saved and before the forks start. Jakub reads her reply in that pause and writes `letters/day-20.md`. The forks start only when the file exists (P9).
+- If she has not replied by day 7, he writes letter 2 anyway, knowing only that. Each fork may still reply to letter 1 until day 13, so letter 2 must not assume a reply in either direction.
+- Letter 2 is still one text for every fork. It is frozen when the forks start, so I3 holds.
+- What letter 2 can say safely: his own life, anything in reply 1, and world events that are the same in every fork. What it must not do: assume a fork's state (the overlock solved, Marek's news known). An open question about a thread that differs between forks is fine: each fork answers from where it is, and that is the reading.
 
 **Her reply** is stored as `LetterRecord.reply_text`, becomes fragments, enters divergence (contracts 8.3) and the report. It is not posted to Jakub. He reads it in the report.
 
@@ -680,9 +685,9 @@ These are marked, not polished. Session 7 reads what the model does with them.
 
 | # | Question | Recommendation |
 |---|---|---|
-| J1 | Do Marek's departure and Weronika's possible arrival on 5 December make the last week too loaded? Both are the same in every fork (world dates and draws), so they do not bias the comparison, but they colour every fork's last week | Keep. They are the seed's own secrets with the seed's own dates |
-| J2 | Write the second letter after reading her reply to the first, with a pause in the run after day 7? | Optional. Default: both letters before the run |
-| J3 | Raise the identity card to about 1,000 words, for the facts that fit no card (section 7)? | Yes |
+| J1 | Do Marek's departure and Weronika's possible arrival on 5 December make the last week too loaded? Both are the same in every fork (world dates and draws), so they do not bias the comparison, but they colour every fork's last week | **Decided 2026-11-14: keep** |
+| J2 | Write the second letter after reading her reply to the first, with a pause in the run after day 7? | **Decided 2026-11-14: yes** (section 5) |
+| J3 | Raise the identity card to about 1,000 words, for the facts that fit no card (section 7)? | **Decided 2026-11-14: yes** (P10) |
 
 **For session 5 (build).**
 
@@ -696,6 +701,8 @@ These are marked, not polished. Session 7 reads what the model does with them.
 | P6 | Weronika's arrival card on day 25 depends on a world draw on day 22. Its `needs` reads the draw's outcome, which is the same in every fork |
 | P7 | The cards use two effect forms that contracts 7.1 does not list: a secret revealed by the event itself, and a social beat opened by a card (`cards-people.md`, the header) |
 | P8 | The cards' `needs` predicates are plain strings in a small grammar (`cards-people.md`, the header). B4 parses them |
+| P9 | The run stops at the end of day 7 and waits for `letters/day-20.md` (J2, section 5). The forks start from the saved day-7 snapshot once the file exists. The report for the pause shows her day-6 reply, or that there is none |
+| P10 | The identity card grows to at most 1,000 words (J3). Put back the facts that section 7 says fit no card: the body, the cannot-dos and two of the beliefs. The other cut facts stay on their cards. Contracts 6.2 now says 1,000. Re-run the planted-facts check of `check_prompts.py` (session 3) on the new card |
 
 ---
 

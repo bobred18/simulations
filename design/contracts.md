@@ -617,7 +617,7 @@ The person sees none of it. The steps run in this order.
 
 | Slot | Source in state | Max words | Notes |
 |---|---|---|---|
-| `identity` | a fixed card that session 3 cuts from seed §3 | 700 | byte-identical in every person request |
+| `identity` | a fixed card that session 3 cuts from seed §3 | 1,000 (was 700; Jakub 2026-11-14, people.md J3) | byte-identical in every person request |
 | `voice` | seed §6, the three pieces verbatim | 560 | never the voice rules |
 | `preoccupations` | `Preoccupation.text` with the harness's facts, plus the tail of the matching file | 250 | |
 | `today` | weekday, date, weather line, body line, time | 80 | "Thursday 19 November. Fog until 9. 4 degrees. You slept 6 hours and woke at 4." |
@@ -885,7 +885,7 @@ TownFact
 
 ### 7.9 Letters
 
-- Jakub writes `letters/day-06.md` and `letters/day-20.md` before the run. They are frozen in the run, and the same bytes reach every fork (I3).
+- Jakub writes `letters/day-06.md` before the run. The run stops at the end of day 7, and he writes `letters/day-20.md` after reading her day-6 reply; the forks start when it exists (Jakub 2026-11-14, people.md J2 and section 5). Each letter is frozen before any fork reads it, and the same bytes reach every fork (I3).
 - The post reaches Lipowa at 11:30 (town §9). She reads the letter at the first beat after that at which she is at home (4.2).
 - The letter beat is offered each evening until she replies or 7 days pass. Not replying is a result too.
 - `LetterRecord: id, from, delivered_day, read_day, reply_day | null, reply_text`. The reply becomes fragments, enters the divergence measure (8.3), and goes into the report.

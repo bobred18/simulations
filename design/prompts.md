@@ -1540,7 +1540,7 @@ Read this before a change. Each point names the failure it guards against (VISIO
 | 10 | The identity card is frozen, but 1,274 names and 212 lessons grow | The card keeps the day-0 numbers, because the quiz asks for them. The live count of lessons is in the preoccupation text. The tin's amount is left out of the card | session 5 |
 | 11 | The voice judges of 8.2 | Six small purposes named `judge.voice.*`, one point each, so that one judgment does not colour another | session 5 |
 | 12 | The domain brief for the lens | A three-line draft in `lens.games` | Jakub |
-| 13 | The identity card's budget is 700 words and seed §3 has about 1,150 | The card keeps the planted facts, the work, the family, the two lists of belief and habit. The list under the card names what was cut. Two ways to bring it back: put each cut fact on the person or place card it belongs to, or raise the budget to about 1,000 words. The card is in the cached prefix, so the second way costs little | session 4 for the cards; Jakub for the budget |
+| 13 | The identity card's budget is 700 words and seed §3 has about 1,150 | The card keeps the planted facts, the work, the family, the two lists of belief and habit. The list under the card names what was cut. Two ways to bring it back: put each cut fact on the person or place card it belongs to, or raise the budget to about 1,000 words. The card is in the cached prefix, so the second way costs little | session 4 for the cards; Jakub for the budget. **Settled 2026-11-14:** cards in people.md §7; Jakub raised the budget to 1,000 (people.md J3, P10) |
 
 **What to read first in session 7.**
 

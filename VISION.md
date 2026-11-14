@@ -327,6 +327,9 @@ Settled on 2026-11-13 and moved to the decision log: the seed person (a driving 
 | 2026-11-13 | Distance (Q4): a lexical measure (TF-IDF cosine, names masked) for the divergence curve and the attractor distance; a count cosine for habituation; a judge call for the banality filter, calibrated on 30 labelled pairs before cycle 1; embeddings later, behind the same function. `design/contracts.md` 8.4 | Jakub (session 2, Opus proposed) |
 | 2026-11-13 | A twin fork E′ (E's diet and salt) runs beside the five forks, so the divergence curve is read against a noise floor; about 17% more cost per cycle. Contracts 8.3 | Jakub (session 2, Opus proposed) |
 | 2026-11-13 | The baseline arm is matched on spark count and input size and goes through the same filter and lens; the blind sheet takes half from each arm, picked at random among the survivors. Contracts 9.4 | Jakub (session 2, Opus proposed) |
+| 2026-11-14 | Marek's departure and Weronika's possible arrival stay in the last week; they are the same in every fork. `design/people.md` J1 | Jakub (session 4, Opus proposed) |
+| 2026-11-14 | Jakub writes letter 2 after reading her reply to letter 1. The run stops after day 7 for it; letter 2 is still one text for every fork. People.md J2 and section 5 | Jakub (session 4) |
+| 2026-11-14 | The identity card may grow to about 1,000 words, for the facts of seed §3 that fit no card. People.md J3 | Jakub (session 4, Opus proposed) |
 
 ## 18. Who does what (decided)
 

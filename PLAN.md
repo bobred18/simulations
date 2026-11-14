@@ -134,7 +134,7 @@ Loads the revised prompts, re-runs the same three days with the same seeds, and 
 
 ### 9. Phase 1 cycle (Opus high)
 
-- You write one or two letters before the run.
+- You write letter 1 before the run. The run stops after day 7; you read her reply and write letter 2, the same text for every fork (decided 2026-11-14).
 - The run is the shared week, then five forks and the twin fork E′ for three weeks, plus the baseline arm.
 - Opus builds the blind sheet: shuffled, without labels.
 
