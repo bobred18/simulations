@@ -1,5 +1,16 @@
 # Handoff
 
+## During session 8b (fix three items before phase 1), 2026-11-16, Opus 5.5 high
+
+Jakub chose "Fix them first" for open items 1-3 of `design/phase0-rerun.md`. Letter 1 is committed (`letters/day-06.md`).
+
+**To do, in order.**
+1. **Empty routine block gets no beat.** In `sim/world/plan.py`, after exams and cancellations, a routine block with no pupils and no exams is dropped from `plan["routine"]`. Keep its `left` records (who passed or cancelled, and why) in the plan, for example in `plan["freed"]`, so that a later `today` line can still say why the car is empty. Before deleting, read how `beats.routine` loops over the blocks, and what happens to cards attached to the block (`block["cards"]`, arrival cards, `_ensure_block`). Do not lose a card silently: move it to another block, or log a note. Day 2 of seed 5eed0006 has the case: the 13:00 Mirogoszcz block is empty after Natalia and Szymon pass. Add a test.
+2. **The verdict counts when she states it in prose.** In `design/prompts.md` the `## referee.verdict` section (line about 777; the note at about line 422 says the verdict is a canary). Change the referee rule: a call she makes in her words ("second time", "passes first time", "will never drive") counts, even when she says she will write it down later. Then `py -3.11 -m sim build-src` and `tests.test_prompts_real`. The p0c cases: Alicja ("I put a mark in my head: second time. I do not say it.") and Michał ("Passes first time. I will write it when he gets out."), day 3 `S/03/routine/1`, referee answered `none` for both.
+3. **Routine cap.** `config/default.json` line 442, `person.routine` `max_tokens` 800 to 1200. Check that a config hash test does not pin the value.
+4. Run the targeted tests, then the full suite in the background (`py -3.11 -m unittest discover -s tests > .ds/s8b_suite.txt`, about 14 min). Live run p0d: `py -3.11 -m sim new-run --runs-dir runs --seed 5eed0006 --budget 2 --run-id p0d --letters-dir runs/p0b/world/letters`, days 1-3, replays, scan (script `.ds/p0c_run.sh` with p0c changed to p0d). Compare: `py -3.11 .ds/s8_compare.py runs/p0c runs/p0d`. Read day 2 (no 13:00 beat; the free time) and day 3 verdicts with `.ds/p0_pack.py runs/p0d 2 3`.
+5. Add a short "Session 8b" section to `design/phase0-rerun.md`. Update HANDOFF (replace this section) and PLAN row 8. Commit with Co-Authored-By. The repo has no remote: do not push.
+
 ## After session 8 (revise and re-run), 2026-11-16, Opus 5.5 high
 
 **Done.**
