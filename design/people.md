@@ -78,6 +78,7 @@ The voice sample fits this: on Tuesday 10 November he made her sandwiches before
 {
   "id": "marek",
   "name": "Marek Gawlik",
+  "called": "Marek",
   "age": 52,
   "role": "her husband; setter at Okna Szymczak",
   "where": "Lipowa 14",
@@ -163,6 +164,7 @@ She reaches Dorota by phone only, and only on her agenda days or when Dorota cal
 {
   "id": "weronika",
   "name": "Weronika Gawlik",
+  "called": "Weronika",
   "age": 22,
   "role": "her daughter; part-time student of logistics, shop assistant",
   "where": "Poznań, a shared flat in Wilda",
@@ -220,6 +222,7 @@ She reaches Dorota by phone only, and only on her agenda days or when Dorota cal
 {
   "id": "zbigniew",
   "name": "Zbigniew Marczak",
+  "called": "Zbyszek",
   "age": 61,
   "role": "owner of OSK Wiraż, her boss",
   "where": "the school office on Kolejowa; a house on Słoneczna",
@@ -283,6 +286,7 @@ The answer the buyer gets (agenda, 4 December) is a draw on whether he has *give
 {
   "id": "bogusia",
   "name": "Bogumiła Pietrzyk",
+  "called": "Bogusia",
   "age": 50,
   "role": "her friend; runs Igiełka, the alterations shop",
   "where": "Igiełka, Rynek 7; a flat on Osiedle Tysiąclecia, block 2",
@@ -356,6 +360,7 @@ If the buyer does not take the machine as it is (p 0.6), Bogusia must give back 
 {
   "id": "rysiek",
   "name": "Ryszard Kołodziej",
+  "called": "Rysiek",
   "age": 71,
   "role": "her neighbour; machine mechanic at Sulmtex 1975-1998",
   "where": "Lipowa 14, the right half",
@@ -428,6 +433,7 @@ Her talk happens inside her two routine blocks (Tuesday and Friday at 11:00) and
 {
   "id": "teresa",
   "name": "Teresa Bąk",
+  "called": "Mrs Teresa",
   "age": 68,
   "role": "her pupil, hour 52",
   "where": "Ogrodowa 5",
@@ -474,7 +480,7 @@ Her talk happens inside her two routine blocks (Tuesday and Friday at 11:00) and
     {"id": "tr4", "text": "She does not eat my jam. She takes the jars. Józef was the same.", "salience": 2}
   ],
   "agenda": [
-    {"date": "2026-11-13", "what": "agenda:yard_walkround. Friday 11:00. Dorota planned the yard for her (the voice sample).", "draw_key": null, "p": null},
+    {"date": "2026-11-13", "what": "agenda:yard_walkround. Friday 11:00. Dorota has planned the yard for her.", "draw_key": null, "p": null},
     {"date": "2026-11-26", "what": "agenda:teresa.exam. Fifth practical exam, Mirogoszcz, 10:20.", "draw_key": "exam:teresa:2026-11-26", "p": 0.20},
     {"date": "2026-12-06", "what": "Paweł comes to lunch with the boys and asks again about the Fabia.", "draw_key": null, "p": null}
   ],

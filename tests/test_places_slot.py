@@ -115,12 +115,16 @@ class RoutineRequestPlacesTests(unittest.TestCase):
     def test_the_routine_request_carries_the_block_place_card(self) -> None:
         with tempfile.TemporaryDirectory() as name:
             root = make_b4c_run(Path(name), run_id="routine", seed="5eed0008")
-            run_fake_day(root, 1)
-            entries = [
-                json.loads(line) for line in
-                run.day_log_path(run.fork_dir(root, "S"), 1)
-                .read_text(encoding="utf-8").splitlines() if line.strip()
-            ]
+            # Day 1 is the holiday and has no routine block since session 8;
+            # day 2's first block is in Sulmierz.
+            entries = []
+            for day in range(1, 3):
+                run_fake_day(root, day)
+                entries += [
+                    json.loads(line) for line in
+                    run.day_log_path(run.fork_dir(root, "S"), day)
+                    .read_text(encoding="utf-8").splitlines() if line.strip()
+                ]
             routines = [
                 entry["payload"] for entry in entries
                 if entry["kind"] == "model_call"
@@ -132,7 +136,7 @@ class RoutineRequestPlacesTests(unittest.TestCase):
                 request = blobs.get(root, payload["request_blob"])
                 text = "\n".join(message["content"]
                                  for message in request["messages"])
-                if "Her garage: Your garage holds the workbench" in text:
+                if "Sulmierz: A town in northern Wielkopolska" in text:
                     found = True
             self.assertTrue(found)
 

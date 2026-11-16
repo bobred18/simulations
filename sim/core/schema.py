@@ -265,6 +265,7 @@ SCHEMAS: dict[str, dict[str, dict[str, Any]]] = {
     "OtherFile": {
         "id": STR,
         "name": STR,
+        "called": optional(STR, ""),
         "age": INT,
         "role": STR,
         "where": STR,
@@ -341,6 +342,7 @@ SCHEMAS: dict[str, dict[str, dict[str, Any]]] = {
         "id": STR,
         "name": STR,
         "age": INT,
+        "pronoun": optional(STR, ""),
         "slots": array(obj("PupilSlot")),
         "bookings": optional(array(obj("PupilBooking")), []),
         "exam": optional(nullable(obj("PupilExam")), None),

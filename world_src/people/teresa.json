@@ -5,7 +5,7 @@
       "date": "2026-11-13",
       "draw_key": null,
       "p": null,
-      "what": "agenda:yard_walkround. Friday 11:00. Dorota planned the yard for her (the voice sample)."
+      "what": "agenda:yard_walkround. Friday 11:00. Dorota has planned the yard for her."
     },
     {
       "date": "2026-11-26",
@@ -33,6 +33,7 @@
     "pattern": "weekly",
     "social": "none"
   },
+  "called": "Mrs Teresa",
   "dials": {
     "assertiveness": 35,
     "politeness": 75,

@@ -26,6 +26,8 @@ TODAY_RE = re.compile(r"^TODAY:\s*(.+)$", re.MULTILINE)
 MOOD_RE = re.compile(r"^MOOD:\s*([-0+])\s*$", re.MULTILINE)
 MOOD_STEP = {"-": -1.0, "0": 0.0, "+": 1.0}
 
+NO_CONTACT_LINE = "Nothing. You did not see her today and did not speak to her."
+
 OUTCOME_WORDS = {
     "matter_settled": "what stood between them was closed",
     "friction_aloud": "a hard thing was said aloud",
@@ -55,6 +57,12 @@ def contact_text(day_texts: Sequence[Mapping[str, Any]], who: str) -> str:
     lines: list[str] = []
     outcomes: list[str] = []
     for entry in day_texts:
+        if entry.get("beat") == "routine":
+            for lesson in entry.get("pupils") or []:
+                if lesson.get("id") == who:
+                    when = f" at {lesson['time']}" if lesson.get("time") else ""
+                    lines.append(f"Your driving lesson with her{when}.")
+            continue
         if entry.get("beat") != "social" or entry.get("who") != who:
             continue
         speaker = "Dorota" if entry.get("speaker") == "her" else "You"
@@ -182,7 +190,8 @@ def _advance_one(state: Any, day: int, world: Any, port: Any, log: Any,
     values = {
         "o_life": slots.fit_items([(1.0, person.get("life", ""))], 300),
         "o_state": slots.other_state(state, world, who, day, gates=gates),
-        "contact": slots.fit_items([(1.0, contact)], 300) if contact else "",
+        "contact": (slots.fit_items([(1.0, contact)], 300) if contact
+                    else NO_CONTACT_LINE),
         "agenda": slots.fit_items([(1.0, agenda)], 120) if agenda else "",
     }
     messages = world.render_prompt("others.advance", values)
@@ -218,7 +227,13 @@ def advance_others(state: Any, day: int, world: Any, port: Any, log: Any,
     draws = Draws(world.root_seed, world.salt(fork_id), log, day)
     _decay_memory(state, day, world, StateRecorder(
         state, log, day=day, beat="night", step=6))
-    for number, who in enumerate(selected_people(state, world, day)):
+    chosen = set(selected_people(state, world, day))
+    # A lesson with a main person is contact too (Teresa is a pupil).
+    for entry in day_texts:
+        if entry.get("beat") == "routine":
+            chosen.update(lesson.get("id") for lesson in entry.get("pupils") or []
+                          if lesson.get("id") in world.people)
+    for number, who in enumerate(sorted(chosen)):
         _advance_one(state, day, world, port, log, fork_id, who, day_texts,
                      draws, number)
 

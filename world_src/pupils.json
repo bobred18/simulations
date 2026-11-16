@@ -3,6 +3,7 @@
     "id": "oliwia",
     "name": "Oliwia Zielińska",
     "age": 18,
+    "pronoun": "she",
     "slots": [
       {
         "weekday": "Tuesday",
@@ -30,6 +31,7 @@
     "id": "damian",
     "name": "Damian Krawczyk",
     "age": 19,
+    "pronoun": "he",
     "slots": [
       {
         "weekday": "Monday",
@@ -61,6 +63,7 @@
     "id": "szymon",
     "name": "Szymon Pawlak",
     "age": 18,
+    "pronoun": "he",
     "slots": [
       {
         "weekday": "Tuesday",
@@ -96,6 +99,7 @@
     "id": "natalia",
     "name": "Natalia Michalak",
     "age": 20,
+    "pronoun": "she",
     "slots": [
       {
         "weekday": "Monday",
@@ -131,6 +135,7 @@
     "id": "teresa",
     "name": "Mrs Teresa Bąk",
     "age": 68,
+    "pronoun": "she",
     "slots": [
       {
         "weekday": "Tuesday",
@@ -162,6 +167,7 @@
     "id": "oksana",
     "name": "Oksana Kovalenko",
     "age": 36,
+    "pronoun": "she",
     "slots": [
       {
         "weekday": "Monday",
@@ -189,6 +195,7 @@
     "id": "wiktor",
     "name": "Wiktor Maćkowiak",
     "age": 17,
+    "pronoun": "he",
     "slots": [
       {
         "weekday": "Wednesday",
@@ -216,6 +223,7 @@
     "id": "julia",
     "name": "Julia Stachowiak",
     "age": 18,
+    "pronoun": "she",
     "slots": [
       {
         "weekday": "Monday",
@@ -243,6 +251,7 @@
     "id": "banas",
     "name": "Mr Ireneusz Banaś",
     "age": 44,
+    "pronoun": "he",
     "slots": [
       {
         "weekday": "Monday",

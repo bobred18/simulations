@@ -40,20 +40,73 @@ IF_ASKED: dict[str, str] = {
     "school_or_work": "I came straight from work.",
     "talked_or_nobody": "I talked to a friend before I came.",
 }
-BEFORE_CUES: dict[str, tuple[str, str]] = {
+# More answers for each key (session 8): the first answer above stays the
+# first of the list; a pupil gets one by the keyed draw ``cue:...``.
+IF_ASKED_VARIANTS: dict[str, tuple[str, ...]] = {
+    "argued": ("We had words at home.",
+               "I shouted at my brother at breakfast.",
+               "Somebody rang me and we argued."),
+    "driven_by_parent": ("My father drove me here.",
+                         "My mother dropped me at the gate.",
+                         "I got a lift from my parents."),
+    "night_shift": ("I have been up all night at the plant.",
+                    "I finished at six this morning.",
+                    "I did the night and came here."),
+    "slept_badly": ("I did not sleep much.",
+                    "I was awake until four.",
+                    "The neighbours were loud all night."),
+    "ate_or_not": ("I had a roll on the way.",
+                   "I had nothing since yesterday.",
+                   "I had a big breakfast."),
+    "school_or_work": ("I came from the shop where I work.",
+                       "I finished at the workshop an hour ago.",
+                       "I came straight from the office."),
+    "talked_or_nobody": ("I was on the phone with my friend.",
+                         "I talked to nobody this morning.",
+                         "I spoke to my sister before I came."),
+}
+# ``school_or_work`` for a pupil under 20, and for a pupil whose age is not on
+# the sheet.
+IF_ASKED_SCHOOL: tuple[str, ...] = (
+    "I came straight from school.",
+    "I left a lesson at school to be here.",
+    "I came from school on the bus.",
+    "We had a test at school this morning.",
+)
+IF_ASKED_NEUTRAL: tuple[str, ...] = (
+    "I came straight from the other thing I had on.",
+    "I only just got here from the other side of town.",
+    "I came straight from where I was before.",
+    "I came here from my morning.",
+)
+BEFORE_CUES: dict[str, tuple[str, ...]] = {
     "argued": ("answers in short sentences",
-               "takes both hands off the wheel at the junction"),
+               "takes both hands off the wheel at the junction",
+               "does not look at you when you speak",
+               "grips the wheel hard at the lights"),
     "driven_by_parent": ("keeps looking at the gate",
-                         "sets the seat back twice"),
+                         "sets the seat back twice",
+                         "waves at the car that drove off",
+                         "asks whether the car by the gate has gone"),
     "night_shift": ("keeps the window open",
-                    "drinks from the bottle between junctions"),
-    "slept_badly": ("brakes late", "rubs one eye at the lights"),
+                    "drinks from the bottle between junctions",
+                    "yawns at every red light",
+                    "rubs the back of the neck at the stops"),
+    "slept_badly": ("brakes late", "rubs one eye at the lights",
+                    "misses the first mirror check",
+                    "lets the car drift toward the kerb"),
     "ate_or_not": ("keeps the engine running at the kerb",
-                   "checks the cup holder at every stop"),
+                   "checks the cup holder at every stop",
+                   "has a crumb on the sleeve",
+                   "asks if there is a bakery on the route"),
     "school_or_work": ("comes in with a bag on the back seat",
-                       "leaves the phone in the cup holder"),
+                       "leaves the phone in the cup holder",
+                       "keeps the jacket on",
+                       "looks at the clock on the dashboard twice"),
     "talked_or_nobody": ("talks about someone at the shop",
-                         "answers only when asked twice"),
+                         "answers only when asked twice",
+                         "stops in the middle of a sentence at the junction",
+                         "reads a message at the kerb before touching the key"),
 }
 PUPIL_BEFORE_KEYS = tuple(BEFORE_EFFECT)
 
@@ -166,7 +219,7 @@ def _place_card(plan: dict[str, Any], card: Mapping[str, Any], world: Any,
                 social = {
                     "who": who,
                     "opener": "they speak first",
-                    "where": person.get("where") or "the street",
+                    "where": select.person_where(person, "now"),
                     "when": "now",
                     "cards": [],
                     "source": "card",
@@ -265,7 +318,7 @@ def _promote_social_now(plan: dict[str, Any], world: Any) -> None:
             social = {
                 "who": who,
                 "opener": "they speak first",
-                "where": person.get("where") or "the street",
+                "where": select.person_where(person, "now"),
                 "when": "now",
                 "cards": [],
                 "source": "card",
@@ -487,8 +540,11 @@ def _base_blocks(state: Mapping[str, Any], world: Any, day: int, kind: str,
     if kind in ("holiday", "sunday"):
         selected = entries
         start = str(selected[0].get("time")) if selected and selected[0].get("time") else "09:00"
-        return [_build_block(selected, start,
-                             _group_place(selected, "the garage"), state, world)]
+        block = _build_block(selected, start,
+                             _group_place(selected, "the garage"), state, world)
+        # A day without lessons has no routine beat (session 8).  A card or an
+        # exam that needs a block makes one later (``_ensure_block``).
+        return [block] if block["pupils"] else []
     if kind == "saturday":
         selected = entries
         start = str(selected[0].get("time")) if selected and selected[0].get("time") else "09:00"
@@ -563,6 +619,8 @@ def _cancellations(plan: dict[str, Any], blocks: list[dict[str, Any]], world: An
                 line = f"{world.pupil_name(pupil_id)}'s {time} is cancelled."
                 record = {"pupil_id": pupil_id, "time": time, "line": line}
                 block.setdefault("cancellations", []).append(record)
+                block.setdefault("left", []).append({
+                    "pupil_id": pupil_id, "time": time, "why": "cancelled"})
                 plan["cancellations"].append(record)
             else:
                 kept.append(entry)
@@ -726,15 +784,37 @@ def _exams(plan: dict[str, Any], state: Mapping[str, Any], world: Any, day: int,
             # A pass after the exam frees that pupil's later slots today.
             exam_time = _clock_minutes(exam.get("time")) or 0
             for block in plan["routine"]:
-                block["pupils"] = [
-                    entry for entry in block.get("pupils", [])
-                    if not (entry.get("id") == pupil_id
-                            and (_clock_minutes(entry.get("time")) or 0) >= exam_time)
-                ]
+                kept: list[dict[str, Any]] = []
+                for entry in block.get("pupils", []):
+                    if (entry.get("id") == pupil_id
+                            and (_clock_minutes(entry.get("time")) or 0) >= exam_time):
+                        block.setdefault("left", []).append({
+                            "pupil_id": pupil_id, "time": entry.get("time"),
+                            "why": "passed", "exam_time": exam.get("time")})
+                    else:
+                        kept.append(entry)
+                block["pupils"] = kept
         block = _block_for_time(plan["routine"], exam.get("time"))
         if block is None:
             block = _ensure_block(plan, exam.get("time") or "12:00")
         block.setdefault("exams", []).append(record)
+
+
+def _pick_answer(before: str, age: Any, u: float) -> str:
+    """The pupil's answer to "the hour before", by the keyed draw ``u``."""
+    if before == "school_or_work":
+        if isinstance(age, int) and not isinstance(age, bool):
+            if age < 20:
+                answers = list(IF_ASKED_SCHOOL)
+            else:
+                answers = [IF_ASKED[before], *IF_ASKED_VARIANTS[before]]
+        else:
+            answers = list(IF_ASKED_NEUTRAL)
+    else:
+        answers = [IF_ASKED[before], *IF_ASKED_VARIANTS[before]]
+    # The cue index uses the whole of ``u``; its fraction picks the answer.
+    fraction = (u * 7.0) % 1.0
+    return answers[int(fraction * len(answers)) % len(answers)]
 
 
 def _before_and_quality(plan: dict[str, Any], state: Mapping[str, Any], world: Any,
@@ -766,10 +846,16 @@ def _before_and_quality(plan: dict[str, Any], state: Mapping[str, Any], world: A
             quality = round(skill + BEFORE_EFFECT[before] + noise, 4)
             entry["before"] = before
             entry["quality"] = quality
-            entry["if_asked"] = IF_ASKED[before]
+            # Which cues and which answer: one new keyed draw per lesson, so
+            # two pupils with the same hour-before do not read alike.
+            cue_u = draws.world(f"cue:{pupil_id}:{date}:{time}",
+                                f"cue pick {pupil_id} {date} {time}")
+            entry["if_asked"] = _pick_answer(before, data.get("age"), cue_u)
             static_cues = [cue for cue in data.get("cues", []) if cue]
-            generated = [cue for cue in BEFORE_CUES[before]
-                         if cue not in static_cues]
+            pool = [cue for cue in BEFORE_CUES[before] if cue not in static_cues]
+            start = int(cue_u * len(pool)) % len(pool)
+            generated = [pool[(start + offset) % len(pool)]
+                         for offset in range(min(2, len(pool)))]
             combined = static_cues + generated
             entry["cues"] = combined[:2 if quality < 0.3 else 1]
 
@@ -838,7 +924,7 @@ def _event_and_social(plan: dict[str, Any], state: Mapping[str, Any], world: Any
                 plan["social"] = {
                     "who": social_who,
                     "opener": "they speak first",
-                    "where": person.get("where") or "the street",
+                    "where": select.person_where(person, "now"),
                     "when": "now",
                     "cards": [selected],
                     "source": "card",
@@ -952,6 +1038,7 @@ def plan_day(prev_state: Mapping[str, Any], day: int, world: Any,
 
 
 __all__ = [
-    "BEFORE_CUES", "BEFORE_EFFECT", "IF_ASKED", "NO_LESSON_CONSTRAINTS",
+    "BEFORE_CUES", "BEFORE_EFFECT", "IF_ASKED", "IF_ASKED_NEUTRAL",
+    "IF_ASKED_SCHOOL", "IF_ASKED_VARIANTS", "NO_LESSON_CONSTRAINTS",
     "PUPIL_BEFORE_KEYS", "plan_day",
 ]

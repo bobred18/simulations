@@ -3,6 +3,7 @@
     "id": "adrian_wojcik",
     "name": "Adrian Wójcik",
     "age": 19,
+    "pronoun": "he",
     "slots": [
       {
         "weekday": "tue",
@@ -21,6 +22,7 @@
     "id": "aleksandra_krupa",
     "name": "Aleksandra Krupa",
     "age": 17,
+    "pronoun": "she",
     "slots": [
       {
         "weekday": "wed",
@@ -39,6 +41,7 @@
     "id": "alicja_wrobel",
     "name": "Alicja Wróbel",
     "age": 18,
+    "pronoun": "she",
     "slots": [
       {
         "weekday": "fri",
@@ -57,6 +60,7 @@
     "id": "aneta_piotrowska",
     "name": "Aneta Piotrowska",
     "age": 33,
+    "pronoun": "she",
     "slots": [
       {
         "weekday": "thu",
@@ -75,6 +79,7 @@
     "id": "bartosz_lewandowicz",
     "name": "Bartosz Lewandowicz",
     "age": 25,
+    "pronoun": "he",
     "slots": [
       {
         "weekday": "wed",
@@ -93,6 +98,7 @@
     "id": "beata_sowinska",
     "name": "Beata Sowińska",
     "age": 36,
+    "pronoun": "she",
     "slots": [
       {
         "weekday": "mon",
@@ -111,6 +117,7 @@
     "id": "celina_marciniak",
     "name": "Celina Marciniak",
     "age": 52,
+    "pronoun": "she",
     "slots": [
       {
         "weekday": "wed",
@@ -129,6 +136,7 @@
     "id": "danuta_pawlik",
     "name": "Danuta Pawlik",
     "age": 58,
+    "pronoun": "she",
     "slots": [
       {
         "weekday": "thu",
@@ -147,6 +155,7 @@
     "id": "emilia_sikorska",
     "name": "Emilia Sikorska",
     "age": 31,
+    "pronoun": "she",
     "slots": [
       {
         "weekday": "tue",
@@ -165,6 +174,7 @@
     "id": "filip_majchrzak",
     "name": "Filip Majchrzak",
     "age": 19,
+    "pronoun": "he",
     "slots": [
       {
         "weekday": "fri",
@@ -183,6 +193,7 @@
     "id": "grzegorz_adamski",
     "name": "Grzegorz Adamski",
     "age": 38,
+    "pronoun": "he",
     "slots": [
       {
         "weekday": "fri",
@@ -201,6 +212,7 @@
     "id": "igor_malinowski",
     "name": "Igor Malinowski",
     "age": 18,
+    "pronoun": "he",
     "slots": [
       {
         "weekday": "wed",
@@ -219,6 +231,7 @@
     "id": "joanna_wilk",
     "name": "Joanna Wilk",
     "age": 39,
+    "pronoun": "she",
     "slots": [
       {
         "weekday": "thu",
@@ -237,6 +250,7 @@
     "id": "jolanta_mazur",
     "name": "Jolanta Mazur",
     "age": 41,
+    "pronoun": "she",
     "slots": [
       {
         "weekday": "wed",
@@ -255,6 +269,7 @@
     "id": "karolina_bielecka",
     "name": "Karolina Bielecka",
     "age": 20,
+    "pronoun": "she",
     "slots": [
       {
         "weekday": "fri",
@@ -273,6 +288,7 @@
     "id": "kinga_sikora",
     "name": "Kinga Sikora",
     "age": 17,
+    "pronoun": "she",
     "slots": [
       {
         "weekday": "fri",
@@ -291,6 +307,7 @@
     "id": "lidia_sobczak",
     "name": "Lidia Sobczak",
     "age": 23,
+    "pronoun": "she",
     "slots": [
       {
         "weekday": "mon",
@@ -309,6 +326,7 @@
     "id": "michal_czarnecki",
     "name": "Michał Czarnecki",
     "age": 34,
+    "pronoun": "he",
     "slots": [
       {
         "weekday": "fri",
@@ -327,6 +345,7 @@
     "id": "oskar_bednarek",
     "name": "Oskar Bednarek",
     "age": 21,
+    "pronoun": "he",
     "slots": [
       {
         "weekday": "thu",
@@ -345,6 +364,7 @@
     "id": "piotr_zieba",
     "name": "Piotr Zięba",
     "age": 22,
+    "pronoun": "he",
     "slots": [
       {
         "weekday": "thu",
@@ -363,6 +383,7 @@
     "id": "przemyslaw_gorski",
     "name": "Przemysław Górski",
     "age": 29,
+    "pronoun": "he",
     "slots": [
       {
         "weekday": "tue",
@@ -381,6 +402,7 @@
     "id": "radoslaw_kruk",
     "name": "Radosław Kruk",
     "age": 26,
+    "pronoun": "he",
     "slots": [
       {
         "weekday": "mon",
@@ -399,6 +421,7 @@
     "id": "slawomir_rutkowski",
     "name": "Sławomir Rutkowski",
     "age": 47,
+    "pronoun": "he",
     "slots": [
       {
         "weekday": "thu",
@@ -417,6 +440,7 @@
     "id": "tadeusz_bednarczyk",
     "name": "Tadeusz Bednarczyk",
     "age": 58,
+    "pronoun": "he",
     "slots": [
       {
         "weekday": "wed",
@@ -435,6 +459,7 @@
     "id": "waclaw_dudek",
     "name": "Wacław Dudek",
     "age": 55,
+    "pronoun": "he",
     "slots": [
       {
         "weekday": "fri",
@@ -453,6 +478,7 @@
     "id": "sebastian",
     "name": "Sebastian Wawrzyniak",
     "age": 31,
+    "pronoun": "he",
     "slots": [],
     "bookings": [
       {

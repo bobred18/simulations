@@ -17,6 +17,11 @@
       "found_needle_high": 0,
       "found_looper_worn": 0
     },
+    "seen": {
+      "found_needle_high": "The left needle sits higher in the bar than the right.",
+      "found_looper_worn": "The point of the looper is rounded off.",
+      "manual_read": "You have read the page for this model."
+    },
     "actions": [
       {
         "id": "looper_distance",
@@ -25,6 +30,7 @@
         "minutes": 40,
         "effects": [{"kind": "harm", "mark": "looper_moved", "p": 0.5}],
         "result": "You move the lower looper a little closer, then a little further, and tighten it where it was.",
+        "done": "the lower looper moved a little closer, then a little further, and tightened where it was",
         "unmet": ""
       },
       {
@@ -34,6 +40,7 @@
         "minutes": 50,
         "effects": [{"kind": "harm", "mark": "looper_moved", "p": 0.5}],
         "result": "You loosen the shaft collar and turn the looper's timing a few degrees one way, then the other.",
+        "done": "the looper's timing turned a few degrees one way, then the other",
         "unmet": ""
       },
       {
@@ -43,6 +50,7 @@
         "minutes": 20,
         "effects": [{"kind": "unharm", "mark": "looper_moved", "n": 2}],
         "result": "You put the looper back where it was.",
+        "done": "the looper put back where it was",
         "unmet": ""
       },
       {
@@ -55,6 +63,7 @@
           {"kind": "find", "cause": "needle_high", "p": 0.12, "after_mark": "inspect_sessions", "after_n": 2}
         ],
         "result": "You hold the rule against the needle bar and look along the plate.",
+        "done": "the rule held against the needle bar",
         "unmet": ""
       },
       {
@@ -64,6 +73,7 @@
         "minutes": 45,
         "effects": [{"kind": "fix", "cause": "needle_high", "p": 0.9}],
         "result": "You set the needle bar to the height in the manual.",
+        "done": "the needle bar set to the height in the manual",
         "unmet": "You do not know the height for this model's needle bar."
       },
       {
@@ -76,6 +86,7 @@
           {"kind": "harm", "mark": "honed", "p": 0.25}
         ],
         "result": "You draw the oilstone along the looper's point.",
+        "done": "the looper's point drawn along the oilstone",
         "unmet": ""
       },
       {
@@ -85,6 +96,7 @@
         "minutes": 60,
         "effects": [{"kind": "fix", "cause": "looper_worn", "p": 0.5, "p_by_alt": [0.9, 0.5]}],
         "result": "You fit the new lower looper and turn the flywheel by hand.",
+        "done": "a new lower looper fitted",
         "unmet": "You do not have a looper that fits this machine."
       },
       {
@@ -94,6 +106,7 @@
         "minutes": 10,
         "effects": [],
         "result": "You change the needles for new ones.",
+        "done": "both needles changed for new ones",
         "unmet": ""
       },
       {
@@ -103,6 +116,7 @@
         "minutes": 30,
         "effects": [],
         "result": "You clean the old oil off the parts and put fresh oil on them.",
+        "done": "the old oil cleaned off the parts and fresh oil put on",
         "unmet": ""
       },
       {
@@ -112,6 +126,7 @@
         "minutes": 10,
         "effects": [{"kind": "observe", "strip": "thick"}],
         "result": "",
+        "done": "a test seam run on thick cloth",
         "unmet": ""
       },
       {
@@ -121,6 +136,7 @@
         "minutes": 10,
         "effects": [{"kind": "observe", "strip": "thin"}],
         "result": "",
+        "done": "a test seam run on thin cloth",
         "unmet": ""
       },
       {
@@ -130,6 +146,7 @@
         "minutes": 30,
         "effects": [{"kind": "learn", "mark": "manual_read"}],
         "result": "You read the page for this model, the table of clearances and the diagram of the needle bar.",
+        "done": "the page for this model read",
         "unmet": "You do not have the manual for this model."
       },
       {
@@ -139,6 +156,7 @@
         "minutes": 20,
         "effects": [],
         "result": "You read the photocopy again. The model number at the top is not the one on the machine.",
+        "done": "",
         "unmet": ""
       }
     ],

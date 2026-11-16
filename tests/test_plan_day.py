@@ -67,12 +67,11 @@ class PlanDayTests(unittest.TestCase):
         self.assertEqual(len(saturday["routine"]), 1)
         self.assertEqual(saturday["routine"][0]["time"], "09:00")
         self.assertIn("Igiełka", saturday["routine"][0]["place"])
+        # A Sunday or holiday nobody booked has no routine block (session 8).
         sunday = self.plan(5)
-        self.assertEqual(len(sunday["routine"]), 1)
-        self.assertEqual(sunday["routine"][0]["place"], "the garage")
+        self.assertEqual(len(sunday["routine"]), 0)
         holiday = self.plan(1)
-        self.assertEqual(len(holiday["routine"]), 1)
-        self.assertEqual(holiday["routine"][0]["place"], "the garage")
+        self.assertEqual(len(holiday["routine"]), 0)
 
     def test_cancellation_draw_is_recorded(self) -> None:
         log = MemoryLogWriter()

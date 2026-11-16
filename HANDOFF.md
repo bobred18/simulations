@@ -1,5 +1,45 @@
 # Handoff
 
+## After session 8 (revise and re-run), 2026-11-16, Opus 5.5 high
+
+**Done.**
+- Part E.3 of `design/prompts.md` is in the harness. Opus wrote contracts 6.4 (the new slot orders). The executor (Sonnet, brief `.ds/brief_s8.md`, report `.ds/s8_report.md`) did rows 1-9:
+  - the block splitter in `parse.py`;
+  - the three forms of `earlier_today`, `last_try_line`, the new `pupils` and `today` wordings, and the step records in `slots.py` and `beats.py`;
+  - the `others.advance` nothing-line;
+  - the 25-word cut in `dream.strip`;
+  - holidays without a routine block, freed entries, cue variants and `person_where` in `plan.py`;
+  - `called` and `pronoun` in the world data;
+  - `build-src`.
+- Opus reviewed the diff and fixed 4 things (listed in `design/phase0-rerun.md`, "Fixes made in this session"):
+  - Teresa's agenda text;
+  - the lookup step's full stop;
+  - the event filter. My brief had it wrong: it dropped Weronika, Teresa and Bogusia cards and all church cards. Now it drops only places shut for the whole day;
+  - a lesson with a main person now counts as contact for `others.advance`. Before, Teresa's lesson day read "Nothing. You did not see her today".
+- Live re-run `p0c`: S, days 1-3, seed `5eed0006`. The comparison with `p0b` is in `design/phase0-rerun.md`.
+  - Fixed: journal copies (26 near copies to 1), "nine months" (12 to 1), `bad_writes` (4 to 0), the missing pupil, the event in the event beat, invented contact in `others.advance`.
+  - Better: free-time defaults (4/12 to 2/10). She now takes up the bench results.
+  - Fewer: voice-sample leaks. The gas man and the can come up in 3 beats on days 1-2, against 6 beats in p0b. None on day 3.
+  - Not fixed: first-lesson verdicts (0 of 2), MOOD spread (now flat at `0`), the empty 13:00 block (she tells the morning again with other facts).
+  - New: day 3 routine 0 reached its 800-token cap.
+
+**Verified.**
+- `p0c` run, replay and scan: 3 days, 3 replays OK, 0 scan hits (`.ds/p0c_run.txt`). Cost $0.0288 (p0b: $0.0262).
+- Fake run `s8fake2` after the fixes: 3 days, 3 replays OK, 0 scan hits (`.ds/s8_fake_run2.txt`).
+- `py -3.11 -m unittest tests.test_s8_slots tests.test_social_exam_s6 tests.test_placement tests.test_plan_day tests.test_others_advance`: OK.
+- Full suite: `py -3.11 -m unittest discover -s tests` ran 719 tests with 1 failure (`.ds/s8_suite2.txt`). The failure was `test_places_slot`: it expected a routine call on day 1, which is the holiday and has no block since session 8. The test now uses day 2's Sulmierz block, and `tests.test_places_slot` passes alone (11 OK).
+
+**Assumed.** One seed, three days, temperature 0.7. The differences can partly be noise.
+
+**Open for Jakub** (`design/phase0-rerun.md`, "Open"):
+1. The empty routine block gets no beat?
+2. Where a first-lesson verdict counts.
+3. The routine cap (800 to 1,200 tokens).
+4. The gas man in the voice slot.
+5. MOOD (watch only).
+
+**Next.** Jakub decides whether phase 0 is done. Then he writes letter 1 (`letters/day-06.md`: English, as Kuba, plain text, 1,000 words or fewer, no request for ideas; people.md §5), and session 9 runs the phase 1 cycle.
+
 ## After session 7 (read the three days), 2026-11-16, Fable 5.2 high
 
 **Done.** Fable read the pack, the three days, Jakub's five notes and the logged requests of run p0b (what her model was really shown). Only `design/prompts.md` changed. Part E.2 of that file lists the 13 changes, each with its reason and evidence. Part E.3 lists the harness work they need. Part E.4 lists what was left alone and why. Part E.5 lists what to count in the re-run, with the p0b numbers.

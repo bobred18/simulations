@@ -11,7 +11,9 @@ import calendar as calendar_module
 import math
 import re
 from datetime import date as date_type, timedelta
-from typing import Any, Iterable, Mapping
+from typing import Any, Iterable, Mapping, Sequence
+
+from sim.world import constraints as constraint_table
 
 SENTENCE_END_RE = re.compile(r"[.?!][\"')\]]*$")
 
@@ -24,10 +26,11 @@ BUDGET = {
     "people": 80,
     "places": 160,
     "pupils": 50,
+    "pupils_special": 90,
     "event": 120,
     "dream": 60,
     "earlier_today": 400,
-    "earlier_today_journal": 1200,
+    "earlier_today_journal": 600,
     "room": 150,
     "answer": 300,
     "read": 400,
@@ -42,6 +45,7 @@ BUDGET = {
 BEAT_WORDS = {
     "wake": "waking",
     "routine": "the lessons",
+    "routine_off": "the day",
     "event": "what happened",
     "social": "the talk",
     "free": "at home",
@@ -149,6 +153,27 @@ def _long_date(plan: Mapping[str, Any]) -> str:
     return f"{plan.get('weekday', current.strftime('%A'))} {current.day} {current.strftime('%B')}"
 
 
+def spoken_name(full: str) -> str:
+    """A name as she says it: "Oliwia", "Mrs Teresa", "Mr Adam"."""
+    parts = str(full or "").split()
+    if len(parts) > 1 and parts[0] in ("Mr", "Mrs"):
+        return " ".join(parts[:2])
+    return parts[0] if parts else ""
+
+
+def called(world: Any, person_id: str) -> str:
+    """What she calls a main person: the file's ``called``, else the first
+    word of the name."""
+    person = (getattr(world, "people", {}) or {}).get(person_id) or {}
+    if person.get("called"):
+        return str(person["called"])
+    return spoken_name(world.person_name(person_id))
+
+
+def pupil_called(world: Any, pupil_id: str) -> str:
+    return spoken_name(world.pupil_name(pupil_id))
+
+
 def active_consequences(state: Mapping[str, Any], day: int) -> list[dict[str, Any]]:
     active: list[dict[str, Any]] = []
     for item in state.get("consequences", []):
@@ -176,28 +201,111 @@ def base_slots(world: Any) -> dict[str, str]:
     return {"identity": world.identity_slot_text(), "voice": world.voice_slot_text()}
 
 
+HOLIDAY_NAMES = {"11-11": "Independence Day"}
+SHIFT_HOURS = {
+    "nights": "22:00 to 6:00",
+    "mornings": "6:00 to 14:00",
+    "afternoons": "14:00 to 22:00",
+}
+
+
+def day_off(plan: Mapping[str, Any]) -> bool:
+    """A day with no lessons: a holiday or Sunday nobody booked, or a
+    constraint that takes the lessons away."""
+    blocks = [block for block in (plan.get("routine") or [])
+              if isinstance(block, Mapping)]
+    has_pupils = any(block.get("pupils") for block in blocks)
+    if plan.get("kind") in ("holiday", "sunday") and not has_pupils:
+        return True
+    actions = {constraint_table.CONSTRAINT_TABLE.get(name)
+               for name in (plan.get("constraints") or [])}
+    if constraint_table.NO_LESSONS in actions or constraint_table.NO_CAR in actions:
+        return True
+    return plan.get("kind") == "lesson_day" and not blocks
+
+
+def _holiday_name(plan: Mapping[str, Any]) -> str:
+    if plan.get("kind") != "holiday":
+        return ""
+    return HOLIDAY_NAMES.get(str(plan.get("date", ""))[5:], "")
+
+
+def _no_lessons_sentence(plan: Mapping[str, Any]) -> str:
+    if not day_off(plan):
+        return ""
+    if plan.get("kind") == "sunday":
+        return "No lessons on Sundays."
+    return "No lessons today."
+
+
+def marek_shift(world: Any, plan: Mapping[str, Any]) -> str:
+    """Marek's shift this week as one sentence, from his person file."""
+    marek = (getattr(world, "people", {}) or {}).get("marek") or {}
+    availability = marek.get("availability") or {}
+    date = str(plan.get("date", ""))
+    if date in (availability.get("shut") or []):
+        return "The plant is shut today."
+    weeks = availability.get("weeks")
+    if not isinstance(weeks, Mapping):
+        return ""
+    monday = None
+    shift = None
+    for key in sorted(weeks):
+        if key <= date:
+            monday, shift = key, weeks[key]
+    if shift is None:
+        return ""
+    if shift == "nights_monday_then_mornings":
+        if date == monday:
+            return (f"Marek works his last night shift tonight, "
+                    f"{SHIFT_HOURS['nights']}.")
+        shift = "mornings"
+    hours = SHIFT_HOURS.get(str(shift))
+    if hours is None:
+        return ""
+    return f"Marek is on {shift} this week, {hours}."
+
+
 def today(state: Mapping[str, Any], plan: Mapping[str, Any], world: Any,
-          clock: str, *, journal: bool = False) -> str:
+          clock: str, *, journal: bool = False, shift: bool = False,
+          at_home: bool = False) -> str:
     person = state["person"]
     body = person["body"]
     weather = plan["weather"]["line"]
     head = _long_date(plan)
+    holiday = _holiday_name(plan)
+    if holiday:
+        head = f"{head}, {holiday}"
+    clock_text = _clock_label(clock)
     slept = _number(body["sleep_hours"])
     woke = _clock_words(body["woke_at"])
+    no_lessons = _no_lessons_sentence(plan)
     if journal:
         hours = _number(body["hours_driven"])
         car = _car(plan)
-        parts = [f"{head}, {clock}. {weather}"]
+        parts = [f"{head}, {clock_text}."]
+        if no_lessons:
+            parts.append(no_lessons)
+        parts.append(weather)
         if body["hours_driven"] > 0:
             parts.append(f"{hours} hours of lessons, in {car}.")
         if body["back"] >= 3:
             parts.append("The lower back aches.")
         text = " ".join(parts)
     else:
-        text = (
-            f"{head}. {weather} You slept {slept} hours and woke at {woke}. "
-            f"It is {clock}."
-        )
+        parts = [f"{head}."]
+        if no_lessons:
+            parts.append(no_lessons)
+        parts.append(
+            f"{weather} You slept {slept} hours and woke at {woke}. "
+            f"It is {clock_text}.")
+        if shift:
+            marek = marek_shift(world, plan)
+            if marek:
+                parts.append(marek)
+        if at_home:
+            parts.append("You are at home.")
+        text = " ".join(parts)
     return fit_items([(1.0, text)], BUDGET["today"])
 
 
@@ -227,7 +335,7 @@ def calendar(state: Mapping[str, Any], plan: Mapping[str, Any], world: Any,
         gap = day - last
         if gap < 2:
             continue
-        name = world.person_name(person_id)
+        name = called(world, person_id)
         kind = CONTACT_WORDS.get(relationship.get("last_contact_kind"), "spoke")
         items.append((score, f"{gap} days since {name} {kind}."))
         score -= 1
@@ -271,12 +379,98 @@ PROJECT_FILES = {
 }
 
 
+OVERLOCK_SHEET_LINE = "You have moved the looper in both directions and put it back."
+DEFAULT_ANSWER = "You look at it and change nothing."
+
+
+def _ordinal(number: int) -> str:
+    if 10 <= number % 100 <= 20:
+        suffix = "th"
+    else:
+        suffix = {1: "st", 2: "nd", 3: "rd"}.get(number % 10, "th")
+    return f"{number}{suffix}"
+
+
+def _counted_tries(project: Mapping[str, Any], spec: Mapping[str, Any]
+                   ) -> list[tuple[Mapping[str, Any], Mapping[str, Any]]]:
+    """The tries that changed or measured something (B.2): not a try that
+    only looked, was refused for a missing need, or has no ``done`` text."""
+    actions = {str(action.get("id")): action
+               for action in (spec.get("actions") or [])}
+    counted: list[tuple[Mapping[str, Any], Mapping[str, Any]]] = []
+    for item in project.get("tries") or []:
+        action = actions.get(str(item.get("action_id")))
+        if action is None or not str(action.get("done", "")).strip():
+            continue
+        result = str(item.get("result", "")).strip()
+        if result == DEFAULT_ANSWER:
+            continue
+        unmet = str(action.get("unmet", "")).strip()
+        if unmet and result == unmet:
+            continue
+        counted.append((item, action))
+    return counted
+
+
+def last_try_line(state: Mapping[str, Any], world: Any, sheet: str = "") -> str:
+    """The bench record of B.2: the sheet's sentence, then the last three
+    tries that did something, then what the tries have found."""
+    sheet = sheet or OVERLOCK_SHEET_LINE
+    project = (state.get("projects") or {}).get("overlock") or {}
+    spec = (getattr(world, "projects", {}) or {}).get("overlock") or {}
+    counted = _counted_tries(project, spec)
+    if not counted:
+        return sheet
+
+    def weekday(try_day: int) -> str:
+        try:
+            return _as_date(world.date(int(try_day))).strftime("%A")
+        except (KeyError, IndexError, ValueError):
+            return "Before"
+
+    lines: list[str] = []
+    for item, action in counted[-3:]:
+        line = f"{weekday(item.get('day', 0))}: {str(action['done']).strip()}."
+        if not str(action.get("result", "")).strip():
+            result = str(item.get("result", "")).strip()
+            if result:
+                line += " " + result
+        lines.append(line)
+    if len(counted) > 3:
+        first_day = int(counted[0][0].get("day", 0))
+        try:
+            ordinal = _ordinal(_as_date(world.date(first_day)).day)
+            since = f"since the {ordinal}"
+        except (KeyError, IndexError, ValueError):
+            since = "so far"
+        head = f"{sheet} {len(counted)} tries {since}. The last three:"
+    else:
+        head = f"{sheet} Since then:"
+    text = head + "\n" + "\n".join(lines)
+    seen = spec.get("seen") or {}
+    marks = project.get("marks") or {}
+    found = [str(sentence) for mark, sentence in seen.items()
+             if int(marks.get(mark, 0) or 0) > 0]
+    if found:
+        text += "\n" + " ".join(found)
+    return text
+
+
 def preoccupations(state: Mapping[str, Any], day: int, world: Any) -> str:
     items: list[tuple[float, str]] = []
     records = state["person"].get("preoccupations", [])
     for index, record in enumerate(records):
         text = str(record.get("text", ""))
-        facts = record.get("facts") or {}
+        facts = dict(record.get("facts") or {})
+        if record.get("id") == "overlock":
+            facts["last_try_line"] = last_try_line(
+                state, world, str(facts.get("last_try_line") or ""))
+            # The day-0 text ends with the sheet's sentence in place of a
+            # ``{last_try_line}`` slot; the bench record starts with it.
+            if ("{last_try_line}" not in text
+                    and text.rstrip().endswith(OVERLOCK_SHEET_LINE)):
+                text = (text.rstrip()[:-len(OVERLOCK_SHEET_LINE)]
+                        + "{last_try_line}")
         try:
             text = text.format(**facts)
         except (KeyError, IndexError, ValueError):
@@ -397,17 +591,186 @@ def places(world: Any, names: Iterable[str] | None = None,
     return fit_items(items, BUDGET["places"])
 
 
+def pronoun(world: Any, pupil_id: str) -> str:
+    """``she`` or ``he``: the pupil's ``pronoun`` field, else the name's end."""
+    data = (getattr(world, "pupils_by_id", {}) or {}).get(pupil_id) or {}
+    value = str(data.get("pronoun") or "").lower()
+    if value in ("she", "he"):
+        return value
+    first = spoken_name(data.get("name", pupil_id)).split()[-1:] or [""]
+    return "she" if first[0].lower().endswith("a") else "he"
+
+
+def _he(world: Any, pupil_id: str) -> str:
+    return "She" if pronoun(world, pupil_id) == "she" else "He"
+
+
+def _her(world: Any, pupil_id: str) -> str:
+    return "her" if pronoun(world, pupil_id) == "she" else "him"
+
+
+def _hers(world: Any, pupil_id: str) -> str:
+    return "her" if pronoun(world, pupil_id) == "she" else "his"
+
+
+def block_cards(world: Any, block: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """The cards placed in a routine block, arrival cards first."""
+    ids: list[str] = list(block.get("cards") or [])
+    for entry in block.get("pupils", []):
+        card_id = entry.get("arrival_card")
+        if card_id and card_id not in ids:
+            ids.insert(0, card_id)
+    deck = getattr(world, "deck_by_id", {}) or {}
+    return [deck[card_id] for card_id in ids if card_id in deck]
+
+
+def _card_pupil(card: Mapping[str, Any], block_ids: Sequence[str]) -> str | None:
+    """The one pupil of the block a card belongs to, else ``None``."""
+    found: list[str] = []
+    for person_id in card.get("people") or []:
+        if person_id in block_ids and person_id not in found:
+            found.append(person_id)
+    for effect in card.get("effects") or []:
+        pupil = effect.get("pupil") if isinstance(effect, Mapping) else None
+        if isinstance(pupil, Mapping):
+            added = pupil.get("add")
+            if isinstance(added, str) and added in block_ids and added not in found:
+                found.append(added)
+    return found[0] if len(found) == 1 else None
+
+
+def hour_cards(world: Any, block: Mapping[str, Any]) -> dict[str, list[dict[str, Any]]]:
+    """Cards that belong to one pupil's hour, by pupil id (B.1, ``pupils``)."""
+    block_ids = [entry["id"] for entry in block.get("pupils", [])]
+    owned: dict[str, list[dict[str, Any]]] = {}
+    for entry in block.get("pupils", []):
+        card_id = entry.get("arrival_card")
+        card = (getattr(world, "deck_by_id", {}) or {}).get(card_id)
+        if card is not None and card not in owned.setdefault(entry["id"], []):
+            owned[entry["id"]].append(card)
+    for card in block_cards(world, block):
+        pupil_id = _card_pupil(card, block_ids)
+        if pupil_id is not None and card not in owned.setdefault(pupil_id, []):
+            owned[pupil_id].append(card)
+    return {key: value for key, value in owned.items() if value}
+
+
+def _minutes(clock: Any) -> int | None:
+    try:
+        hour, minute = str(clock).split(":", 1)
+        return int(hour) * 60 + int(minute)
+    except (ValueError, AttributeError):
+        return None
+
+
+def _join_names(names: Sequence[str]) -> str:
+    if len(names) <= 1:
+        return "".join(names)
+    return ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def _at_the_word(world: Any, block: Mapping[str, Any], record: Mapping[str, Any]) -> bool:
+    place = str(block.get("place") or "").lower()
+    if "word" not in place and "mirogoszcz" not in place:
+        return False
+    exam_time = _minutes(record.get("time"))
+    for entry in block.get("pupils", []):
+        if exam_time is not None and _minutes(entry.get("time")) == exam_time:
+            return False
+    return True
+
+
+def _verdict_of(state: Mapping[str, Any], pupil_id: str) -> str | None:
+    return next(
+        (item["verdict"] for item in state["person"]["pupil_notebook"]
+         if item["pupil_id"] == pupil_id), None)
+
+
+def _exam_line(state: Mapping[str, Any], world: Any, block: Mapping[str, Any],
+               record: Mapping[str, Any], draws: Any) -> str:
+    pupil_id = str(record.get("pupil_id"))
+    name = pupil_called(world, pupil_id)
+    clock = _clock_label(record.get("time") or "")
+    he = _he(world, pupil_id)
+    passed = record.get("result") == "pass"
+    result = "passed" if passed else "failed"
+    if _at_the_word(world, block, record):
+        if passed:
+            seen = f"{he} comes back across the car park with the sheet of paper: passed."
+        else:
+            wordings = (f"{he} comes back in the passenger seat: failed.",
+                        f"{he} comes back on foot: failed.")
+            pick = 0
+            if draws is not None:
+                key = f"exam_fail_line:{pupil_id}:{record.get('date', '')}"
+                pick = int(draws.world(key, f"exam fail wording {pupil_id}") * 2) % 2
+            seen = wordings[pick]
+        line = (f"{clock} {name}: the practical exam. {he} drives the centre's car "
+                f"with the examiner. You wait in the car park. {seen}")
+    else:
+        line = (f"{clock} {name}: the practical exam at the WORD, without you. "
+                f"{he} rings afterwards: {result}.")
+    verdict = _verdict_of(state, pupil_id)
+    if verdict:
+        line += f" Your line on {_her(world, pupil_id)} was: {verdict}."
+    return line
+
+
+def _empty_stretch(world: Any, block: Mapping[str, Any],
+                   plan: Mapping[str, Any] | None) -> str:
+    if plan is not None and day_off(plan):
+        return "No lessons today. The car stays where it is."
+    start = str(block.get("time") or "")
+    end = "19:00"
+    if plan is not None:
+        later = [str(other.get("time")) for other in plan.get("routine") or []
+                 if _minutes(other.get("time")) is not None
+                 and _minutes(start) is not None
+                 and _minutes(other.get("time")) > _minutes(start)]
+        if later:
+            end = min(later, key=lambda value: _minutes(value) or 0)
+    passed = [item for item in block.get("left") or [] if item.get("why") == "passed"]
+    cancelled = [item for item in block.get("left") or []
+                 if item.get("why") == "cancelled"]
+    reasons: list[str] = []
+    if passed:
+        ids: list[str] = []
+        for item in passed:
+            if item["pupil_id"] not in ids:
+                ids.append(item["pupil_id"])
+        names = [pupil_called(world, pupil_id) for pupil_id in ids]
+        early = all((_minutes(item.get("exam_time")) or 0) < 12 * 60 for item in passed)
+        when = "this morning" if early else "today"
+        owner = (_hers(world, ids[0]) if len(ids) == 1 else "their")
+        reasons.append(f"{_join_names(names)} passed {when} and {owner} hours "
+                       "are off the page")
+    if cancelled:
+        ids = []
+        for item in cancelled:
+            if item["pupil_id"] not in ids:
+                ids.append(item["pupil_id"])
+        reasons.append(
+            f"{_join_names([pupil_called(world, pupil_id) for pupil_id in ids])} cancelled")
+    reason = " and ".join(reasons) if reasons else "nothing is booked for this stretch"
+    return (f"Nobody is in the car from {_clock_label(start)} to "
+            f"{_clock_label(end)}: {reason}.")
+
+
 def pupils(state: Mapping[str, Any], world: Any, block: Mapping[str, Any],
-           day: int) -> str:
+           day: int, *, plan: Mapping[str, Any] | None = None,
+           draws: Any = None) -> str:
     rows: list[tuple[str, float, str]] = []
+    cards = hour_cards(world, block)
     for index, entry in enumerate(block.get("pupils", [])):
         pupil_id = entry["id"]
         data = world.pupils_by_id.get(pupil_id)
         pupil_state = state["pupils"].get(pupil_id)
         if data is None or pupil_state is None:
             continue
-        parts = [f"{entry.get('time', '')} {data['name']}"]
-        if pupil_state["hours"] <= 0:
+        clock = str(entry.get("time", ""))
+        parts = [f"{_clock_label(clock)} {pupil_called(world, pupil_id)}"]
+        first = pupil_state["hours"] <= 0
+        if first:
             parts.append("(first lesson).")
         else:
             parts.append(f"(hour {pupil_state['hours']}).")
@@ -418,30 +781,31 @@ def pupils(state: Mapping[str, Any], world: Any, block: Mapping[str, Any],
             parts.append(text[:1].upper() + text[1:] + ".")
         if entry.get("if_asked"):
             parts.append(f"If you ask about the hour before: {entry['if_asked']}")
-        verdict = next(
-            (item["verdict"] for item in state["person"]["pupil_notebook"]
-             if item["pupil_id"] == pupil_id),
-            None,
-        )
+        verdict = _verdict_of(state, pupil_id)
         if verdict:
-            parts.append(f"Your line: {verdict}.")
+            parts.append(f"Your line on {_her(world, pupil_id)}: {verdict}.")
+        elif first:
+            parts.append(f"No line on {_her(world, pupil_id)} in the notebook yet.")
         line = " ".join(parts)
-        if words(line) <= BUDGET["pupils"]:
-            rows.append((str(entry.get("time") or ""), 10.0 - index, line))
-    # An exam in this stretch (contracts 7.2 day 2, 7.4): the pupil drives
-    # the WORD's car with the examiner; the result is a world draw and
-    # reaches her by phone.  Session 6 wording; prompts.md B owns it.
+        if words(line) <= BUDGET["pupils_special"]:
+            rows.append((clock, 10.0 - index, line))
+            for card in cards.get(pupil_id, []):
+                text = fit_items([(1.0, card.get("text", ""))], BUDGET["event"])
+                if text:
+                    rows.append((clock, 1.0, f"In this hour: {text}"))
+    # An exam in this stretch (prompts.md B.1): two wordings, by where the
+    # plan has her.
     for record in block.get("exams", []):
-        data = world.pupils_by_id.get(record.get("pupil_id"))
-        name = data["name"] if data else str(record.get("pupil_id"))
-        result = "passed" if record.get("result") == "pass" else "failed"
-        line = (f"{record.get('time') or ''} {name}: the practical exam at "
-                f"the WORD in Mirogoszcz, in the centre's car. The phone "
-                f"call afterwards: {result}.").strip()
+        line = _exam_line(state, world, block, record, draws)
         rows.append((str(record.get("time") or ""), 20.0, line))
+    # Python's sort is stable: a pupil's cards stay under the pupil's line.
     rows.sort(key=lambda row: row[0].zfill(5))
+    if not rows:
+        return _empty_stretch(world, block, plan)
     items = [(score, line) for _, score, line in rows]
-    return fit_items(items, BUDGET["pupils"] * max(1, len(items)))
+    budget = sum(BUDGET["event"] if line.startswith("In this hour:")
+                 else BUDGET["pupils_special"] for _, line in items)
+    return fit_items(items, budget)
 
 
 def event(card: Mapping[str, Any] | None) -> str:
@@ -466,17 +830,168 @@ def dream(state: Mapping[str, Any]) -> str:
     return DREAM_HEADING + "\n" + kept
 
 
-def earlier_today(outputs: Iterable[Mapping[str, Any]], *, journal: bool = False) -> str:
-    items: list[tuple[float, str]] = []
-    for index, output in enumerate(outputs):
-        text = (output.get("text") or "").strip()
+SENTENCE_SPLIT_RE = re.compile(r"(?<=[.?!])\s+|(?<=[.?!][\"')\]])\s+")
+MARKER_START_RE = re.compile(r"^(NOTES:|WRITE\b|ACTION:|LOOK UP:)")
+
+
+def _prose_only(text: str) -> str:
+    """Her prose without ``NOTES:`` / ``WRITE`` blocks and marker lines."""
+    lines = str(text or "").splitlines()
+    kept: list[str] = []
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        if MARKER_START_RE.match(line):
+            index += 1
+            if line.startswith(("NOTES:", "WRITE")):
+                while index < len(lines) and lines[index].strip() \
+                        and not MARKER_START_RE.match(lines[index]):
+                    index += 1
+            continue
+        kept.append(line.rstrip())
+        index += 1
+    cleaned: list[str] = []
+    for line in kept:
+        if not line.strip() and (not cleaned or not cleaned[-1].strip()):
+            continue
+        cleaned.append(line)
+    return "\n".join(cleaned).strip()
+
+
+def _cut_sentences(text: str, max_words: int) -> str:
+    """Whole sentences from the start, up to ``max_words``; ``" …"`` if cut."""
+    text = " ".join(str(text or "").split())
+    if words(text) <= max_words:
+        return text
+    sentences = SENTENCE_SPLIT_RE.split(text)
+    kept: list[str] = []
+    for sentence in sentences:
+        if words(" ".join(kept + [sentence])) > max_words:
+            break
+        kept.append(sentence)
+    if not kept:
+        kept = [" ".join(sentences[0].split()[:max_words])]
+    return " ".join(kept) + " …"
+
+
+def _first_words(text: str, count: int) -> str:
+    parts = " ".join(str(text or "").split()).split()
+    return " ".join(parts[:count]) + (" …" if len(parts) > count else "")
+
+
+def _beat_label(output: Mapping[str, Any]) -> str:
+    if output.get("words"):
+        return str(output["words"])
+    return BEAT_WORDS.get(output.get("beat", ""), output.get("beat", ""))
+
+
+def _step_line(output: Mapping[str, Any]) -> str:
+    """One free-time step in the harness's words (B.1, form 2)."""
+    clock = _clock_label(output.get("time", ""))
+    name = str(output.get("name") or "")
+    key = str(output.get("key") or "")
+    if key == "bed":
+        return ""
+    head = f"{clock} {name}".strip()
+    if key == "computer":
+        if output.get("title"):
+            what = (f'you looked for "{output.get("lookup", "")}" and read a '
+                    f'page headed "{output["title"]}".')
+        else:
+            what = _first_words(output.get("answer", ""), 30)
+    elif key == "notes":
+        note = _first_words(output.get("note", ""), 25)
+        what = f'you wrote "{note}"' if note else ""
+    else:
+        what = _first_words(output.get("answer", ""), 30)
+    return f"{head}: {what}" if what else f"{head}."
+
+
+def _form_full(items: list[tuple[str, str, str]], budget: int) -> str:
+    """Each earlier beat under its time and label; oldest cut first."""
+    blocks = [[f"{clock}, {label}:", text] for clock, label, text in items]
+
+    def render() -> str:
+        return "\n".join(f"{head}\n{text}" for head, text in blocks)
+
+    for index in range(len(blocks)):
+        if words(render()) <= budget:
+            break
+        blocks[index][1] = _first_sentence(blocks[index][1])
+    while blocks and words(render()) > budget:
+        blocks.pop(0)
+    return render()
+
+
+def _first_sentence(text: str) -> str:
+    flat = " ".join(str(text or "").split())
+    sentences = SENTENCE_SPLIT_RE.split(flat)
+    if len(sentences) <= 1 and not flat.endswith(" …"):
+        return flat
+    return sentences[0] + " …"
+
+
+def earlier_today(outputs: Iterable[Mapping[str, Any]], *,
+                  form: str = "full", journal: bool = False) -> str:
+    """Her prose of the day, oldest first (prompts.md B.1, three forms)."""
+    if journal:
+        form = "journal"
+    beats: list[tuple[str, str, str]] = []
+    steps: list[str] = []
+    for output in outputs:
+        if output.get("step"):
+            line = _step_line(output)
+            if line:
+                steps.append(line)
+            if form == "full":
+                text = _prose_only(output.get("text") or "")
+                if text:
+                    beats.append((_clock_label(output.get("time", "")),
+                                  _beat_label(output), text))
+            continue
+        text = _prose_only(output.get("text") or "")
         if not text:
             continue
-        beat = BEAT_WORDS.get(output.get("beat", ""), output.get("beat", ""))
-        clock = _clock_label(output.get("time", ""))
-        items.append((float(index), f"{clock}, {beat}:\n{text}"))
-    budget = BUDGET["earlier_today_journal"] if journal else BUDGET["earlier_today"]
-    return fit_items(items, budget)
+        beats.append((_clock_label(output.get("time", "")),
+                      _beat_label(output), text))
+    if form == "full":
+        return _form_full(beats, BUDGET["earlier_today"])
+    tail = ("Since you came in:\n" + "\n".join(steps)) if steps else ""
+    if form == "free":
+        parts = [(clock, label, _cut_sentences(text, 40))
+                 for clock, label, text in beats]
+        day = "\n".join(f"{clock}, {label}:\n{text}" for clock, label, text in parts)
+        while parts and words(day + "\n" + tail) > BUDGET["earlier_today"]:
+            parts.pop(0)
+            day = "\n".join(f"{clock}, {label}:\n{text}"
+                            for clock, label, text in parts)
+        return (day + "\n" + tail).strip()
+    # journal: paragraphs of 30 words, the longest beats lose paragraphs first
+    paragraphs: list[list[str]] = []
+    for _clock, _label, text in beats:
+        paras = [_cut_sentences(p, 30) for p in re.split(r"\n\s*\n", text)
+                 if p.strip()]
+        paragraphs.append(paras)
+
+    def render_journal() -> str:
+        day = "\n".join(
+            f"{clock}, {label}:\n" + "\n\n".join(paras)
+            for (clock, label, _text), paras in zip(beats, paragraphs) if paras)
+        return (day + "\n" + tail).strip()
+
+    budget = BUDGET["earlier_today_journal"]
+    while words(render_journal()) > budget:
+        candidates = [i for i, paras in enumerate(paragraphs) if len(paras) > 1]
+        if candidates:
+            longest = max(candidates, key=lambda i: (
+                sum(words(p) for p in paragraphs[i]), -i))
+            paragraphs[longest].pop()
+            continue
+        live = [i for i, paras in enumerate(paragraphs) if paras]
+        if not live:
+            break
+        paragraphs[live[0]] = []
+    return render_journal()
 
 
 def room(offers: Iterable[Mapping[str, str]]) -> str:
@@ -654,7 +1169,7 @@ def conversation(turns: Iterable[Mapping[str, Any]], scene: str = "",
     if scene:
         items.append((1000.0, scene))
     other_name = (
-        world.person_name(other_id).split()[0]
+        (called(world, other_id).split() or ["They"])[-1]
         if world is not None and other_id else "They"
     )
     for index, turn in enumerate(turns):
@@ -692,7 +1207,9 @@ __all__ = [
     "agenda_text",
     "answer",
     "base_slots",
+    "block_cards",
     "calendar",
+    "called",
     "consequences",
     "conversation",
     "dream",
@@ -700,6 +1217,7 @@ __all__ = [
     "event",
     "files",
     "fit_items",
+    "hour_cards",
     "identity",
     "letter",
     "other_memory",
@@ -707,6 +1225,8 @@ __all__ = [
     "people",
     "places",
     "preoccupations",
+    "pronoun",
+    "pupil_called",
     "pupils",
     "read",
     "recall",

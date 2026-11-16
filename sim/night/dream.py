@@ -153,6 +153,9 @@ def name_hits(text: str, world: Any) -> list[str]:
     return sorted({match.group(0).lower() for match in pattern.finditer(str(text or ""))})
 
 
+STRIP_LIMIT_WORDS = 25
+
+
 def parse_pieces(text: str) -> list[tuple[int, str]]:
     pieces: list[tuple[int, str]] = []
     for line in str(text or "").splitlines():
@@ -183,6 +186,8 @@ def _strip(selected: Sequence[Mapping[str, Any]], world: Any, port: Any,
     for _number, piece in parse_pieces(text):
         if name_hits(piece, world):
             continue
+        # prompts.md dream.strip limits: a line over 25 words is cut there.
+        piece = " ".join(piece.split()[:STRIP_LIMIT_WORDS])
         if piece:
             kept.append(piece)
     return "\n".join(kept)

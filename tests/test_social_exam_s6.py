@@ -64,10 +64,11 @@ class SocialAndExamTests(unittest.TestCase):
         text = slots.pupils(self.state, self.world, block, 2)
         lines = text.splitlines()
         self.assertEqual(len(lines), 3)
-        self.assertTrue(lines[0].startswith("07:00"))
+        self.assertTrue(lines[0].startswith("7:00 Oliwia"))
         self.assertIn("Answers in short sentences; takes both hands", lines[0])
-        self.assertTrue(lines[1].startswith("09:20 Szymon"))
-        self.assertIn("passed", lines[1])
+        self.assertTrue(lines[1].startswith("9:20 Szymon"))
+        self.assertIn("without you", lines[1])
+        self.assertIn("rings afterwards: passed", lines[1])
         self.assertTrue(lines[2].startswith("11:00"))
 
 

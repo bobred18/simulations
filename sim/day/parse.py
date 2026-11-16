@@ -12,12 +12,13 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Callable, Mapping, Sequence
 
-NOTES_RE = re.compile(r"^NOTES:\s*$", re.MULTILINE)
-WRITE_RE = re.compile(r"^WRITE ([a-z0-9][a-z0-9-]*\.md):\s*$", re.MULTILINE)
+NOTES_RE = re.compile(r"^NOTES:\s*(.*)$", re.MULTILINE)
+WRITE_RE = re.compile(r"^WRITE ([a-z0-9][a-z0-9-]*\.md):?\s*$", re.MULTILINE)
 END_RE = re.compile(r"^END\s*$", re.MULTILINE)
 BRACKET_RE = re.compile(r"^\(.*\)\s*$", re.MULTILINE)
 SPEAKER_RE = re.compile(r"^\s*(You|Dorota|[A-ZŁŚŻ][a-ząćęłńóśźż]+):", re.MULTILINE)
 ACTION_RE = re.compile(r"^ACTION:\s*(\S+)\s*$")
+ACTION_MARKER_RE = re.compile(r"^ACTION:")
 LOOKUP_RE = re.compile(r"^LOOK UP:\s*(.+)$")
 NOT_TONIGHT_RE = re.compile(r"^\s*NOT TONIGHT\.?\s*$")
 REFEREE_EVENT_RE = re.compile(r"^\s*([a-z0-9_]+)\s*$")
@@ -57,52 +58,104 @@ def _fail(detail: str, fields: dict[str, Any]) -> ParseResult:
     return ParseResult(False, fields, detail)
 
 
+def _marker_line(line: str) -> bool:
+    """A line that ends a block: NOTES:, WRITE, LOOK UP: or ACTION:."""
+    return bool(
+        NOTES_RE.match(line) or WRITE_RE.match(line)
+        or line.startswith("WRITE ") or line == "WRITE"
+        or LOOKUP_RE.match(line) or ACTION_MARKER_RE.match(line)
+    )
+
+
+def split_blocks(text: str, *, writes: bool = True, lookup: bool = False
+                 ) -> dict[str, Any]:
+    """The one block splitter (prompts.md Part A, point 6).
+
+    A block starts at a ``NOTES:`` or ``WRITE <file>`` line.  It holds the
+    words after ``NOTES:`` on its line and the lines under the marker, up to
+    the first empty line, the next marker line or the end.  The prose is
+    everything outside blocks and marker lines, in order, wherever the blocks
+    stand.  A ``WRITE`` line that fails the pattern, and the lines under it,
+    stay in the prose and are reported in ``bad_writes``.  With ``lookup`` a
+    ``LOOK UP:`` line is taken out of the prose too.
+    """
+    lines = str(text or "").splitlines()
+    prose: list[str] = []
+    notes: list[str] = []
+    files: dict[str, str] = {}
+    bad: list[str] = []
+    found_lookup = ""
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        notes_match = NOTES_RE.match(line)
+        write_match = WRITE_RE.match(line) if writes else None
+        lookup_match = LOOKUP_RE.match(line) if lookup else None
+        if notes_match or write_match:
+            body: list[str] = []
+            if notes_match and notes_match.group(1).strip():
+                body.append(notes_match.group(1).strip())
+            index += 1
+            while (index < len(lines) and lines[index].strip()
+                   and not _marker_line(lines[index])):
+                body.append(lines[index].rstrip())
+                index += 1
+            block = "\n".join(body).strip()
+            if notes_match:
+                if block:
+                    notes.append(block)
+            else:
+                name = write_match.group(1)
+                if name in files:
+                    if block:
+                        files[name] = (files[name] + "\n" + block).strip()
+                else:
+                    files[name] = block
+            continue
+        if lookup_match:
+            found_lookup = lookup_match.group(1).strip()
+            index += 1
+            continue
+        if writes and (line.lstrip().startswith("WRITE ")
+                       and not WRITE_RE.match(line)):
+            bad.append(line.strip())
+        prose.append(line)
+        index += 1
+    cleaned: list[str] = []
+    for line in prose:
+        if not line.strip() and (not cleaned or not cleaned[-1].strip()):
+            continue
+        cleaned.append(line.rstrip())
+    return {
+        "prose": "\n".join(cleaned).strip(),
+        "notes": "\n".join(notes),
+        "writes": files,
+        "bad_writes": bad,
+        "lookup": found_lookup,
+    }
+
+
 def parse_wake(text: str) -> ParseResult:
     fields = {"prose": "", "notes": ""}
     if not isinstance(text, str) or not text.strip():
         return _fail("empty answer", fields)
-    match = NOTES_RE.search(text)
-    if match:
-        fields["prose"] = text[: match.start()].strip()
-        fields["notes"] = text[match.end():].strip()
-    else:
-        fields["prose"] = text.strip()
+    split = split_blocks(text, writes=False)
+    fields["prose"] = split["prose"]
+    fields["notes"] = split["notes"]
     if not fields["prose"] and not fields["notes"]:
         return _fail("empty answer", fields)
     return ParseResult(True, fields)
 
 
-def _write_blocks(text: str) -> tuple[str, dict[str, str], list[str]]:
-    bad = [
-        line.strip()
-        for line in text.splitlines()
-        if line.lstrip().startswith("WRITE ") and not WRITE_RE.match(line)
-    ]
-    matches = list(WRITE_RE.finditer(text))
-    if not matches:
-        return text.strip(), {}, bad
-    prose = text[: matches[0].start()].strip()
-    writes: dict[str, str] = {}
-    for index, match in enumerate(matches):
-        end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
-        name = match.group(1)
-        body = text[match.end():end].strip()
-        if name in writes:
-            writes[name] = writes[name] + "\n" + body if body else writes[name]
-        else:
-            writes[name] = body
-            if not body:
-                writes[name] = ""
-    return prose, writes, bad
-
-
 def parse_routine(text: str) -> ParseResult:
-    fields = {"prose": "", "writes": {}, "bad_writes": []}
+    fields = {"prose": "", "notes": "", "writes": {}, "bad_writes": []}
     if not isinstance(text, str) or not text.strip():
         return _fail("empty answer", fields)
-    prose, writes, bad = _write_blocks(text)
-    fields.update(prose=prose, writes=writes, bad_writes=bad)
-    if not prose and not writes and not bad:
+    split = split_blocks(text)
+    fields.update(prose=split["prose"], notes=split["notes"],
+                  writes=split["writes"], bad_writes=split["bad_writes"])
+    if not (fields["prose"] or fields["notes"] or fields["writes"]
+            or fields["bad_writes"]):
         return _fail("empty answer", fields)
     return ParseResult(True, fields)
 
@@ -180,50 +233,14 @@ def parse_free(text: str, offers: Sequence[str]) -> ParseResult:
         lines = lines[:-1]
     elif any(ACTION_RE.match(line) for line in lines):
         return _fail("ACTION is not the last line", fields)
-    marker_index = _first_marker(lines)
-    body = "\n".join(lines[:marker_index] if marker_index is not None else lines).strip()
-    notes = ""
-    writes: dict[str, str] = {}
-    lookup = ""
-    index = marker_index
-    while index is not None and index < len(lines):
-        line = lines[index]
-        notes_match = NOTES_RE.match(line)
-        write_match = WRITE_RE.match(line)
-        lookup_match = LOOKUP_RE.match(line)
-        if notes_match or write_match or lookup_match:
-            end = _next_marker(lines, index + 1)
-            block = "\n".join(lines[index + 1:end]).strip()
-            if notes_match:
-                notes = block
-            elif write_match:
-                writes[write_match.group(1)] = block
-            else:
-                lookup = lookup_match.group(1).strip()
-            index = end
-        else:
-            index += 1
-    fields.update(prose=body, notes=notes, writes=writes, lookup=lookup, action=action)
+    split = split_blocks("\n".join(lines), lookup=True)
+    fields.update(prose=split["prose"], notes=split["notes"],
+                  writes=split["writes"], lookup=split["lookup"], action=action)
     if action is None:
         return _fail("no ACTION line", fields)
     if action not in offers:
         return _fail(f"ACTION {action!r} is not one of the step's offers", fields)
     return ParseResult(True, fields)
-
-
-def _first_marker(lines: list[str]) -> int | None:
-    for index, line in enumerate(lines):
-        if NOTES_RE.match(line) or WRITE_RE.match(line) or LOOKUP_RE.match(line):
-            return index
-    return None
-
-
-def _next_marker(lines: list[str], start: int) -> int:
-    for index in range(start, len(lines)):
-        if NOTES_RE.match(lines[index]) or WRITE_RE.match(lines[index]) \
-                or LOOKUP_RE.match(lines[index]) or ACTION_RE.match(lines[index]):
-            return index
-    return len(lines)
 
 
 def choose_single(answer: str, option_ids: Sequence[str], default_id: str) -> str:

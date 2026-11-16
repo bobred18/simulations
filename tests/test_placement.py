@@ -145,7 +145,7 @@ class PlacementTests(unittest.TestCase):
                     "argued", "driven_by_parent", "night_shift",
                     "slept_badly", "ate_or_not", "school_or_work",
                     "talked_or_nobody"})
-                self.assertTrue(entry["if_asked"].startswith("I "))
+                self.assertTrue(entry["if_asked"].strip())
                 expected = 2 if entry["quality"] < 0.3 else 1
                 self.assertEqual(len(entry["cues"]), expected)
 

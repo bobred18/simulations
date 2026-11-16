@@ -26,6 +26,7 @@
     "pattern": "phone_only",
     "social": "none"
   },
+  "called": "Weronika",
   "dials": {
     "assertiveness": 65,
     "politeness": 30,

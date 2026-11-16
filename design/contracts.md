@@ -698,12 +698,14 @@ The gate lines (session 3 words them): hide = "you do not bring this up today"; 
 | Purpose | Slots, in order after `identity` and `voice` |
 |---|---|
 | `person.wake` | preoccupations, today, calendar, consequences, dream, recall |
-| `person.routine` | today, consequences, places, pupils, people, event, recall, earlier_today |
-| `person.event` | today, consequences, event, people, places, recall, earlier_today |
+| `person.routine` | today, consequences, earlier_today, recall, places, people, event, pupils |
+| `person.event` | today, consequences, earlier_today, recall, places, people, event |
 | `person.social` | today, people (1), places (1), event, recall, earlier_today, conversation |
-| `person.free` | preoccupations, today, room, answer, read, files, event, recall, earlier_today |
-| `person.letter` | calendar, letter, recall, earlier_today |
+| `person.free` | preoccupations, today, earlier_today, recall, files, event, room, read, answer |
+| `person.letter` | calendar, earlier_today, recall, letter |
 | `person.journal` | today, recall, earlier_today |
+
+Session 8 (2026-11-16) moved `earlier_today` and `recall` up in routine, event, free and letter, so that the beat's own matter is the last text the model reads (prompts.md E.2, change 3). `earlier_today` has three forms (prompts.md B.1): the full one for routine, event, social and letter; form 2 in free time; form 3 at the journal.
 
 **Harness-side purposes.** None of them gets `identity` or `voice` unless listed.
 

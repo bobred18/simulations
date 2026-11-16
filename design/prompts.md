@@ -2,7 +2,7 @@
 
 Design file 3 of 4 (seed person, town, prompts, contracts). Written 2026-11-13 by Fable 5.2 in session 3 of `PLAN.md`, from the context pack in contracts section 14 and nothing else.
 
-**Status.** Second version. Session 7 (Fable 5.2, 2026-11-16) revised it after the three days of phase 0 (run `p0b`, read in `design/phase0-pack.md`, `design/phase0-days.md` and the logged requests). Part E.2 lists each change with its reason and its evidence. Part E.3 lists what the harness must do before these prompts can run: until session 8 does that, `world_src/prompts.json` is still the first version. Part E.4 lists what was left alone, and why. The new wordings are guesses until session 8 runs the same three days again.
+**Status.** Second version. Session 7 (Fable 5.2, 2026-11-16) revised it after the three days of phase 0 (run `p0b`, read in `design/phase0-pack.md`, `design/phase0-days.md` and the logged requests). Part E.2 lists each change with its reason and its evidence. Part E.3 lists what the harness must do before these prompts can run: until session 8 does that, `world_src/prompts.json` is still the first version. Part E.4 lists what was left alone, and why. Session 8 (2026-11-16) did Part E.3 and ran the same three days again (run `p0c`); the counts against Part E.5 are in `design/phase0-rerun.md`.
 
 **How the file is laid out.**
 - Part A: how a template is written and compiled.

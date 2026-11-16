@@ -10,6 +10,24 @@ from sim.world import needs
 
 KIND_TO_CARD = {"personal": "P", "social": "S", "world": "W"}
 EVENT_BEATS = frozenset({"event", "wake", "free"})
+_HOME_WORDS = ("house", "flat", "home", "block")
+
+
+def person_where(person: Mapping[str, Any], when: str = "now") -> str:
+    """Where a main person is met.  ``where`` may join places with "; ".
+
+    An evening talk is at the person's home (the part that names a house, a
+    flat or a block); at any other time it is the first place.
+    """
+    text = str(person.get("where") or person.get("role") or "the street")
+    parts = [part.strip() for part in text.split(";") if part.strip()]
+    if len(parts) <= 1:
+        return parts[0] if parts else "the street"
+    if "evening" in str(when).lower() or "night" in str(when).lower():
+        for part in parts[1:]:
+            if any(word in part.lower() for word in _HOME_WORDS):
+                return part
+    return parts[0]
 
 
 def _weekday(day: int) -> str:
@@ -101,6 +119,30 @@ def _weight(card: Mapping[str, Any], world: Any, state: Mapping[str, Any],
     return float(card.get("weight", 0) or 0) * (0.5 ** same)
 
 
+def _event_playable(card: Mapping[str, Any], world: Any, day: int) -> bool:
+    """Pack section 6: a card the day cannot play is not in the pool.
+
+    An event card whose first place is shut the whole weekday (a shop on
+    Sunday) is left out.  The clock and the weather do not count: the event
+    beat's 16:40 is nominal, and a card at the church is the board outside,
+    not a mass.  ``availability.social`` is the evening talk's rule, not the
+    cards': a card with Weronika is a call, one with Bogusia a bag on the door
+    (session 8 review).
+    """
+    if card.get("beat") != "event":
+        return True
+    places = card.get("places") or []
+    entry = (getattr(world, "index", {}) or {}).get(places[0]) if places else None
+    if not isinstance(entry, Mapping) or not isinstance(entry.get("go"), Mapping):
+        return True
+    hours = entry["go"].get("hours")
+    if hours == "always" or not isinstance(hours, Mapping):
+        return True
+    # Day 1 is the holiday (``plan.plan_day``): shops keep Sunday hours.
+    key = "sun" if day == 1 else str(world.weekday(day)).lower()[:3]
+    return bool(hours.get(key))
+
+
 def select_event(world: Any, state: Mapping[str, Any], day: int, diet: str,
                  draws: Any, log: Any = None,
                  meta: dict[str, Any] | None = None) -> str | None:
@@ -143,6 +185,7 @@ def select_event(world: Any, state: Mapping[str, Any], day: int, diet: str,
             if card.get("kind") == wanted and card.get("beat") in EVENT_BEATS
             and card.get("date") is None
             and card_eligible(card, state, day, log, world=world, draws=draws)
+            and _event_playable(card, world, day)
         ]
         if not eligible:
             _log_note(log, day, {"no_eligible_event_kind": kind})
@@ -307,7 +350,7 @@ def select_social(world: Any, state: Mapping[str, Any], day: int,
     return {
         "who": who,
         "opener": opener,
-        "where": person.get("where") or person.get("role") or "the street",
+        "where": person_where(person, "the evening"),
         "when": "the evening",
     }
 
@@ -324,6 +367,7 @@ __all__ = [
     "KIND_TO_CARD",
     "card_eligible",
     "needs_hold",
+    "person_where",
     "select_event",
     "select_social",
     "select_social_card",

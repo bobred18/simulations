@@ -256,7 +256,7 @@ PURPOSES: dict[str, dict[str, Any]] = {
             "Keep the numbering. One line per piece. Nothing else.\n@@@\n"
             "{fragments}\n"
         ),
-        "limit_words": 40,
+        "limit_words": 25,
         "temperature": 0.0,
     },
     "dream.recombine": {

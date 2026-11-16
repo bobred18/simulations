@@ -69,6 +69,7 @@ class DayRun:
         # The lookup's text is shown in the next free step's ``read`` slot and
         # then cleared.  Both fields are day-local, never state (B5b).
         self.lookup_read = ""
+        self.last_lookup: Any = None
         self.looper_offer: dict[str, Any] | None = None
         self.net_down: bool | None = None
         self.outputs: list[dict[str, Any]] = []
@@ -124,22 +125,26 @@ class DayRun:
     def output(self, clock: str, beat: str, text: str, *, record: bool = True,
                ref: Any = None, kind: str = "beat", label: str | None = None,
                card_id: Any = None, had_effect: bool = False,
-               routine_no_card: bool = False) -> None:
+               routine_no_card: bool = False, words: str | None = None,
+               pupils: Any = None) -> None:
         text = (text or "").strip()
         if not text:
             return
-        self.outputs.append({"time": clock, "beat": beat, "text": text})
+        entry: dict[str, Any] = {"time": clock, "beat": beat, "text": text}
+        if words:
+            entry["words"] = words
+        self.outputs.append(entry)
         if record:
             self.record_text(clock, beat, text, ref=ref, kind=kind,
                              label=label, card_id=card_id,
                              had_effect=had_effect,
-                             routine_no_card=routine_no_card)
+                             routine_no_card=routine_no_card, pupils=pupils)
 
     def record_text(self, clock: str, beat: str, text: str, *, ref: Any = None,
                     kind: str = "beat", label: str | None = None,
                     card_id: Any = None, had_effect: bool = False,
                     routine_no_card: bool = False, who: str | None = None,
-                    speaker: str | None = None) -> None:
+                    speaker: str | None = None, pupils: Any = None) -> None:
         text = (text or "").strip()
         if not text:
             return
@@ -160,6 +165,10 @@ class DayRun:
             entry["who"] = who
         if speaker is not None:
             entry["speaker"] = speaker
+        if pupils:
+            # The block's lessons, so the night counts a lesson with a main
+            # person as contact (others.contact_text; session 8 review).
+            entry["pupils"] = [dict(item) for item in pupils]
         self.texts.append(entry)
 
     def _people_slot(self) -> str:
@@ -189,13 +198,7 @@ class DayRun:
         return "\n\n".join(str(card.get("text", "")) for card in cards if card)
 
     def _cards_for_block(self, block: Mapping[str, Any]) -> list[dict[str, Any]]:
-        ids: list[str] = list(block.get("cards") or [])
-        for entry in block.get("pupils", []):
-            card_id = entry.get("arrival_card")
-            if card_id and card_id not in ids:
-                ids.insert(0, card_id)
-        return [self.world.deck_by_id[card_id] for card_id in ids
-                if card_id in self.world.deck_by_id]
+        return slots.block_cards(self.world, block)
 
     def _bump_use(self, card: Mapping[str, Any], beat: str, step: int) -> None:
         card_id = str(card["id"])
@@ -307,7 +310,8 @@ class DayRun:
 
     # -- 1. wake ---------------------------------------------------------
     def wake(self) -> None:
-        today = slots.today(self.state, self.plan, self.world, CLOCKS["wake"])
+        today = slots.today(self.state, self.plan, self.world, CLOCKS["wake"],
+                            shift=True)
         wake_cards = [self.world.deck_by_id[card_id]
                       for card_id in self.plan.get("wake_cards", [])
                       if card_id in self.world.deck_by_id]
@@ -391,6 +395,11 @@ class DayRun:
             "text": "",
         }
         today = slots.today(self.state, self.plan, self.world, clock)
+        hour_card_ids = {
+            str(card["id"]) for group in
+            slots.hour_cards(self.world, block).values() for card in group}
+        event_cards = [card for card in cards
+                       if str(card["id"]) not in hour_card_ids]
         if block.get("car") == "i20":
             today += "\nYou drive the i20."
         if self.plan.get("patryk_line") and block_index == 0:
@@ -401,9 +410,10 @@ class DayRun:
             "today": today,
             "consequences": slots.consequences(self.state, self.day),
             "places": self._places_slot(situation["places"], 2),
-            "pupils": slots.pupils(self.state, self.world, block, self.day),
+            "pupils": slots.pupils(self.state, self.world, block, self.day,
+                                   plan=self.plan, draws=self.draws),
             "people": self._people_slot(),
-            "event": self._cards_text(cards),
+            "event": self._cards_text(event_cards),
             "recall": self._recall("routine", block_index, situation),
             "earlier_today": slots.earlier_today(self.outputs),
         }
@@ -411,6 +421,9 @@ class DayRun:
                                   parse.parse_routine)
         fields = result.fields
         rec = self.rec("routine", block_index)
+        if fields.get("notes"):
+            self.append_file("morning_notes", fields["notes"],
+                             "formula:file_write", "routine", block_index)
         for name, text in (fields.get("writes") or {}).items():
             self.append_file(name, text, "formula:file_write", "routine", block_index)
         for report in fields.get("bad_writes") or []:
@@ -455,7 +468,12 @@ class DayRun:
         self.output(clock, "routine", fields.get("prose", ""),
                     ref=result.call_id,
                     label=f"{clock}, {block.get('place') or 'at home'}, her words",
-                    routine_no_card=True)
+                    routine_no_card=True,
+                    words=("the day" if slots.day_off(self.plan) else None),
+                    pupils=[{"id": str(entry.get("id")),
+                             "time": str(entry.get("time") or "")}
+                            for entry in block.get("pupils", [])
+                            if entry.get("id")])
         self._apply_planned_cards(cards, "routine", block_index,
                                   fields.get("prose", ""))
 
@@ -515,7 +533,7 @@ class DayRun:
                 social = {
                     "who": who,
                     "opener": "they speak first",
-                    "where": person.get("where") or "the street",
+                    "where": select.person_where(person, "now") or "the street",
                     "when": "now",
                     "cards": [],
                     "source": "social_now",
@@ -785,14 +803,15 @@ class DayRun:
                 situation = None
             extra = {
                 "preoccupations": slots.preoccupations(self.state, self.day, self.world),
-                "today": slots.today(self.state, self.plan, self.world, clock),
+                "today": slots.today(self.state, self.plan, self.world, clock,
+                                     shift=True, at_home=True),
                 "room": room_text,
                 "answer": slots.answer(answer_text),
                 "read": slots.read(read_text),
                 "files": slots.files(self.state, project_id),
                 "event": "",
                 "recall": self._recall("free", step, situation),
-                "earlier_today": slots.earlier_today(self.outputs),
+                "earlier_today": slots.earlier_today(self.outputs, form="free"),
             }
             free_cards: list[dict[str, Any]] = []
             if step == 1:
@@ -819,6 +838,7 @@ class DayRun:
                 self.append_file(name, text, "formula:file_write", "free", step)
             if lookup_want:
                 self.note("free", step, {"lookup_wanted": lookup_want})
+            before_outputs = len(self.outputs)
             self.output(clock, "free", prose, ref=result.call_id,
                         label=f"{clock}, at home, her words")
             if step == 1:
@@ -828,12 +848,55 @@ class DayRun:
                     lo=0.0, hi=1.0)
             level = habituation_module.update(
                 rec, self.state, action, prose, self.day, step, self.config)
+            self.last_lookup = None
             answer_text = self._step_answer(action, step, prose, lookup_want,
                                             level)
+            self._record_free_step(before_outputs, clock, action, prose,
+                                   lookup_want, note_text, answer_text)
             previous_action = action
             self._buy_step(step, prose)
             if action == "bed":
                 break
+
+    def _plain_name(self, action: str | None) -> str:
+        """What she turned to, in plain words (prompts.md B.1, form 2)."""
+        action = str(action or "")
+        if action.startswith("project:"):
+            project_id = action.split(":", 1)[1]
+            if project_id == "overlock":
+                return "the overlock"
+            spec = self.world.projects.get(project_id) or {}
+            return str(spec.get("title") or spec.get("name") or project_id)
+        if action.startswith("go:"):
+            place_id = action.split(":", 1)[1]
+            entry = (getattr(self.world, "index", {}) or {}).get(place_id) or {}
+            return str(entry.get("name") or place_id)
+        names = {"notes": "the pad", "radio": "the radio", "shelf": "the shelf",
+                 "phone": "the phone", "window": "the window",
+                 "computer": "the computer", "tv": "the television",
+                 "bed": "bed"}
+        return names.get(action, action)
+
+    def _record_free_step(self, before: int, clock: str, action: str | None,
+                          prose: str, lookup: str, note: str,
+                          answer: str) -> None:
+        """Keep each free step's data for ``earlier_today`` (forms 2 and 3)."""
+        del self.outputs[before:]
+        entry: dict[str, Any] = {
+            "time": clock, "beat": "free", "text": (prose or "").strip(),
+            "step": True, "key": str(action or ""),
+            "name": self._plain_name(action), "answer": answer or "",
+            "lookup": lookup or "", "note": note or "",
+        }
+        outcome = self.last_lookup
+        if outcome is not None:
+            record = outcome.record or {}
+            if (record.get("mode") not in ("down", "none", None)
+                    and record.get("title")):
+                entry["title"] = str(record["title"])
+            else:
+                entry["answer"] = outcome.read
+        self.outputs.append(entry)
 
     def _step_answer(self, action: str | None, step: int, prose: str,
                      lookup: str = "", level: str = "full") -> str:
@@ -855,6 +918,7 @@ class DayRun:
         if action == "computer":
             outcome = self._lookup_step(step, prose, lookup)
             self.lookup_read = outcome.read
+            self.last_lookup = outcome
             return ""
         if action == "radio":
             return room_answers.radio_answer(
@@ -1182,7 +1246,7 @@ class DayRun:
             "today": slots.today(self.state, self.plan, self.world,
                                  CLOCKS["journal"], journal=True),
             "recall": self._recall("journal"),
-            "earlier_today": slots.earlier_today(self.outputs, journal=True),
+            "earlier_today": slots.earlier_today(self.outputs, form="journal"),
         }
         result = self.person_call("person.journal", "journal", 0, extra,
                                   parse.parse_journal)
