@@ -1,5 +1,30 @@
 # Handoff
 
+## After session 7 (read the three days), 2026-11-16, Fable 5.2 high
+
+**Done.** Fable read the pack, the three days, Jakub's five notes and the logged requests of run p0b (what her model was really shown). Only `design/prompts.md` changed. Part E.2 of that file lists the 13 changes, each with its reason and evidence. Part E.3 lists the harness work they need. Part E.4 lists what was left alone and why. Part E.5 lists what to count in the re-run, with the p0b numbers.
+
+**Where the days went bland, in one line each.**
+- The voice sample was read as today: the gas man, the can, "Kuba's letter, not answered" on every day; the day 3 journal follows the sample's page.
+- The journal copied the day, because it got the whole day word for word, markers included, as the last thing it read.
+- Free time looped, because the bench's results never came back: `last_try_line` was "" and `overlock.md` never grew, while her own last step lay in front of her as a pattern.
+- Her `WRITE` and `NOTES:` blocks were lost at parsing (4 of 5 notebook blocks), stayed in the prose and were copied again.
+- An empty stretch still asked "who is in the car", so she filled the car (the invented exam of day 2). A stretch of 3 pupils did not fit 200 words, so the new pupil of day 3 never appeared and got no verdict.
+- The event beat ignored the event, because the morning's text stood last in the message.
+- `others.advance` got no line on days without contact and made contact up.
+
+**Verified.** `py -3.11 .ds/s7_check.py` (untracked; the session's notes are `.ds/s7_findings.md`): `design/prompts.md` has LF endings and balanced fences; `build_src.prompts_from_design` compiles it to the same 40 purposes; every `person.*` template starts `{identity}{voice}` + `<<frame>>`; every span holds one slot; the feeling list and the idea words give 0 hits in the frame, the person and other templates and Part B.1 to B.7. `py -3.11 -m unittest tests.test_prompts_real tests.test_i14`: 25 tests, 1 failure, `test_committed_file_is_the_rebuild`. That failure is meant: `world_src/prompts.json` is still the first version, and it stays so until session 8 does Part E.3.
+
+**Assumed, not checked.** Every new wording is a guess until the re-run. No model has read the new prompts. The full suite was not run.
+
+**Open.**
+- The slot order in prompts.md now differs from contracts 6.4 for routine, event, free and letter (E.3, row 2).
+- Jakub's note 3 stands: nothing holds her to the plan's people. An invented exam result is still possible. Change 9 removes the empty stretch that caused the one in p0b. If one comes back, Jakub decides (E.4).
+- Jakub's note 2 stands: she may name the overlock's fault. The re-run should count her statements of the cause against the referee's records (E.4).
+- World data: E.3, row 9 (a holiday with a routine beat; the day-2 clash between lessons and exams; a scene line with two places; two pupils with one cue), and pack section 6.
+
+**Next: session 8 (Opus high), revise and re-run.** Do Part E.3 of `design/prompts.md` (parse rules, slot fillers, contracts 6.4, `build-src`), then run the same three days with the same seed and compare with Part E.5.
+
 ## After session 6 (phase 0 run), 2026-11-16, Opus 5.5 high
 
 **Done.** One person, three days, live Flash. Run p0a found 8 harness defects; Opus fixed them and re-ran the same seed as p0b. The excerpt pack for session 7 is `design/phase0-pack.md` (findings, canaries, cost) with the full text in `design/phase0-days.md`.

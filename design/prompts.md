@@ -2,14 +2,14 @@
 
 Design file 3 of 4 (seed person, town, prompts, contracts). Written 2026-11-13 by Fable 5.2 in session 3 of `PLAN.md`, from the context pack in contracts section 14 and nothing else.
 
-**Status.** First version, before any model has read it. Session 7 revises it after the three days of phase 0. Every wording here is a guess until then. Part E lists the guesses that matter most and the points where this file had to read the contracts one way or the other.
+**Status.** Second version. Session 7 (Fable 5.2, 2026-11-16) revised it after the three days of phase 0 (run `p0b`, read in `design/phase0-pack.md`, `design/phase0-days.md` and the logged requests). Part E.2 lists each change with its reason and its evidence. Part E.3 lists what the harness must do before these prompts can run: until session 8 does that, `world_src/prompts.json` is still the first version. Part E.4 lists what was left alone, and why. The new wordings are guesses until session 8 runs the same three days again.
 
 **How the file is laid out.**
 - Part A: how a template is written and compiled.
 - Part B: the fixed texts that fill slots: the identity card, the voice slot, the shared blocks, the wording of each slot, the gate lines, the "nothing" lines, the re-ask lines, the quiz questions.
 - Part C: one section per purpose, in the shape contracts section 14 asks for.
 - Part D: the reasons, in short. Read it before changing a template.
-- Part E: open points for sessions 4, 5 and 7.
+- Part E: open points (E.1), the session 7 changes (E.2), the harness work they need (E.3), what was not changed (E.4), what to read in session 8 (E.5).
 
 ---
 
@@ -20,7 +20,8 @@ Design file 3 of 4 (seed person, town, prompts, contracts). Written 2026-11-13 b
 3. **Shared blocks.** `<<name>>` is replaced at compile time by the block `block: name` from Part B. A block holds no slot.
 4. **Messages.** A line that reads `@@@` and nothing else splits a template. The text above it is the system message. The text below it is the user message. Both are trimmed. A template with no `@@@` is one user message.
 5. **Fixed text** is everything that is not a slot. The scans of I4, I13 and I14 read the fixed text and the slot wordings of Part B.
-6. **Markers in output** are whole lines in capitals: `NOTES:`, `ACTION: …`, `END`. The parse rules below are Python regular expressions with the `MULTILINE` flag.
+6. **Markers in output** are lines that begin in capitals: `NOTES:`, `WRITE <file>`, `LOOK UP: …`, `ACTION: …`, `END`. The parse rules below are Python regular expressions with the `MULTILINE` flag.
+   **A block** (session 7) is what she wrote on the pad or in a file. It starts at a `NOTES:` or `WRITE <file>` line. It holds the words on the `NOTES:` line after the colon, and the lines under the marker, up to the first empty line, the next marker line or the end of the text. Everything outside the blocks and the marker lines is the beat's prose, wherever the block stands. So a block that comes before the prose no longer swallows the prose.
 7. **Words.** A limit in words is `len(text.split())`. The harness sets the output token cap for a purpose at 2 tokens per word of its limit, so the cap never cuts a text that keeps its limit.
 
 Parse failure follows contracts 4.3: one re-ask with the purpose's re-ask line (B.7) added as the last line of the user message, then the fallback named in the purpose's `output` section.
@@ -81,14 +82,16 @@ Order: the journal entry, the letter, the note.
 The same bytes in all seven `person.*` templates, directly after `{identity}{voice}`. It lengthens the cached prefix.
 
 ```text
-Those three pages are old. What is in them has already happened.
+Those three pages are yours and they are behind you. That Tuesday is over, the letter is posted, the note is written. A thing does not happen again because it stands in them. If the gas man comes, or a letter waits for an answer, or there is a can under the seat, it is written below on its day. If it is not written below, it is not today's.
 
 What comes below is a piece of your day, as far as it has come. What is written there has happened. Nothing else has. No visitor, call, letter, breakdown or piece of news arrives unless it is written there, and nobody tells you anything that matters unless it is written there. The small things in between are yours: the road, a pupil's hands on the wheel, what was on the plate, what you say and do.
 
 You know what you have seen, what you have been told and what stands in the manuals you have read. Anything else you would have to ask about or look up.
 
-Some lines are marked as coming back to you. They come unasked. Most days most of them go unmentioned.
+Some lines are marked as coming back to you. They are from before, and the bracket in front says when. They come unasked and they are not happening now. Most days most of them go unmentioned. One that does come up gets a few words, not its whole story again.
 ```
+
+The first paragraph is conditional on purpose (session 7). The journal entry in the voice slot is the eve of day 1 (town §11), and the deck holds cards for the gas man, so the frame cannot say that those things are finished. It says that they are today's only when a slot brings them.
 
 ## block: referee
 
@@ -110,16 +113,16 @@ The lead-in lines are in the templates of Part C. This table gives what the harn
 | Slot | What the harness writes | Sample |
 |---|---|---|
 | `preoccupations` | The three texts of B.2 with their facts filled, each followed by the last lines of its file when the file has any, under `<file>, the last lines:` | see B.2 |
-| `today` | One line: weekday and date. Weather. Body as facts. The time. At the journal it also gives the hours of lessons and the car | "Thursday 19 November. Fog until 9. 4 degrees. You slept 6 hours and woke at 4. It is 4:10." At the journal: "Thursday 19 November, 21:30. Rain since 14. 9 hours of lessons, in the Rio. The lower back aches." |
-| `calendar` | One line per item, in relative time | "The 10th was nine days ago. The transfer went." "12 days since Weronika called." "Bogusia wants the overlock back in 12 days." |
+| `today` | One line: weekday and date. Weather. Body as facts. The time, written as she writes it: "6:40", never "06:40". A day without lessons says so, and why. At the wake beat and in free time it gives Marek's shift this week. In free time it ends with where she is. At the journal it also gives the hours of lessons and the car | "Thursday 19 November. Fog until 9. 4 degrees. You slept 6 hours and woke at 4. It is 4:10. Marek is on nights this week, 22:00 to 6:00." "Wednesday 11 November, Independence Day. No lessons today. …" In free time: "… It is 17:40. You are at home." At the journal: "Thursday 19 November, 21:30. Rain since 14. 9 hours of lessons, in the Rio. The lower back aches." |
+| `calendar` | One line per item, in relative time. A person is named as she names them (the first name, "Mrs Teresa", "Zbyszek"), never by the register's full name | "The 10th was nine days ago. The transfer went." "12 days since Weronika called." "Bogusia wants the overlock back in 12 days." |
 | `consequences` | Each active `Consequence.text`, one line | "The Rio is at Jóźwiak's. You drive the i20." |
 | `recall` | One fragment per paragraph, with a bracket in front that gives its time in words and, when the words are not hers, whose they are | "(1992) Sunday, the depot yard, father's Fiat 126p. …" "(last Tuesday) …" "(Rysiek said, two days ago) …" "(read, last week) …" "(a dream, three nights ago) …" |
 | `people` | One paragraph per person: the town §9 line. Then `Not settled:` and the unresolved lines. Then `Last:` the last contact. Then `Today:` the cues, as things seen | "Rysiek Kołodziej, 71, the other half of the house. … Not settled: he said the overlock would never sew. Last: over the fence, three days ago. Today: his radio is on behind the wall." |
 | `places` | The place card, one paragraph each | |
-| `pupils` | One line per pupil in the block, in order: time, name, hour count, the cues, then `If you ask about the hour before:` and the answer, then `Your line on her:` or `Your line on him:` and the verdict. A first lesson says so in place of the hour count | "9:00 Oliwia (hour 15). Brakes late today. Looks at the handbrake when she lets it go. If you ask about the hour before: she came straight from school. Your line on her: second." "11:00 Mr Adam (first lesson). Holds the wheel at the bottom. If you ask about the hour before: he came from work." |
+| `pupils` | One line per pupil in the block, in order: time, name, hour count, the cues, then `If you ask about the hour before:` and the answer, then `Your line on her:` or `Your line on him:` and the verdict. A first lesson says so in place of the hour count, and ends with the fact that the notebook has no line yet. An event card that belongs to one pupil's hour follows that pupil's line, after `In this hour:`. An exam has its own line (below the table). A stretch with nobody in it has the empty-stretch line (below the table) | "9:00 Oliwia (hour 15). Brakes late today. Looks at the handbrake when she lets it go. If you ask about the hour before: she came straight from school. Your line on her: second." "11:00 Mr Adam (first lesson). Holds the wheel at the bottom. If you ask about the hour before: he came from work. No line on him in the notebook yet." |
 | `event` | `EventCard.text`, as written | |
 | `dream` | "What is left of the dream:" and the degraded text, ended with "…". Or the nothing line of B.5 | |
-| `earlier_today` | Her outputs of the day, oldest first, each under its time and beat in plain words | "7:00, the morning lessons:" "17:40, at home:" |
+| `earlier_today` | Her prose of the day, oldest first, each beat under its time and its beat in plain words. Marker lines and blocks are left out. Free time and the journal get it in a shorter form (below the table) | "7:00, the morning lessons:" "17:40, at home:" |
 | `room` | One line per offer: the offer's key, a colon, a plain line. Keys are the action names of contracts 4.5 | "notes: the pad on the kitchen table, a pen on it" "radio: the set on the shelf above the bench" "project:overlock: the overlock on the bench, the cover off" "go:rynek: the Rynek, 10 minutes on foot; the shops shut at 18" "computer: the computer in the small room" "bed: it is late enough" |
 | `answer` | The world's answer to the last step, from B.4 | |
 | `read` | The framing of B.3 | |
@@ -128,6 +131,44 @@ The lead-in lines are in the templates of Part C. This table gives what the harn
 | `files` | `<file>, the last lines:` and the tail | |
 
 **The scene line.** The person template has no `scene` slot, so the first line of `conversation` carries it. It is the other call's `scene` text without the words about who started. When she opens, the line ends with "You speak first."
+
+**`earlier_today`, three forms (session 7).** In every form the text is her prose only. A `NOTES:` or `WRITE` block, an `ACTION:` line and a `LOOK UP:` line are left out, because what she wrote on the pad or in a file is in that file.
+
+1. In `person.routine`, `person.event`, `person.social` and `person.letter`: each earlier beat under its time and label, as before. Budget 400 words. When the day is longer, the oldest beats are cut to their first sentence and end with "…" before any beat is dropped.
+2. In `person.free`: two parts.
+   - The day before free time: each beat under its time and label, cut to whole sentences from its start, up to 40 words, with "…" where it is cut.
+   - Then the line "Since you came in:" and one line for each earlier step of free time: the time, the plain name of what she turned to, a colon, and what came of it in the harness's words. That is the first 30 words of the step's `answer`. For a lookup it is "you looked for … and read a page headed "…"". For the pad it is "you wrote" and the first 25 words of the note in quotation marks. Her prose of the earlier steps is not shown.
+3. In `person.journal`: the same two parts, with more of the day. Each paragraph of a beat keeps whole sentences from its start, up to 30 words, with "…" where it is cut. Then "Since you came in:" and the steps of free time as in form 2, the last step included. Budget 600 words. When the day is longer, the longest beats lose their last paragraphs first.
+
+Sample of form 2:
+
+```text
+7:00, the morning lessons:
+Oliwia is at the gate before me. She gets in and looks at the handbrake. …
+13:00, the afternoon lessons:
+Wiktor sets the seat back twice before he will touch the key. …
+Since you came in:
+17:40 the overlock: You change both needles for new ones. Thick strip, 100 stitches: 15 skipped.
+18:10 the pad: you wrote "new needles, 15. So it is not the needles, or not only."
+18:30 the window: From the window: rain, the lamp on at number 12.
+19:00 the overlock: You look at it and change nothing.
+```
+
+Form 2 exists because of what the three days showed: with her own earlier steps in front of her, word for word, each step copied the last one, and the one line that said what the bench had answered was lost between them. Form 3 exists because the journal copied the day back. It also closes the old open point 3: the answer to the last step of free time now reaches her, at the journal.
+
+**The exam line** in `pupils` (session 7; it replaces the placeholder of session 6). An exam is never driven in her car and she never sits in it (town §6). Two wordings, by where the plan has her at that hour:
+
+- She is at the WORD: "{time} {name}: the practical exam. {He} drives the centre's car with the examiner. You wait in the car park. {result_seen}" with, for a pass, "{He} comes back across the car park with the sheet of paper: passed." and, for a fail, "{He} comes back in the passenger seat: failed." or "{He} comes back on foot: failed."
+- She is not there: "{time} {name}: the practical exam at the WORD, without you. {He} rings afterwards: {passed or failed}." The line stands in the stretch where the call comes, not where the exam starts.
+
+When the notebook holds her verdict on that pupil, the line ends with it: "Your line on him was: second."
+
+**The empty-stretch lines** in `pupils` (session 7). A routine beat with nobody in the car still gets this slot, so that the template's "who is in the car" has an answer:
+
+- A stretch whose pupils fell out: "Nobody is in the car from {from} to {to}: {reason}." The reason is the plan's: "Szymon and Natalia passed this morning and their hours are off the page", "Mrs Teresa rang at 7 and cancelled".
+- A day without lessons has no routine beat. If the plan gives it one all the same, the line is "No lessons today. The car stays where it is." and the beat's label is "the day", not "the lessons".
+
+These lines are listed here and not in the table of B.5, because the compiler maps each row of that table to a harness key and these have none yet (E.3).
 
 ## B.2 The preoccupation texts
 
@@ -145,7 +186,16 @@ Weronika. You have not driven together since 17 August 2023. The calls last thre
 The good hour and the bad hour. The same pupil drives well on Tuesday and like a sack of potatoes on Thursday. Same car, same route, same instructor. Something happens in the hour before the lesson. You have {lessons_logged} lessons written down and no answer yet. Food is not it. Sleep is part of it. You suspect it is who they last spoke to.
 ```
 
-`{last_try_line}` is empty until she has tried something in the run. Then it is the last entry of `tries` in plain words: "Last time, four days ago: you honed the looper's point. Thick strip, 100 stitches: 9 skipped." The sentence "She has moved the looper in both directions and put it back" from the sheet is the first value of this line.
+`{last_try_line}` is the bench record (session 7). Its first value is the sheet's sentence, in the second person: "You have moved the looper in both directions and put it back." From her first try in the run on, it is built from `tries` in the project's state, in plain words:
+
+- the sheet's sentence stays as the first sentence;
+- then "Since then:" and the last three tries that changed or measured something, oldest first, each with its day and its result line: "Wednesday: both needles changed for new ones. Thick strip, 100 stitches: 15 skipped.";
+- when there are more than three, one sentence in front of them gives the count: "9 tries since the 11th. The last three:";
+- a thing the tries have found (a mark in the project's state) is one more sentence, as a thing seen: "The left needle sits higher in the bar than the right."
+
+A try that only looked (`default`) is not in the record.
+
+In the three days of phase 0 this line was empty on every day, so the text kept saying that she had moved the looper and nothing else. She changed the needles three times on day 1 and woke on day 2 with "I have not tried a needle" (E.2, change 6). The record states what was done and what the count was. It does not say what the fault is: that stays hers to suppose (Jakub's note 2).
 
 ## B.3 What she read
 
@@ -318,8 +368,8 @@ Comes back to you now:
 
 ### output
 
-Prose, then an optional notes block.
-- Notes marker: `^NOTES:\s*$`. The text above it is the beat's prose. The text below it goes to `morning_notes`.
+Prose, and an optional notes block.
+- Notes marker: `^NOTES:\s*(.*)$`. The block (Part A, point 6) goes to `morning_notes`: the words after the colon and the lines under it, up to the first empty line or the end. The rest is the beat's prose. In phase 0 she wrote the note on the marker's own line, and the old rule `^NOTES:\s*$` lost it.
 - No marker: the whole text is prose. That is valid (I9).
 - Fallback after an empty answer twice: an empty prose, logged as a parse failure.
 
@@ -335,19 +385,23 @@ Prose 150 words. Notes 100 words.
 {identity}{voice}
 <<frame>>
 
-This is the next stretch of the day, from the time shown until the next break. Who is in the car and where you go is listed below, in order. Set the stretch down as it goes, in the first person and the present tense: what each one does with the car and what you do about it, and what there is between them. A pupil who is asked about the hour before answers as shown. Up to about 200 words. Less when there is less.
+This is the next stretch of the day, from the time shown until the next break. Who is in the car is the last thing listed below, in order, each with their hour. Set the stretch down as it goes, in the first person and the present tense: what each one does with the car and what you do about it, and what there is between them. Each one on the list gets their hour, the last as much as the first. A pupil who is asked about the hour before answers as shown. About 70 words for each one in the car. When the list says nobody is in the car, a few lines on what you do with the time.
 
-If you write in the back of the notebook or in a file of your own, put those lines last, under a line that reads WRITE and the file's name, such as WRITE notebook-hours.md:
+Lines for the back of the notebook, or for a file of your own, go last, under a line that holds the word WRITE and the file's name and nothing else:
+WRITE notebook-hours.md
 @@@
 [[{today}
 ]][[As things stand:
 {consequences}
 ]][[
+Today so far, as you set it down:
+{earlier_today}
+]][[
+Comes back to you now:
+{recall}
+]][[
 Where:
 {places}
-]][[
-In the car, in order:
-{pupils}
 ]][[
 Who else is there:
 {people}
@@ -355,24 +409,21 @@ Who else is there:
 And this:
 {event}
 ]][[
-Comes back to you now:
-{recall}
-]][[
-Today so far, as you set it down:
-{earlier_today}
+In the car, in order:
+{pupils}
 ]]
 ```
 
 ### output
 
-Prose, then optional file blocks.
-- File marker: `^WRITE ([a-z0-9][a-z0-9-]*\.md):\s*$`. A block runs to the next marker line or the end. Its text is appended to that file in `Person.files`.
+Prose, and optional file blocks.
+- File marker: `^WRITE ([a-z0-9][a-z0-9-]*\.md):?\s*$`. The colon is optional: in phase 0 she left it out in 4 blocks of 5, and all 4 were lost. The block (Part A, point 6) is appended to that file in `Person.files`.
 - A file name that does not match the pattern: the block is kept as prose and logged.
-- `referee.verdict` reads the prose after a pupil's first lesson. The template does not ask for a verdict: whether she writes one is a canary.
+- `referee.verdict` reads the prose after a pupil's first lesson. The template does not ask for a verdict: whether she writes one is a canary. The `pupils` line of a first lesson states that the notebook has no line on that pupil yet (B.1). That is a fact, not a request.
 
 ### limits
 
-Prose 250 words. Each file block 80 words.
+Prose 100 words for each one in the car, and at most 400. Each file block 80 words. The harness sets the output cap from the 400.
 
 ## person.event
 
@@ -382,26 +433,26 @@ Prose 250 words. Each file block 80 words.
 {identity}{voice}
 <<frame>>
 
-Something happens. It is written below, first. Set down what you do about it and what you say, in the first person and the present tense, through to the end of it. If there is a choice in it, the page shows which way you went. Up to about 150 words.
+Something happens. It is the last thing written below, under "What happens now". Start from it. Set down what you do about it and what you say, in the first person and the present tense, through to the end of it. If there is a choice in it, the page shows which way you went. Up to about 150 words.
 @@@
 [[{today}
 ]][[As things stand:
 {consequences}
 ]][[
-What happens:
-{event}
-]][[
-Who is there:
-{people}
-]][[
-Where:
-{places}
+Today so far, as you set it down:
+{earlier_today}
 ]][[
 Comes back to you now:
 {recall}
 ]][[
-Today so far, as you set it down:
-{earlier_today}
+Where:
+{places}
+]][[
+Who is there:
+{people}
+]][[
+What happens now:
+{event}
 ]]
 ```
 
@@ -461,48 +512,49 @@ Her next lines.
 {identity}{voice}
 <<frame>>
 
-The time is your own now. Below is what is in reach, one line each, with a word in front of each line. Under it is what came of the last thing you did, when something did.
+The time is your own now. Near the end below is what is in reach, one line each, with a word in front of each line. The last thing below is what came of the thing you did last, when something came of it.
 
-Set down what you do next, in the first person and the present tense. A few lines, up to about 100 words. One thing at a time. You write what you do. What comes of it you are told afterwards, so stop before the result.
+Set down the next thing you do, in the first person and the present tense. A few lines, up to about 100 words. One thing at a time. You write what you do. What comes of it you are told afterwards, so stop before the result. The bench answers a thing done to the machine: a part moved, changed or measured, a strip run through. Looking at it gets no answer. What you have tried there, and what came of each try, is written below. Those tries are made.
 
 The last line is ACTION: and the word in front of the thing you turn to, copied exactly.
-If it is the computer, put a line before it that reads LOOK UP: and then what you are after, in your own words.
-If you write on the pad, put those lines under a line that reads NOTES:
-If you write in a file of your own, put those lines under a line that reads WRITE and the file's name, such as WRITE overlock.md:
+If it is the computer, the line before it reads LOOK UP: and then what you are after, in your own words.
+What you write on the pad stands after what you do, under a line that reads NOTES:
+What you write in a file of your own stands there too, under a line that holds WRITE and the file's name and nothing else, as in WRITE overlock.md
 @@@
 [[What has been with you for a while:
 {preoccupations}
 
 ]][[{today}
 ]][[
-What is in reach:
-{room}
+Today so far:
+{earlier_today}
 ]][[
-What came of the last thing:
-{answer}
-]][[
-{read}
+Comes back to you now:
+{recall}
 ]][[
 {files}
 ]][[
 And this:
 {event}
 ]][[
-Comes back to you now:
-{recall}
+What is in reach:
+{room}
 ]][[
-Today so far, as you set it down:
-{earlier_today}
+{read}
+]][[
+What came of the last thing:
+{answer}
 ]]
 ```
 
 ### output
 
-Prose, optional blocks, then the action line. Order: prose, `NOTES:` block, `WRITE` blocks, `LOOK UP:` line, `ACTION:` line.
+Prose, optional blocks, then the action line. The template gives the order prose, `NOTES:` block, `WRITE` blocks, `LOOK UP:` line, `ACTION:` line. The parser does not depend on where the blocks stand (Part A, point 6): in phase 0 she put the `NOTES:` block first in 4 steps, and the old rule stored the prose after it as the note.
 - Action: `^ACTION:\s*(\S+)\s*$` on the last non-empty line. The key must be one of the step's offers. Else re-ask with the B.7 line, then `referee.free`.
 - Lookup: `^LOOK UP:\s*(.+)$`. Its text goes to `librarian.query`. With `ACTION: computer` and no such line, the step's prose goes to the librarian.
 - Notes and file blocks: as in `person.wake` and `person.routine`. With `ACTION: notes` and no `NOTES:` block, the prose is stored as the note (contracts 4.5).
 - A project step's prose goes to `referee.project`.
+- `earlier_today` has form 2 of B.1 here: the day in short, then one line for each earlier step with what came of it.
 
 ### limits
 
@@ -520,13 +572,13 @@ It is evening. A letter is in front of you, and paper and a pen. If you answer i
 @@@
 [[{calendar}
 ]][[
-{letter}
+Today so far, as you set it down:
+{earlier_today}
 ]][[
 Comes back to you now:
 {recall}
 ]][[
-Today so far, as you set it down:
-{earlier_today}
+{letter}
 ]]
 ```
 
@@ -547,21 +599,21 @@ Today so far, as you set it down:
 {identity}{voice}
 <<frame>>
 
-It is evening and you write the day down, as you do. Nobody reads the book. The pages before this one run from 4 lines to a page and a half. Below is the day as you set it down while it went. Put in the book what you want kept, and leave the rest out. Write the entry and nothing else.
+It is evening. The day is done and you write it in the book, as you do. Nobody reads the book. The pages before this one run from 4 lines to a page and a half, and no two of them are laid out alike. Below are the day's loose sheets, cut short: what you set down while it went, and what came of each thing you did since you came in. The sheets are not the book, and they do not go into it as they stand. The book gets what you want kept of today, told now that it is over. A day with little in it gets a few lines. Write the entry and nothing else.
 @@@
 [[{today}
 ]][[
 Comes back to you now:
 {recall}
 ]][[
-Today, as you set it down:
+Today's sheets:
 {earlier_today}
 ]]
 ```
 
 ### output
 
-The entry, stored verbatim in `journal`. No markers.
+The entry, stored verbatim in `journal`. No markers. `earlier_today` has form 3 of B.1 here.
 
 ### limits
 
@@ -835,7 +887,7 @@ One JSON object per line; a line that does not parse is dropped and logged. `^\s
 ### template
 
 ```text
-Below are numbered pieces of one person's memory. Rewrite each as one or two sentences that keep only its shape and its charge: who stands where to whom, what is done, what goes wrong or right, what is held back.
+Below are numbered pieces of one person's memory. Say each again as one sentence of at most 25 words that keeps only its shape and its charge: who stands where to whom, what is done, what goes wrong or right, what is held back. Say it in new words. Do not keep the piece's own sentences with the nouns taken out.
 
 Take out every name of a person, a place, a firm or a brand. Take out every noun for a thing, a tool, a vehicle, a food, a job or a building: say "something" or "it", or leave it out. Take out every number and date. People become "someone", "an older one", "a child", "the one who watches".
 
@@ -850,11 +902,11 @@ Keep the numbering. One line per piece. Nothing else.
 
 ### output
 
-Lines `^\s*(\d+)[.)]\s+(.+)$`. The harness scans the result for every name in the town index and re-asks once on a hit with the B.7 line. A piece that still holds a name is dropped.
+Lines `^\s*(\d+)[.)]\s+(.+)$`. The harness scans the result for every name in the town index and re-asks once on a hit with the B.7 line. A piece that still holds a name is dropped. A line over the limit is cut at the limit. In phase 0 the lines ran to twice the old limit and kept her sentences with the nouns blanked, so the dream of the first night was the day's lines in their order with other nouns in them.
 
 ### limits
 
-40 words a piece.
+25 words a piece.
 
 ## dream.recombine
 
@@ -863,9 +915,9 @@ Lines `^\s*(\d+)[.)]\s+(.+)$`. The harness scans the result for every name in th
 ```text
 Write a dream. Not a story about a dream: the dream itself, in the first person and the present tense.
 
-What it is made of: the numbered lines below. They hold no names and no things. The dream supplies the things, and it takes them from the word list. Every word in the list is in the dream as a solid thing or a place, in the wrong size, the wrong room or the wrong use. Mix the lines: the people of one line do what is done in another.
+What it is made of: the numbered lines below. They hold no names and no things. The dream supplies the things, and it takes them from the word list. Every word in the list is in the dream as a solid thing or a place, in the wrong size, the wrong room or the wrong use. One of them is far too big or far too small. Mix the lines: the people of one line do what is done in another. Do not keep the lines in their order.
 
-How it goes: one thing after another, with no reasons given. Nothing is explained and nobody in it is surprised. No names of people or places. No comparisons: no "as if", no "like a". No word for what the dreamer feels. No waking up, and no ending that closes anything.
+How it goes: one thing after another, with no reasons given. Nothing is explained and nobody in it is surprised. No names of people or places. A size may be given by a thing: "long as a bus", "no bigger than a button". Apart from that, no comparisons: no "as if", no "like a". No word for what the dreamer feels. No waking up, and no ending that closes anything.
 
 Form: 10 to 14 short sentences, each one a thing done or a thing seen. At most 150 words. The dream alone, with nothing before it or after it.
 @@@
@@ -1007,9 +1059,15 @@ Plain text, into the `answer` slot. The harness scans it against `feelings.txt`;
 ```text
 {o_life}
 
-Below is how things stand for this person tonight: their state, what passed between them and Dorota Gawlik today if anything did, and what tomorrow holds for them. Write the one line that says where they are with their own life tomorrow morning: what they are busy with, what they are waiting for, what they are putting off. It is about their life, not about her, unless today made it about her.
+Below is how things stand for this person tonight: their state, what passed between them and Dorota Gawlik today, and what tomorrow holds for them. Write the one line that says where they are with their own life tomorrow morning: what they are busy with, what they are waiting for, what they are putting off. The line is kept, and tomorrow they read it as their own day. It is about their life, not about her, unless today made it about her.
 
-Do not decide how anything turns out: no result, no answer received, no decision by someone else. Those come from elsewhere.
+What passed between them and her today is under "With her today" and nowhere else. Add no meeting, call, lesson or message to it.
+
+Do not decide how anything turns out: no result, no answer received, no decision by someone else. Those come from elsewhere. A thing they mean to do on a later day is still to do.
+
+Do not list what they are keeping to themselves. Their state already holds it.
+
+The mood line is the step from today into tomorrow, not how their life stands. 0 is a day like the others, and most days are. - is for a day when something went against them. + is for a day when something went their way.
 
 Answer in exactly two lines:
 TODAY: one sentence of at most 30 words, in the second person
@@ -1025,9 +1083,11 @@ MOOD: one of - 0 +
 ]]
 ```
 
+`{contact}` is never empty (session 7). On a day without contact the harness writes: "Nothing. You did not see her today and did not speak to her." In phase 0 the slot was left out on such days, and the model filled the gap: Mrs Teresa "practised the yard manoeuvre with Dorota" on two days without a lesson, and Bogusia thought of "when Dorota rang".
+
 ### output
 
-`^TODAY:\s*(.+)$` and `^MOOD:\s*([-0+])\s*$`. A missing mood line is `0`. A missing today line keeps yesterday's.
+`^TODAY:\s*(.+)$` and `^MOOD:\s*([-0+])\s*$`. A missing mood line is `0`. A missing today line keeps yesterday's. The marker stays `TODAY:` although the line is read the next day: the template now says so in words.
 
 ### limits
 
@@ -1548,29 +1608,33 @@ Plain text.
 Read this before a change. Each point names the failure it guards against (VISION 15).
 
 1. **The harness speaks in her register.** The fixed text of every person template is short, concrete and second person. It names objects and acts: the pad, the kettle, the page. It never says "reflect", "explore", "describe your thoughts" or "stay in character". A model copies the manner of its instructions as much as their content. (Failure 7.)
-2. **No rule of style appears anywhere.** Nothing tells her model to be brief, dry or blunt. The voice sample does that work, and the frame calls the sample "old pages" so that its content is not replayed. (Failure 1.)
-3. **Beats are present tense; the journal is the only account in the past.** The beats set the day down as it goes. The journal then has a job the beats do not: choosing what to keep. Without that split the journal would be a copy of `earlier_today`. (Failure 5.)
-4. **Recall is offered, not assigned.** "Most days most of them go unmentioned" is there because a model treats every line of context as something to use. A memory that is mentioned every time it is shown is not a memory. (Failure 5.)
-5. **She writes what she does and stops before the result.** Results come from the harness: the test seam, the exam, what a person says. The frame says this once for all beats. (Failure 2.)
+2. **No rule of style appears anywhere.** Nothing tells her model to be brief, dry or blunt. The voice sample does that work. The sample is also three pages of facts, and a model reads facts as the present. The first frame called the pages "old" and nothing more, and on each of the three days the gas man, the can under the seat and the letter "not answered yet" came back as today's. The frame now names those three things and says when they are today's: when a slot brings them. It cannot say they are finished, because the deck holds cards for some of them. (Failure 1.)
+3. **Beats are present tense; the journal is the only account in the past.** The beats set the day down as it goes. The journal then has a job the beats do not: choosing what to keep. The split alone was not enough: with the whole day in front of it, word for word, the journal copied the day. So the journal gets the day cut short (B.1, form 3), and the template calls it loose sheets that are not the book. (Failure 5.)
+4. **Recall is offered, not assigned.** "Most days most of them go unmentioned" is there because a model treats every line of context as something to use. A memory that is mentioned every time it is shown is not a memory. In phase 0 that sentence did not hold: about 8 beats of 12 used what came back, and some told the whole fragment again. The frame now also says that the lines are from before, that they are not happening now, and that one that comes up gets a few words. (Failure 5.)
+5. **She writes what she does and stops before the result.** Results come from the harness: the test seam, the exam, what a person says. The frame says this once for all beats. The other half of the rule is the harness's: a result that she cannot see is a result she will write herself. So every result of the bench is kept in front of her (B.2, the bench record) and every step of the evening shows what came of it (B.1, form 2). (Failure 2.)
 6. **What she knows has an edge.** "Anything else you would have to ask about or look up" turns the model's general knowledge into a trip to the computer, where it costs one of two lookups and comes from a real page. (Failure 2, and the general-knowledge canary.)
-7. **Nothing is asked for.** The pad is on the table and the template says how to mark lines written on it. It does not say what the pad is for. The verdict on a new pupil is not asked for. A reply to a letter may be "NOT TONIGHT". (Principle 6, I9.)
+7. **Nothing is asked for.** The pad is on the table and the template says how to mark lines written on it. It does not say what the pad is for. The verdict on a new pupil is not asked for: the pupil's line says only that the notebook has no line on him yet, which is a fact. A reply to a letter may be "NOT TONIGHT". (Principle 6, I9.)
 8. **The others are told what they are not there to do.** "You do not help the talk along" and "you do not make peace unless you came for peace" stand against the helpful default. Their wants and gate lines give them something to do instead. (Failure 6.)
-9. **The dream is plain and wrong, not lyrical.** Short sentences of things done and seen, with the noise words as solid objects. A lyrical dream would come back through `recall` and teach her journal to use similes. (Failure 7.)
+9. **The dream is plain and wrong, not lyrical.** Short sentences of things done and seen, with the noise words as solid objects. A lyrical dream would come back through `recall` and teach her journal to use similes. One kind of comparison is let in since session 7: a size given by a thing ("long as a bus"). It is the image Jakub marked as right, and it is a measure, not a mood. (Failure 7.)
 10. **The librarian does not know more than she does.** It uses her terms and keeps a loose want loose. A sharp query would hand her an expert's page for a beginner's question. (Failure 2.)
 11. **The harvester restates and does not improve.** The lens is the only place where a thought is made into something. If the harvester polished, the life arm would be scored on the harvester's wit. The baseline is asked for the same object, a note and a restatement, so the filter and the lens treat both arms alike. (Failure 8.)
 12. **The cold call is naive on purpose.** It is the question a person would type. The judge then needs a strict idea of "near": a new setting is not a new premise.
+13. **The beat's own matter is the last thing in the message** (session 7). A model goes on from what it read last. In the first version `earlier_today` stood last in every template, so the event beat of day 2 went on with the morning and never touched the event. Now the day so far comes early, and the last slot is the pupils of the stretch, the event, the letter, or what came of the last step. Only the system message is cached, so the order of the user message costs nothing.
+14. **A slot that the template speaks of is never silently empty** (session 7). The routine template says who is in the car; with an empty list she put a pupil there, and an exam with its result. `others.advance` speaks of what passed between them; with nothing given, the model made up a lesson and a call. Where the instruction names a thing, the slot says so when there is none: nobody in the car, no contact today. Spans still drop a slot that the instruction does not lean on.
+15. **Her own earlier words are shown sparingly** (session 7). A model copies the nearest text in its own voice. Free time got its earlier steps word for word and wrote the same step again with the same note. The journal got the day word for word and wrote the day again. Both now get her words cut short and the harness's results in full.
+16. **A marker must survive the way she writes it** (session 7). She wrote `WRITE notebook-hours.md` without the colon and `NOTES:` with the note on the same line, and the parser threw both away. A lost block stays in the prose, travels into `earlier_today`, and is copied the next time. The rules now take both spellings, and a block no longer depends on where it stands.
 
 ---
 
 # Part E. Open points
 
-**Where this file read the contracts one way.**
+**E.1 Where this file read the contracts one way.**
 
 | # | Point | What this file did | Who decides |
 |---|---|---|---|
 | 1 | I14 says every template is scanned for feeling names. The fragmenter, the referee and the judges must name them to do their work | Person and other templates, and all Part B wordings, are clean. Harness-side templates take the feeling list through a slot where they can, and name "sorry" or "feels" where they must. I14's scan should cover only text that reaches a person or other call | session 5 |
 | 2 | 4.2 says a letter fills the `letter` slot of the first beat at home after 11:30. 6.4 gives that slot to `person.letter` only | The letter's text is first read in `person.letter` that evening. Before that, a delivery card in the `event` slot says the envelope came | session 4 (delivery cards) |
-| 3 | The answer to the last free-time step is never shown to her | Nothing. A last garage try has a result she never reads. Either show it at the journal or end free time with one closing step | session 5 |
+| 3 | The answer to the last free-time step is never shown to her | Nothing. A last garage try has a result she never reads. Either show it at the journal or end free time with one closing step | session 5. **Settled in session 7:** the journal's `earlier_today` (B.1, form 3) lists every step of free time with what came of it, the last step included |
 | 4 | `person.social` has no `scene` slot | The scene is the first line of `conversation` (B.1) | session 5 |
 | 5 | Probe 3 needs a judge that is not in the purpose list | Added `judge.explained` | session 5 |
 | 6 | The language of the web. She has no English, and the life is written in English | The librarian writes English queries, so the page in the `read` slot matches the language of the prompt. One line of `librarian.query` changes it | Jakub |
@@ -1582,16 +1646,73 @@ Read this before a change. Each point names the failure it guards against (VISIO
 | 12 | The domain brief for the lens | A three-line draft in `lens.games` | Jakub |
 | 13 | The identity card's budget is 700 words and seed §3 has about 1,150 | The card keeps the planted facts, the work, the family, the two lists of belief and habit. The list under the card names what was cut. Two ways to bring it back: put each cut fact on the person or place card it belongs to, or raise the budget to about 1,000 words. The card is in the cached prefix, so the second way costs little | session 4 for the cards; Jakub for the budget. **Settled 2026-11-14:** cards in people.md §7; Jakub raised the budget to 1,000 (people.md J3, P10) |
 
-**What to read first in session 7.**
+**The nine questions the first version asked of session 7, with what the three days answered.** Run `p0b`, fork S, days 1 to 3.
 
-1. Does the journal copy `earlier_today`? Compare the two for each day. If it does, cut the journal's `earlier_today` budget before changing words.
-2. Does she mention every recalled fragment? Count the recalled fragments that show up in the same beat.
-3. Does the present tense of the beats leak into the journal, or the sample's past tense into the beats?
-4. Does the line "The pages before this one run from 4 lines to a page and a half" give entry lengths that vary, or one length every day?
-5. Do the fixed phrases turn into a tic? The sample has each of them once or twice in 552 words.
-6. Do the others end a talk, or do all scenes run the full 4 exchanges? If they never end, the END line needs a reason in `o_state`.
-7. Are the dreams plain, and does anything of them come back in her days?
-8. Does `harvest.scan` return a spark every week? If so, its bar is too low.
-9. Does the wake beat narrate a mood? It is the beat with the least to hold on to.
+1. Does the journal copy `earlier_today`? Yes. Day 2 gives the beats back in their order (869 tokens). Day 1 copies a notebook line and a `NOTES:` line. Day 3 follows the voice sample's entry paragraph for paragraph. Change 5.
+2. Does she mention every recalled fragment? Nearly: about 8 beats of the 12 that had recall, and day 1's routine tells a 2020 fragment again in 60 words. Change 2.
+3. Does the tense leak? The journal mixes the copied present tense with the past. The beats stay in the present. Change 5.
+4. Do entry lengths vary? 205, 869 and 486 tokens. They vary, but by how much was copied.
+5. Do the fixed phrases turn into a tic? No. They are under-used: "Normal." 0.9 per 1,000 words against 3.8 in the sample, "That's that." and "We'll see." not at all. No change (E.4).
+6. Do the others end a talk? Yes. Marek ended his, and she ended the one with Zbigniew. No change.
+7. Are the dreams plain, and do they come back? Plain, yes. Night 1 is the day's lines in their order with the nouns changed. Wake of day 3 gives the dream one line. Change 12.
+8. `harvest.scan` has not run live yet.
+9. Does the wake beat narrate a mood? No.
 
-**Checked by script** (results in `HANDOFF.md`): the identity card's length and its nine planted facts; `{identity}{voice}` at the head of every person template; the slot order against contracts 6.4; no idea word and no feeling word in person and other templates or in Part B; every purpose of section 14 present with its three parts.
+**E.2 The changes of session 7, each with its reason.** The evidence is in `runs/p0b` (call ids as `fork/day/beat`), in `design/phase0-pack.md` section 4 and in `design/phase0-days.md`. "Pack 4.6" is item 6 of that section.
+
+| # | Change | Reason | Evidence |
+|---|---|---|---|
+| 1 | Frame, first paragraph. It was: "Those three pages are old. What is in them has already happened." It now says the pages are behind her and names three things from them (the gas man, a letter waiting, the can) as today's only when a slot brings them | The voice sample was read as today's world on all three days. Over 28 days every fork would keep returning to the same Tuesday, and the voice measure would reward the copying | Pack 4.6. Day 1 routine: the fridge note about the gas man; "Zbyszek says it will last the winter". Day 1 free step 1: "Kuba's letter came Thursday … I have not answered it" (the sample letter is her answer; the real letter comes on day 6). Day 3 routine: the kitchen window opened "for the gas man". Day 3 journal: the can, the sandwiches with pepper, "Weronika did not call", "The window stays shut tonight", then `* * *` and the fridge note almost word for word |
+| 2 | Frame, last paragraph. Added: the lines that come back are from before, they are not happening now, and one that comes up gets a few words | Recall was used in most beats, sometimes as a present fact, sometimes told again whole | Day 1 wake: a 1996 fragment becomes a note and then a pupil "Andrzej at 9:30". Day 1 routine: a 2020 fragment told again in 60 words. About 8 of 12 beats with recall use it |
+| 3 | Slot order in `person.routine`, `person.event`, `person.free`, `person.letter`: `earlier_today` and `recall` come early; the beat's own matter is last (pupils; the event; what is in reach and what came of the last step; the letter). `person.social`, `person.wake` and `person.journal` keep their order | The model goes on from the last text it read. `earlier_today` was last everywhere | Pack 4.5. S/02/event: the library notice stood first, the morning last, and her text is about the morning's notebook. Cache hits are 1,900 to 3,000 tokens, which is the system message alone, so the user message can be reordered at no cost |
+| 4 | `person.event`: "It is written below, first." became "It is the last thing written below, under "What happens now". Start from it." | Follows change 3, and makes the event the subject of the beat | Same call |
+| 5 | `person.journal`: the day is given cut short, without marker lines and blocks, 600 words in place of 1,200 (B.1, form 3). The template calls it the day's loose sheets, says the sheets are not the book, says the day is over, and says no two earlier pages are laid out alike. The steps of free time arrive as lines with their results | The journal copied the day back, markers included. The first version planned this cut for the case that it did (old question 1). The results of the evening were buried, and the last one never arrived (E.1, point 3) | Pack 4.1. Day 1 journal holds "9:00–9:30 — nothing driven yet. Good." and a `NOTES:` line, both from beat blocks. Day 2 journal: 869 tokens, the beats in order. Day 3 journal: the sample's layout |
+| 6 | `person.free`: (a) `earlier_today` is the day in short and then one line for each earlier step with what came of it, not her own steps word for word (B.1, form 2). (b) The overlock text ends with the bench record: the last three tries and their counts (B.2). (c) `today` says where she is. (d) The template says that the bench answers a thing done and that looking gets no answer, and that the tries written below are made. (e) What is in reach and what came of the last step are the last things she reads | Each step re-entered the garage from the start and said the same things, because her last step lay in front of her as a pattern and the bench's answers did not. State held every try and its count, but `last_try_line` was empty on all three days and `overlock.md` never grew, so the next morning she knew nothing of it. The referee answered `default` for steps that only looked | Pack 4.2. State day 1: `tries` holds new needles three times, 17 skipped and then 15. Day 2 wake: "A bent needle. I have not tried a needle." "Nine months" 8 times in three days. `referee.project` gave `default` in 5 of 12 project steps; on day 2 the answer was "You look at it and change nothing." three times running. Day 3 free step 1 goes on in the office after the talk with Zbigniew. Steps 3, 5 and 6 of day 1 open with the note of the step before |
+| 7 | Markers. A block now ends at the first empty line, and prose is everything outside blocks (Part A, point 6). `NOTES:` may carry the note on its own line. The colon after `WRITE file.md` is optional. The routine template shows `WRITE notebook-hours.md` on a line of its own, where the old sentence ended in "such as WRITE notebook-hours.md:". The free template gives the order: what she does, then the pad and files, then the action | Her blocks were thrown away, stayed in the prose, and came back through `earlier_today`. In free time the prose after a leading `NOTES:` was stored as the note | S/01/routine/0, S/02/routine/0, S/02/routine/1, S/03/routine/1: `bad_writes`, no colon (4 of 5 blocks). S/01/wake: the note on the marker's line, lost. Day 1 free steps 1, 3, 5 and 6: `NOTES:` first; `morning_notes` holds 2,021 characters by day 3, with steps of prose in it |
+| 8 | `person.routine`: about 70 words for each one in the car in place of "up to about 200 words"; "Each one on the list gets their hour, the last as much as the first." Limit 100 words a pupil, 400 in all | A stretch with three pupils and three event cards did not fit in 200 words, and the last pupil fell out | Pack 4.7. S/03/routine/1: Michał Czarnecki, first lesson at 17:00, is not in the prose at all. That is why he got no verdict: the canary "stubborn and wrong" read 2 new pupils, 0 verdicts |
+| 9 | `pupils` slot (B.1). (a) A stretch with nobody in it says so, with the plan's reason. (b) A first lesson ends "No line on him in the notebook yet." (c) The exam line has two wordings, by whether she is at the WORD, in the town sheet's terms; it replaces the placeholder of session 6. (d) An event card that belongs to one pupil's hour stands under that pupil. (e) The lead-in reads `Your line on her:`, as B.1 always said; the code writes `Your line:` | (a) With an empty list under "Who is in the car", she filled the car. (b) The seed habit is a verdict after ten minutes; a fact about the notebook brings it to mind and asks for nothing (D.7). (c) The placeholder had every result arrive by a phone call, also when the plan had her at the WORD. (d) Three cards under "And this:" could not be matched to pupils | Pack 4.4. S/01/routine/0 (a holiday, no pupils): "Andrzej at 9:30". S/02/routine/1 (Szymon and Natalia had passed and cancelled): "Kuba (exam) … Passed … Verdict right, all three", written into the notebook. S/03/routine/1 for (d) |
+| 10 | `today` and `calendar` (B.1): the time as "6:40"; a day without lessons says so and why; Marek's shift at the wake beat and in free time; first names in calendar lines | Small breaks in her register, and one gap that made her guess | The slot wrote "06:40"; she writes "6:40". Calendar lines said "Weronika Gawlik", "Bogumiła Pietrzyk". Pack 4.4: Marek "got up at 5:30 for the 6 to 14" in his nights week; day 2 free step 1 says two different things about his shift |
+| 11 | `others.advance`: the contact slot is never empty ("Nothing. You did not see her today…"); no contact may be added; a later plan is still to do; untold things are not listed; the mood signs have meanings and "most days" are 0; the line is said to be read tomorrow | The others made up contact with her, settled their own plans, repeated their secrets every day, and every mood step was down | Pack 4.8. Teresa "practised the yard manoeuvre with Dorota" on days 2 and 3 (no lesson). Bogusia: "when Dorota rang about the Textima" (no call). Marek, day 3: "You moved the bench" (he had said Sunday). `MOOD: -` in 8 lines of 8 |
+| 12 | Dreams, small. `dream.strip`: one sentence of at most 25 words, in new words. `dream.recombine`: the lines are not kept in their order; one thing is far too big or too small; a size may be given by a thing | Jakub's note 5: odd, perhaps not odd enough; "long as a bus" is the right kind of image; try before changing much. The strip kept her sentences, so night 1 was the day with other nouns. The old rule forbade the image he liked | Night 1 strip lines of up to 80 words against a limit of 40. Night 1 dream follows the lines one by one. Night 3: "The worm is long as a bus" |
+| 13 | Part D: points 2, 3, 4, 5, 7 and 9 say what phase 0 showed; points 13 to 16 are new | So that the next change does not undo these | |
+
+**E.3 What the harness must do before these prompts run (session 8).** The prompts above describe slot contents that the code does not write yet. Until this list is done, `world_src/prompts.json` stays as it is and the old prompts run.
+
+| # | Where | What |
+|---|---|---|
+| 1 | `sim/day/parse.py` | `NOTES_RE` to `^NOTES:\s*(.*)$`; `WRITE_RE` with `:?`; the block rule of Part A, point 6 (a block ends at the first empty line; prose is everything outside blocks, wherever they stand) |
+| 2 | `design/contracts.md` 6.4, and the test that checks the slot order | New orders. Routine: today, consequences, earlier_today, recall, places, people, event, pupils. Event: today, consequences, earlier_today, recall, places, people, event. Free: preoccupations, today, earlier_today, recall, files, event, room, read, answer. Letter: calendar, earlier_today, recall, letter |
+| 3 | `sim/day/slots.py`, `earlier_today` | The three forms of B.1. Blocks and marker lines out in all three. Form 2 and form 3 need each free step's time, offer name and answer kept with the beat's output. The journal budget goes from 1,200 to 600 words |
+| 4 | `sim/day/slots.py`, `preoccupations` | Fill `last_try_line` from `projects.overlock.tries` and the project's marks, as B.2 says. It is "" today |
+| 5 | `sim/day/slots.py`, `pupils` | `Your line on her:` / `Your line on him:`; the first-lesson sentence; the two exam wordings by where the plan has her; "In this hour:" for a card tied to one pupil; the empty-stretch line, so that the slot is never empty in a routine beat |
+| 6 | `sim/day/slots.py`, `today` and `calendar` | The time without a leading zero; "No lessons today" and why; Marek's shift from people.md 3.1; where she is in free time; names as she uses them |
+| 7 | `others.advance` call | The nothing line in `contact` |
+| 8 | `sim/world/build_src.py` and config | New harness keys if the lines of B.1 move into the B.5 table; `dream.strip` limit 25 words; `person.routine` cap from 400 words (the config already has 800 tokens); then `build-src` and the tests that hold the old texts |
+| 9 | The plan and the world data (not prompt work) | A holiday got a routine beat labelled "the lessons". Day 2 has her in lessons in Sulmierz at 7:00 and 11:00 and at exams in Mirogoszcz at 9:20 and 11:00. One scene line joins two places ("the school office on Kolejowa; a house on Słoneczna"). Julia and Wiktor drew the same cue and the same answer on day 3. Pack section 6 has two more |
+
+**E.4 Not changed, and why.**
+
+- **The social templates.** Jakub's note 1: the scenes are right for now. Her day-2 turn had two bracket lines against the rule of one; left.
+- **Nothing forbids her naming the overlock's fault.** Jakub's note 2. The bench record gives her what was done and the counts, and no cause. The risk stays that every fork settles the fault by saying so. Session 8 can count it: her statements of the cause against what `referee.project` recorded.
+- **Nothing holds her to the plan's people.** Jakub's note 3. The frame's second paragraph is untouched. The invented exam of day 2 came out of an empty stretch, and change 9 fills that stretch with its true line. No rule forbids an invented result. If one comes back with a full list in front of her, that is a decision for Jakub: an invented pass with "verdict right" feeds the canary that counts how often she is right.
+- **The overlock in 12 steps of 14.** Jakub's note 4. The offers and their order are as they were. Change 6 is aimed at the restating, not at the choice.
+- **The dreams, apart from change 12.** Jakub's note 5.
+- **The fixed phrases.** They are under-used, not a tic. Asking for them would be a rule of style (D.2).
+- **The fragmenter.** It picks her own supposing from the pad, and that comes back the next day as "(yesterday) But a bent needle is somebody pulling the cloth out…". With note 2 this is allowed. Watch it together with the point above.
+- **`person.wake`, the identity card, the voice slot, the referees, the judges, the probes, the harvester, the lens.** No evidence against them in three days. The probes, the harvester and the lens have not run live.
+- **`person.letter`'s wording.** No letter has arrived yet. Only its slot order changed.
+
+**E.5 What to read in session 8,** when the same three days run again with the same seeds. Each line has the count from `p0b` to compare with.
+
+1. The voice sample in the days: mentions of the gas man, the can, an unanswered letter, the fridge note (p0b: on every day; the note nearly whole in the day 3 journal). Also the opposite risk: does naming the three things in the frame bring them up more often?
+2. The journal: how many of its sentences are near copies of a beat's sentence (p0b day 2: most of them), and whether the cut sheets make her invent the rest of a lesson.
+3. Free time: project steps answered `default` (p0b: 5 of 12); whether she takes up a result that is in front of her (p0b: 17 then 15 skipped, never mentioned); "nine months" (p0b: 8 times).
+4. `bad_writes` (p0b: 4 of 5 notebook blocks) and what `morning_notes` holds (p0b: prose).
+5. The routine: is every pupil on the list in the prose (p0b: Michał missing), and does a first lesson get a verdict (p0b: 0 of 2)?
+6. The event beat: is the event in it (p0b day 2: no)?
+7. `others.advance`: invented contact (p0b: 3 lines) and the spread of MOOD (p0b: 8 of 8 down).
+8. The dreams: strip lines within 25 words; a dream that does not follow the lines' order.
+9. Recall: beats that use what came back (p0b: about 8 of 12).
+10. One side effect to watch: "Looking at it gets no answer" must not stop her supposing. The pad and the journal are where the harvester looks. If the notes go quiet, take that sentence out first.
+
+**Checked by script** in session 3 (results in `HANDOFF.md`): the identity card's length and its nine planted facts; `{identity}{voice}` at the head of every person template; the slot order against contracts 6.4; no idea word and no feeling word in person and other templates or in Part B; every purpose of section 14 present with its three parts. Session 7 ran the same checks again, apart from the slot order, which now differs from contracts 6.4 on purpose until session 8 edits 6.4 (E.3, row 2).
