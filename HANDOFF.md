@@ -1,15 +1,27 @@
 # Handoff
 
-## During session 8b (fix three items before phase 1), 2026-11-16, Opus 5.5 high
+## After session 8b (three fixes before phase 1), 2026-11-16, Opus 5.5 high
 
-Jakub chose "Fix them first" for open items 1-3 of `design/phase0-rerun.md`. Letter 1 is committed (`letters/day-06.md`).
+Jakub chose "Fix them first" for open items 1-3 of `design/phase0-rerun.md`. Details and evidence: that file, section "Session 8b".
 
-**To do, in order.**
-1. **Empty routine block gets no beat.** In `sim/world/plan.py`, after exams and cancellations, a routine block with no pupils and no exams is dropped from `plan["routine"]`. Keep its `left` records (who passed or cancelled, and why) in the plan, for example in `plan["freed"]`, so that a later `today` line can still say why the car is empty. Before deleting, read how `beats.routine` loops over the blocks, and what happens to cards attached to the block (`block["cards"]`, arrival cards, `_ensure_block`). Do not lose a card silently: move it to another block, or log a note. Day 2 of seed 5eed0006 has the case: the 13:00 Mirogoszcz block is empty after Natalia and Szymon pass. Add a test.
-2. **The verdict counts when she states it in prose.** In `design/prompts.md` the `## referee.verdict` section (line about 777; the note at about line 422 says the verdict is a canary). Change the referee rule: a call she makes in her words ("second time", "passes first time", "will never drive") counts, even when she says she will write it down later. Then `py -3.11 -m sim build-src` and `tests.test_prompts_real`. The p0c cases: Alicja ("I put a mark in my head: second time. I do not say it.") and Michał ("Passes first time. I will write it when he gets out."), day 3 `S/03/routine/1`, referee answered `none` for both.
-3. **Routine cap.** `config/default.json` line 442, `person.routine` `max_tokens` 800 to 1200. Check that a config hash test does not pin the value.
-4. Run the targeted tests, then the full suite in the background (`py -3.11 -m unittest discover -s tests > .ds/s8b_suite.txt`, about 14 min). Live run p0d: `py -3.11 -m sim new-run --runs-dir runs --seed 5eed0006 --budget 2 --run-id p0d --letters-dir runs/p0b/world/letters`, days 1-3, replays, scan (script `.ds/p0c_run.sh` with p0c changed to p0d). Compare: `py -3.11 .ds/s8_compare.py runs/p0c runs/p0d`. Read day 2 (no 13:00 beat; the free time) and day 3 verdicts with `.ds/p0_pack.py runs/p0d 2 3`.
-5. Add a short "Session 8b" section to `design/phase0-rerun.md`. Update HANDOFF (replace this section) and PLAN row 8. Commit with Co-Authored-By. The repo has no remote: do not push.
+**Done.**
+1. An empty routine block gets no beat (`plan._drop_empty_blocks`; its `left` records go to `plan["freed"]`). The block before it says "No more lessons today: <who> passed/cancelled ..." (`slots._freed_line`). A first wording, "Nobody is in the car from 13:00 to 19:00", made her write the whole afternoon inside the morning block (p0d), so it was changed.
+2. `referee.verdict` counts a decision she keeps to herself or will write later, and reads only the part about the named pupil.
+3. `person.routine` cap 800 to 1,200.
+
+**Verified.**
+- Live runs `p0d` and `p0e` (seed `5eed0006`, S, days 1-3): 3 replays OK and 0 scan hits each. Cost $0.0245 and $0.0233, side checks $0.0115.
+- Day 2 has no 13:00 beat. In 3 samples of the day 2 routine with the final wording, no clock time after 12:00 (old wording: 3 of 3).
+- Referee on p0c's held-back calls: Alicja `second`, Michał `first` (old rule: `none`, `none`). On p0d's text, where she made no call: `none`, `none`.
+- `p0e` day 3 writes both first-lesson verdicts (Alicja `first`, Michał `second`); both match her text.
+- Teresa's lesson reaches her `others.advance` request live ("Your driving lesson with her at 11:00.").
+- Tests: `py -3.11 -m unittest discover -s tests` ran 721 tests, OK (`.ds/s8b_suite.txt`).
+
+**Assumed.** One seed, few samples.
+
+**Still open** (none blocks phase 1): long routine prose (470-930 words); free-time format slips (ACTION missing, LOOK UP after ACTION); the gas man (5 hits per run); MOOD flat at `0`.
+
+**Next.** Jakub decides whether phase 0 is done. If yes, session 9 (phase 1 cycle) starts with `new-run --letters-dir letters`.
 
 ## After session 8 (revise and re-run), 2026-11-16, Opus 5.5 high
 

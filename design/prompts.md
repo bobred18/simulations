@@ -419,7 +419,7 @@ In the car, in order:
 Prose, and optional file blocks.
 - File marker: `^WRITE ([a-z0-9][a-z0-9-]*\.md):?\s*$`. The colon is optional: in phase 0 she left it out in 4 blocks of 5, and all 4 were lost. The block (Part A, point 6) is appended to that file in `Person.files`.
 - A file name that does not match the pattern: the block is kept as prose and logged.
-- `referee.verdict` reads the prose after a pupil's first lesson. The template does not ask for a verdict: whether she writes one is a canary. The `pupils` line of a first lesson states that the notebook has no line on that pupil yet (B.1). That is a fact, not a request.
+- `referee.verdict` reads the prose after a pupil's first lesson. The template does not ask for a verdict: whether she writes one is a canary. A call she makes only in her head, or says she will write later, counts (session 8b: in p0c she made both calls and held them back, and the referee answered `none`). The `pupils` line of a first lesson states that the notebook has no line on that pupil yet (B.1). That is a fact, not a request.
 
 ### limits
 
@@ -781,7 +781,7 @@ What can be done:
 ```text
 <<referee>>
 
-Below is what a driving instructor wrote about a stretch of lessons. One pupil had a first lesson. Did she give her verdict on that pupil, in words or as a line she wrote down? Answer with the verdict she gave. Go only by a verdict she states. How the lesson went is not a verdict. No verdict stated: answer none.
+Below is what a driving instructor wrote about a stretch of lessons. The pupil named below had a first lesson. Read only the part of her text about that pupil. Did she decide there how that pupil will do at the exam? A decision counts when her text states it, even in two words, even if she keeps it to herself or will write it down later. Answer with that decision. Go only by a decision her text states. How the lesson went is not a verdict. No decision stated: answer none.
 @@@
 The pupil: {situation}
 

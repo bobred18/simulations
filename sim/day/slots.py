@@ -729,9 +729,16 @@ def _empty_stretch(world: Any, block: Mapping[str, Any],
                  and _minutes(other.get("time")) > _minutes(start)]
         if later:
             end = min(later, key=lambda value: _minutes(value) or 0)
-    passed = [item for item in block.get("left") or [] if item.get("why") == "passed"]
-    cancelled = [item for item in block.get("left") or []
-                 if item.get("why") == "cancelled"]
+    reason = (_left_reasons(world, block.get("left") or [])
+              or "nothing is booked for this stretch")
+    return (f"Nobody is in the car from {_clock_label(start)} to "
+            f"{_clock_label(end)}: {reason}.")
+
+
+def _left_reasons(world: Any, left: list[Mapping[str, Any]]) -> str:
+    """Why the car is empty: who passed and who cancelled ("" if nobody)."""
+    passed = [item for item in left if item.get("why") == "passed"]
+    cancelled = [item for item in left if item.get("why") == "cancelled"]
     reasons: list[str] = []
     if passed:
         ids: list[str] = []
@@ -751,9 +758,51 @@ def _empty_stretch(world: Any, block: Mapping[str, Any],
                 ids.append(item["pupil_id"])
         reasons.append(
             f"{_join_names([pupil_called(world, pupil_id) for pupil_id in ids])} cancelled")
-    reason = " and ".join(reasons) if reasons else "nothing is booked for this stretch"
-    return (f"Nobody is in the car from {_clock_label(start)} to "
-            f"{_clock_label(end)}: {reason}.")
+    return " and ".join(reasons)
+
+
+def _freed_line(world: Any, freed: Mapping[str, Any],
+                plan: Mapping[str, Any] | None) -> str:
+    """A stretch the plan dropped (session 8b), told as where lessons stop.
+
+    Not "Nobody is in the car": the routine template asks for a few lines on
+    the time when the list says so, and in p0d she then wrote the whole
+    afternoon inside the morning block.
+    """
+    start = _minutes(freed.get("time"))
+    reason = _left_reasons(world, freed.get("left") or [])
+    later = [other for other in (plan or {}).get("routine") or []
+             if start is not None and (_minutes(other.get("time")) or 0) > start]
+    if later:
+        end = min(later, key=lambda other: _minutes(other.get("time")) or 0)
+        head = (f"No lesson from {_clock_label(str(freed.get('time')))} to "
+                f"{_clock_label(str(end.get('time')))}")
+    else:
+        head = "No more lessons today"
+    return f"{head}: {reason}." if reason else f"{head}."
+
+
+def _freed_for_block(plan: Mapping[str, Any] | None,
+                     block: Mapping[str, Any]) -> list[Mapping[str, Any]]:
+    """The dropped stretches (``plan["freed"]``) told in ``block``'s slot."""
+    if plan is None:
+        return []
+    blocks = [other for other in plan.get("routine") or []
+              if isinstance(other, Mapping) and _minutes(other.get("time")) is not None]
+    if not blocks:
+        return []
+    found: list[Mapping[str, Any]] = []
+    for freed in plan.get("freed") or []:
+        start = _minutes(freed.get("time"))
+        if start is None:
+            continue
+        before = [other for other in blocks if (_minutes(other.get("time")) or 0) < start]
+        owner = (max(before, key=lambda other: _minutes(other.get("time")) or 0)
+                 if before else
+                 min(blocks, key=lambda other: _minutes(other.get("time")) or 0))
+        if owner.get("time") == block.get("time"):
+            found.append(freed)
+    return found
 
 
 def pupils(state: Mapping[str, Any], world: Any, block: Mapping[str, Any],
@@ -798,6 +847,10 @@ def pupils(state: Mapping[str, Any], world: Any, block: Mapping[str, Any],
     for record in block.get("exams", []):
         line = _exam_line(state, world, block, record, draws)
         rows.append((str(record.get("time") or ""), 20.0, line))
+    # A stretch the plan dropped because nobody is left in it (session 8b):
+    # one line in the block before it, or the first block if none is before.
+    for freed in _freed_for_block(plan, block):
+        rows.append((str(freed.get("time") or ""), 15.0, _freed_line(world, freed, plan)))
     # Python's sort is stable: a pupil's cards stay under the pupil's line.
     rows.sort(key=lambda row: row[0].zfill(5))
     if not rows:

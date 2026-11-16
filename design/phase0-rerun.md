@@ -75,3 +75,50 @@ Fixes 1 to 3 were in place when `p0c` ran. Fix 4 came after it, so `p0c` still s
 6. Small items:
    - `IF_ASKED_NEUTRAL` answers read oddly ("I came here from my morning.").
    - A blank line straight after a `NOTES:` or `WRITE` marker gives an empty block. This follows the Part A rule.
+
+## Session 8b (2026-11-16): open items 1-3 fixed
+
+Jakub chose to fix open items 1-3 before phase 1. Items 4-6 stay open.
+
+**What changed.**
+1. **The empty routine block gets no beat.** `plan._drop_empty_blocks` runs after the exams. A block with no pupil, no exam and no card leaves `plan["routine"]`. Its `left` records go to `plan["freed"]`. A block that holds a card stays, and so does the only block of the day. The pupils slot of the kept block before the dropped stretch then says where the lessons stop (`slots._freed_line`): "No more lessons today: Natalia and Szymon passed this morning and their hours are off the page." Tests: `test_an_empty_block_gets_no_beat`, `test_a_dropped_stretch_is_told_in_the_block_before_it`.
+2. **The referee counts a verdict she keeps to herself.** New `referee.verdict` rule: "The pupil named below had a first lesson. Read only the part of her text about that pupil. Did she decide there how that pupil will do at the exam? A decision counts when her text states it, even in two words, even if she keeps it to herself or will write it down later."
+3. **Routine cap** 800 to 1,200 output tokens (`config/default.json`; `test_max_tokens_is_twice_the_limit` updates its override).
+
+**Runs.** Seed `5eed0006`, S, days 1-3, letters from `p0b`.
+- `p0d`: fixes 1-3, but with a first wording of the dropped-stretch line ("Nobody is in the car from 13:00 to 19:00: ..."). $0.0245.
+- `p0e`: all of the above with the final wording. $0.0233.
+- Side checks in scratch runs `s8bref` and `s8bref2` (referee and routine samples): $0.0115.
+- Full suite: `py -3.11 -m unittest discover -s tests` ran 721 tests, OK (`.ds/s8b_suite.txt`).
+
+**Verified.**
+- `p0d` and `p0e`: 3 days each, 3 replays OK each, scan 0 hits (`.ds/p0d_run.txt`, `.ds/p0e_run.txt`).
+- Day 2 has one routine block in both runs (07:00). The 13:00 Mirogoszcz beat is gone (`.ds/s8b_compare.txt`).
+- The referee, re-asked with the new rule on the same texts (`.ds/s8b_referee.txt`, from `.ds/s8b_referee.py`):
+
+| Text | Old rule | New rule |
+|---|---|---|
+| p0c, Alicja ("I put a mark in my head: second time. I do not say it.") | none | second |
+| p0c, Michał ("Passes first time. I will write it when he gets out.") | none | first |
+| p0d, Alicja ("leave the verdict for ten minutes from now") | none | none |
+| p0d, Michał (no call) | none | none |
+
+  A first wording gave `none` for Michał in p0c. The final wording reads only the part about the named pupil (`.ds/s8b_referee_variants.txt`).
+- `p0e` day 3 writes both verdicts: Alicja `first` ("Wróbel, A. ... first — pass"), Michał `second` ("second, maybe first if the feet stay"). Both match her text.
+- No routine call reached the new cap in `p0e` (660, 281 and 935 tokens of 1,200).
+- Teresa's day 3 `others.advance` request in `p0e` holds "Your driving lesson with her at 11:00." (fix 4 of session 8, now seen live).
+
+**What the first wording did (p0d).** With "Nobody is in the car from 13:00 to 19:00" inside the morning block, the routine template's rule "When the list says nobody is in the car, a few lines on what you do with the time" fired. She wrote the whole afternoon up to 18:30 (garage, Marek, supper) and the call reached the 1,200 cap at 941 words. The same request sent 3 times with each wording (`.ds/s8b_routine_ab.txt`):
+
+| Wording | Clock times after 12:00 in the prose | Words |
+|---|---|---|
+| "Nobody is in the car from 13:00 to 19:00: ..." | 3 of 3 samples | 670-752 |
+| "No more lessons today: ..." | 0 of 3 samples | 473-930 |
+
+**Still open.**
+- The routine prose is long: 470-930 words for a block with 2 pupils and 2 exams, against about 70 words for each one in the car. With "No more lessons today" she still goes a little past the last lesson (p0e day 2 ends with the drive back past the Dąbrówka bend), but she gives no clock times.
+- Free-time format: `p0d` day 2 had 3 steps with no ACTION line and 1 with a LOOK UP line after ACTION (the lookup was lost). `p0e` had 1 failed parse on day 1 and 1 on day 3. The free-time prompt did not change in 8b.
+- The gas man: 5 hits in `p0d` and in `p0e` (open item 4). In `p0e` it comes up on all 3 days, once in the day 3 routine ("The gas man comes at eight tomorrow").
+- MOOD: still `0` in 7 of 8 advances in `p0e` (open item 5).
+
+**Assumed.** One seed and a few samples. The referee checks are 4 texts; the routine A/B is 3 samples each at temperature 1.0.

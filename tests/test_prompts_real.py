@@ -155,8 +155,9 @@ class RealPromptConfigTests(unittest.TestCase):
         purposes = self.config["purposes"]
         # Session 6 (live phase 0): the strip's limit is per piece (up to 5
         # pieces) and the routine's leaves out its WRITE blocks; both were
-        # cut mid-text at 2 x limit.
-        overrides = {"dream.strip": 400, "person.routine": 800}
+        # cut mid-text at 2 x limit.  Session 8b: p0c's day 3 routine reached
+        # 800 in Teresa's lesson, so the routine gets 1200.
+        overrides = {"dream.strip": 400, "person.routine": 1200}
         for purpose in CALLED_PURPOSES:
             limit = self.prompts["purposes"][purpose]["limit_words"]
             with self.subTest(purpose=purpose):

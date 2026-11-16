@@ -800,6 +800,32 @@ def _exams(plan: dict[str, Any], state: Mapping[str, Any], world: Any, day: int,
         block.setdefault("exams", []).append(record)
 
 
+def _drop_empty_blocks(plan: dict[str, Any]) -> None:
+    """A routine block left with no pupil, no exam and no card gets no beat.
+
+    Session 8b: given an empty stretch, her model told the morning again with
+    other facts (p0c, day 2, 13:00).  The block's ``left`` records move to
+    ``plan["freed"]``; the pupils slot of a kept block says the stretch is
+    empty and why (``slots.pupils``).  A block that holds a card stays, and
+    so does the only block of the day, so nothing is lost silently.
+    """
+    blocks = plan.get("routine") or []
+    empty = [block for block in blocks
+             if not block.get("pupils") and not block.get("exams")
+             and not block.get("cards")]
+    kept = [block for block in blocks if not any(block is item for item in empty)]
+    if not empty or not kept:
+        return
+    plan["routine"] = kept
+    for block in empty:
+        plan.setdefault("freed", []).append({
+            "time": block.get("time"),
+            "place": block.get("place", ""),
+            "left": [dict(item) for item in block.get("left") or []],
+            "cancellations": [dict(item) for item in block.get("cancellations") or []],
+        })
+
+
 def _pick_answer(before: str, age: Any, u: float) -> str:
     """The pupil's answer to "the hour before", by the keyed draw ``u``."""
     if before == "school_or_work":
@@ -989,6 +1015,7 @@ def plan_day(prev_state: Mapping[str, Any], day: int, world: Any,
         "letter": _letter_plan(prev_state, day),
         "constraints": sorted(constraints),
         "cancellations": [],
+        "freed": [],
         "arrivals": [],
         "exams": [],
         "wake_cards": [],
@@ -1017,6 +1044,7 @@ def plan_day(prev_state: Mapping[str, Any], day: int, world: Any,
             constraints.add(str(record["constraint"]))
     _apply_consequences(plan, prev_state, world, day, kind, [*active, *planned])
     _exams(plan, prev_state, world, day, draws, log, placed)
+    _drop_empty_blocks(plan)
     _before_and_quality(plan, prev_state, world, day, date, draws, log)
     _place_variations(plan, prev_state, world, day, kind, draws, log)
 

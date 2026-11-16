@@ -113,6 +113,43 @@ class SlotTests(unittest.TestCase):
                             5, plan=off)
         self.assertEqual(text, "No lessons today. The car stays where it is.")
 
+    def test_an_empty_block_gets_no_beat(self) -> None:
+        from sim.world import plan as plan_module
+
+        left = [{"pupil_id": "szymon", "time": "13:00", "why": "passed",
+                 "exam_time": "09:20"}]
+        plan = {"routine": [
+            {"time": "07:00", "pupils": [{"id": "oliwia", "time": "07:00"}], "cards": []},
+            {"time": "13:00", "place": "Mirogoszcz", "pupils": [], "cards": [],
+             "left": left},
+            {"time": "15:00", "pupils": [], "cards": ["r_card"]},
+        ]}
+        plan_module._drop_empty_blocks(plan)
+        self.assertEqual([block["time"] for block in plan["routine"]], ["07:00", "15:00"])
+        self.assertEqual(plan["freed"], [{"time": "13:00", "place": "Mirogoszcz",
+                                          "left": left, "cancellations": []}])
+        alone = {"routine": [{"time": "07:00", "pupils": [], "cards": [], "left": left}]}
+        plan_module._drop_empty_blocks(alone)
+        self.assertEqual(len(alone["routine"]), 1)
+        self.assertNotIn("freed", alone)
+
+    def test_a_dropped_stretch_is_told_in_the_block_before_it(self) -> None:
+        block = {"time": "07:00", "place": "Sulmierz",
+                 "pupils": [{"id": "oliwia", "time": "07:00"}]}
+        plan = {"date": "2026-11-12", "kind": "lesson_day", "routine": [block],
+                "freed": [{"time": "13:00", "place": "Mirogoszcz", "left": [
+                    {"pupil_id": "szymon", "time": "13:00", "why": "passed",
+                     "exam_time": "09:20"}], "cancellations": []}]}
+        text = slots.pupils(self.state, self.world, block, 2, plan=plan)
+        self.assertTrue(text.startswith("7:00 Oliwia"))
+        self.assertIn("No more lessons today: Szymon passed this morning and his "
+                      "hours are off the page.", text)
+        self.assertNotIn("Nobody is in the car", text)
+        later = {"time": "15:00", "pupils": [{"id": "oliwia", "time": "15:00"}]}
+        plan = dict(plan, routine=[later], freed=[dict(plan["freed"][0], time="07:00")])
+        text = slots.pupils(self.state, self.world, later, 2, plan=plan)
+        self.assertTrue(text.startswith("No lesson from 7:00 to 15:00: Szymon passed"))
+
     def test_earlier_today_three_forms(self) -> None:
         outputs = [
             {"time": "07:00", "beat": "routine",
