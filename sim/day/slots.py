@@ -399,7 +399,7 @@ def places(world: Any, names: Iterable[str] | None = None,
 
 def pupils(state: Mapping[str, Any], world: Any, block: Mapping[str, Any],
            day: int) -> str:
-    items: list[tuple[float, str]] = []
+    rows: list[tuple[str, float, str]] = []
     for index, entry in enumerate(block.get("pupils", [])):
         pupil_id = entry["id"]
         data = world.pupils_by_id.get(pupil_id)
@@ -411,9 +411,11 @@ def pupils(state: Mapping[str, Any], world: Any, block: Mapping[str, Any],
             parts.append("(first lesson).")
         else:
             parts.append(f"(hour {pupil_state['hours']}).")
-        cues = [cue for cue in (entry.get("cues") or data.get("cues", [])) if cue]
+        cues = [str(cue).strip().rstrip(".") for cue in
+                (entry.get("cues") or data.get("cues", [])) if cue]
         if cues:
-            parts.append(" ".join(cues))
+            text = "; ".join(cues)
+            parts.append(text[:1].upper() + text[1:] + ".")
         if entry.get("if_asked"):
             parts.append(f"If you ask about the hour before: {entry['if_asked']}")
         verdict = next(
@@ -425,7 +427,20 @@ def pupils(state: Mapping[str, Any], world: Any, block: Mapping[str, Any],
             parts.append(f"Your line: {verdict}.")
         line = " ".join(parts)
         if words(line) <= BUDGET["pupils"]:
-            items.append((10.0 - index, line))
+            rows.append((str(entry.get("time") or ""), 10.0 - index, line))
+    # An exam in this stretch (contracts 7.2 day 2, 7.4): the pupil drives
+    # the WORD's car with the examiner; the result is a world draw and
+    # reaches her by phone.  Session 6 wording; prompts.md B owns it.
+    for record in block.get("exams", []):
+        data = world.pupils_by_id.get(record.get("pupil_id"))
+        name = data["name"] if data else str(record.get("pupil_id"))
+        result = "passed" if record.get("result") == "pass" else "failed"
+        line = (f"{record.get('time') or ''} {name}: the practical exam at "
+                f"the WORD in Mirogoszcz, in the centre's car. The phone "
+                f"call afterwards: {result}.").strip()
+        rows.append((str(record.get("time") or ""), 20.0, line))
+    rows.sort(key=lambda row: row[0].zfill(5))
+    items = [(score, line) for _, score, line in rows]
     return fit_items(items, BUDGET["pupils"] * max(1, len(items)))
 
 

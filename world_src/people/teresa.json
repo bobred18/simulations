@@ -30,7 +30,8 @@
   "availability": {
     "exam": "2026-11-26 10:20, Mirogoszcz",
     "in_car": "Tuesday and Friday 11:00-13:00, inside the routine block",
-    "pattern": "weekly"
+    "pattern": "weekly",
+    "social": "none"
   },
   "dials": {
     "assertiveness": 35,

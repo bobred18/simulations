@@ -283,15 +283,27 @@ def rate_measures(counts: Mapping[str, Any]) -> dict[str, float]:
     return measures
 
 
+RATE_FLOOR = 1.0
+
+
 def drift(measured: Mapping[str, float], baseline: Mapping[str, float],
           eps: float) -> dict[str, float]:
-    """``|x - b| / max(b, eps)`` for every measure both sides hold."""
+    """``|x - b| / max(b, eps)`` for every measure both sides hold.
+
+    A rate per 1,000 words divides by at least ``RATE_FLOOR`` (one per
+    1,000 words): seed §6 has no hedge, question or exclamation, and with
+    ``eps`` alone one hedge in three journals gave a drift of 8.6e8 and a
+    meaningless canary mean (session 6, run p0b).
+    """
     result: dict[str, float] = {}
     for name, value in measured.items():
         if name not in baseline:
             continue
         base = float(baseline[name])
-        result[name] = abs(float(value) - base) / max(abs(base), float(eps))
+        floor = float(eps)
+        if "per_1000" in name:
+            floor = max(floor, RATE_FLOOR)
+        result[name] = abs(float(value) - base) / max(abs(base), floor)
     return result
 
 

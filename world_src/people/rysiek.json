@@ -17,6 +17,7 @@
   "availability": {
     "in_person": "over the fence, any day 8:00-19:00 when she is at home and it is not raining hard; at his garage door on Saturday and Sunday mornings",
     "pattern": "weekly",
+    "social": "every_day",
     "wall": "his radio through the garage wall in the evenings; it is not a social beat"
   },
   "dials": {

@@ -153,11 +153,16 @@ class RealPromptConfigTests(unittest.TestCase):
 
     def test_max_tokens_is_twice_the_limit(self) -> None:
         purposes = self.config["purposes"]
+        # Session 6 (live phase 0): the strip's limit is per piece (up to 5
+        # pieces) and the routine's leaves out its WRITE blocks; both were
+        # cut mid-text at 2 x limit.
+        overrides = {"dream.strip": 400, "person.routine": 800}
         for purpose in CALLED_PURPOSES:
             limit = self.prompts["purposes"][purpose]["limit_words"]
             with self.subTest(purpose=purpose):
                 self.assertEqual(
-                    purposes[purpose]["params"]["max_tokens"], 2 * limit)
+                    purposes[purpose]["params"]["max_tokens"],
+                    overrides.get(purpose, 2 * limit))
 
     def test_temperature_and_thinking_match_decisions_5(self) -> None:
         purposes = self.config["purposes"]
@@ -176,7 +181,7 @@ class RealPromptConfigTests(unittest.TestCase):
             "referee.verdict": (0.0, "disabled"),
             "fragmenter": (0.0, "disabled"),
             "dream.strip": (0.0, "disabled"),
-            "dream.recombine": (1.5, "disabled"),
+            "dream.recombine": (1.0, "disabled"),  # 1.5 until session 6
             "others.advance": (0.7, "disabled"),
         }
         for purpose, (temperature, thinking) in expectations.items():

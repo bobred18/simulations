@@ -439,7 +439,7 @@
     },
     "person.routine": {
       "model": "deepseek-flash",
-      "params": {"temperature": 1.0, "max_tokens": 500, "thinking": {"type": "disabled"}}
+      "params": {"temperature": 1.0, "max_tokens": 800, "thinking": {"type": "disabled"}}
     },
     "person.event": {
       "model": "deepseek-flash",
@@ -503,11 +503,11 @@
     },
     "dream.strip": {
       "model": "deepseek-flash",
-      "params": {"temperature": 0, "max_tokens": 80, "thinking": {"type": "disabled"}}
+      "params": {"temperature": 0, "max_tokens": 400, "thinking": {"type": "disabled"}}
     },
     "dream.recombine": {
       "model": "deepseek-flash",
-      "params": {"temperature": 1.5, "max_tokens": 300, "thinking": {"type": "disabled"}}
+      "params": {"temperature": 1.0, "max_tokens": 300, "thinking": {"type": "disabled"}}
     },
     "others.advance": {
       "model": "deepseek-flash",

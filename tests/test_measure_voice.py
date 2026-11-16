@@ -136,6 +136,15 @@ class SeedSectionSixTests(unittest.TestCase):
                                (1.0 + 0.0 + 1e9) / 3, places=3)
 
 
+class RateFloorTests(unittest.TestCase):
+    def test_a_rate_with_a_zero_baseline_is_floored_at_one_per_1000(self) -> None:
+        measured = {"hedges_per_1000": 0.862, "share": 1.0}
+        baseline = {"hedges_per_1000": 0.0, "share": 0.0}
+        got = voice.drift(measured, baseline, eps=1e-09)
+        self.assertAlmostEqual(got["hedges_per_1000"], 0.862, places=12)
+        self.assertAlmostEqual(got["share"], 1e9, places=3)
+
+
 class CounterWithNoPortTests(unittest.TestCase):
     def test_count_text_needs_no_port_and_handles_an_empty_text(self) -> None:
         counts = voice.count_text("")

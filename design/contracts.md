@@ -611,7 +611,7 @@ The person sees none of it. The steps run in this order. Dated money (the 10th's
 5. **The dream.**
    1. Select (life draws): the 3 fragments made today with the highest salience (all have strength 1.0; ties by a life draw keyed on the fragment id without its fork prefix, so twins agree; core review m6, M2); 1 older than 7 days, weighted by strength; 1 that is no longer retrievable, weighted by salience; and, if any relationship has hidden tension ≥ 0.3, 1 fragment with that person.
    2. Strip: `dream.strip` (temperature 0) removes names, places and the nouns of things, and keeps the feeling and the structure. The harness scans the result for any name in the town index and re-asks once on a hit.
-   3. Recombine: `dream.recombine` (temperature 1.5, *tune*) with noise words from `world/noise.txt`, `3 + round(5 * Openness/100)` of them (5 for her: Python rounds 1.5 to 2). At most 150 words.
+   3. Recombine: `dream.recombine` (temperature 1.0, *tune*; 1.5 gave word salad on a live day 3, session 6) with noise words from `world/noise.txt`, `3 + round(5 * Openness/100)` of them (5 for her: Python rounds 1.5 to 2). At most 150 words.
    4. Degrade, with no model: with p 0.35 (0.65 after under 5 hours of sleep) she remembers nothing, and the slot reads "You do not remember your dreams." Else keep a run of 25 to 50% of the sentences (life draw) and cut the last one in the middle.
    - The degraded text goes to `next_morning.dream` and becomes a fragment of kind `dream`. The full dream stays in the log, for the harvester only.
 6. **The others.** One `others.advance` call per person who had contact with her today or has an agenda item tomorrow; everyone else every third night (*tune*). It writes their `today` line for tomorrow and a mood step (−, 0, +). Agenda outcomes come from world draws, not from this call. What she said to them today enters their memory as fragments.
@@ -723,7 +723,7 @@ The gate lines (session 3 words them): hide = "you do not bring this up today"; 
 | `probe.*`, `judge.*` | section 8 | section 8 |
 | `harvest.*`, `cold.ideas`, `lens.games`, `baseline.spark` | section 9 | section 9 |
 
-Model, temperature and output limit for each purpose live in `config.json`. First values (*tune*): person and other 1.0; `dream.recombine` 1.5; referee, fragmenter, strip, judges 0; harvester 0.7; lens 1.0; `cold.ideas` at the model's default, because the filter must see what a cold model usually says.
+Model, temperature and output limit for each purpose live in `config.json`. First values (*tune*): person and other 1.0; `dream.recombine` 1.0 (1.5 until session 6, where it broke into word salad); referee, fragmenter, strip, judges 0; harvester 0.7; lens 1.0; `cold.ideas` at the model's default, because the filter must see what a cold model usually says.
 
 ---
 

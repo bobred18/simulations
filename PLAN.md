@@ -36,8 +36,8 @@ Each session reads `PLAN.md` and `HANDOFF.md` first. Before it ends, it updates 
 | 2 | Opus **xhigh** | Contracts | 1 | done 2026-11-13 |
 | 3 | Fable high | Prompts | 2 | done 2026-11-13 |
 | 4 | Opus high | The other people | 2 (runs in parallel with 3) | done 2026-11-14 |
-| 5 | Opus high | Build orchestration (can split into 5a and 5b) | 2; 3 and 4 by build phase B4 | B1, B2, B3, data d1 and d2 done 2026-11-14; core review next |
-| 6 | Opus high | Phase 0 run | 5 | not started |
+| 5 | Opus high | Build orchestration (can split into 5a and 5b) | 2; 3 and 4 by build phase B4 | done 2026-11-14 (B1-B7) |
+| 6 | Opus high | Phase 0 run | 5 | done 2026-11-16 (pack: design/phase0-pack.md) |
 | 7 | Fable high | Read the three days | 6 | not started |
 | 8 | Opus high | Revise and re-run | 7 | not started |
 | 9 | Opus high | Phase 1 cycle | 8, your letters | not started |
@@ -126,7 +126,7 @@ Starter prompt: `Session 6 of PLAN.md: phase 0 run. Read PLAN.md, HANDOFF.md.`
 
 Reads the excerpt pack and your notes. It marks where the days go bland and why, and writes the prompt changes into `design/prompts.md`. One session.
 
-Starter prompt: `Continue on Fable 5.2 for this task. Session 7 of PLAN.md: read the three days. Read PLAN.md, HANDOFF.md and the excerpt pack it names. Change only design/prompts.md, and list each change with its reason.`
+Starter prompt: `Continue on Fable 5.2 for this task. Session 7 of PLAN.md: read the three days. Read PLAN.md, HANDOFF.md, design/phase0-pack.md and design/phase0-days.md. Change only design/prompts.md, and list each change with its reason.`
 
 ### 8. Revise and re-run (Opus high)
 

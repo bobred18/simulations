@@ -29,7 +29,8 @@
   "availability": {
     "in_person": "lesson days 7:00-17:00 at the office, between her blocks; Monday and Wednesday he lectures 17:00-19:00",
     "pattern": "weekly",
-    "phone": "rarely; Elżbieta answers the school's phone in the evenings"
+    "phone": "rarely; Elżbieta answers the school's phone in the evenings",
+    "social": "lesson_days"
   },
   "dials": {
     "assertiveness": 25,

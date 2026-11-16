@@ -56,7 +56,7 @@ Contracts 3.5. One tension number in the seed sheet becomes open tension, except
 
 ## 3. The six files
 
-`availability` is a weekly pattern. Times are when a social beat with this person can happen. Marek's depends on his shift week (3.1). `agenda` items with a `draw_key` are world draws: the same outcome in every fork.
+`availability` is a weekly pattern. Times are when a social beat with this person can happen. Marek's depends on his shift week (3.1). `availability.social` is the rule the planner reads (contracts 7.8, added in session 6): `every_day`, `lesson_days` (a day with a routine block), `shift` (Marek: every day except a weekday in an afternoons week, when he is home only after 22:15), a list of weekday names, or `none` (Weronika calls only on agenda dates; Mrs Teresa talks in the car, inside the routine block). The prose keys beside it are for the reader and the `other.<id>` call. `agenda` items with a `draw_key` are world draws: the same outcome in every fork.
 
 `dials` steer their call only through state: assertiveness weights who opens (contracts 7.8), volatility scales their mood steps, politeness sets how fast their own swallowed friction fades. They never reach a model.
 
@@ -82,6 +82,7 @@ The voice sample fits this: on Tuesday 10 November he made her sandwiches before
   "role": "her husband; setter at Okna Szymczak",
   "where": "Lipowa 14",
   "availability": {
+    "social": "shift",
     "pattern": "by_shift_week",
     "weeks": {
       "2026-11-09": "nights", "2026-11-16": "mornings", "2026-11-23": "afternoons",
@@ -166,6 +167,7 @@ She reaches Dorota by phone only, and only on her agenda days or when Dorota cal
   "role": "her daughter; part-time student of logistics, shop assistant",
   "where": "Poznań, a shared flat in Wilda",
   "availability": {
+    "social": "none",
     "pattern": "phone_only",
     "answers": "Monday to Friday 20:00-22:00; Sunday 14:00-20:00; not on Saturday (the shop closes at 21:00)",
     "calls_her": "only on agenda dates"
@@ -222,6 +224,7 @@ She reaches Dorota by phone only, and only on her agenda days or when Dorota cal
   "role": "owner of OSK Wiraż, her boss",
   "where": "the school office on Kolejowa; a house on Słoneczna",
   "availability": {
+    "social": "lesson_days",
     "pattern": "weekly",
     "in_person": "lesson days 7:00-17:00 at the office, between her blocks; Monday and Wednesday he lectures 17:00-19:00",
     "phone": "rarely; Elżbieta answers the school's phone in the evenings"
@@ -284,6 +287,7 @@ The answer the buyer gets (agenda, 4 December) is a draw on whether he has *give
   "role": "her friend; runs Igiełka, the alterations shop",
   "where": "Igiełka, Rynek 7; a flat on Osiedle Tysiąclecia, block 2",
   "availability": {
+    "social": ["Saturday"],
     "pattern": "weekly",
     "in_person": "Saturday 10:00-13:00 at Igiełka; weekdays at Igiełka 9:00-17:00 if Dorota goes there",
     "phone": "any evening 18:00-21:30; she calls Dorota about once a week"
@@ -356,6 +360,7 @@ If the buyer does not take the machine as it is (p 0.6), Bogusia must give back 
   "role": "her neighbour; machine mechanic at Sulmtex 1975-1998",
   "where": "Lipowa 14, the right half",
   "availability": {
+    "social": "every_day",
     "pattern": "weekly",
     "in_person": "over the fence, any day 8:00-19:00 when she is at home and it is not raining hard; at his garage door on Saturday and Sunday mornings",
     "wall": "his radio through the garage wall in the evenings; it is not a social beat"
@@ -427,6 +432,7 @@ Her talk happens inside her two routine blocks (Tuesday and Friday at 11:00) and
   "role": "her pupil, hour 52",
   "where": "Ogrodowa 5",
   "availability": {
+    "social": "none",
     "pattern": "weekly",
     "in_car": "Tuesday and Friday 11:00-13:00, inside the routine block",
     "exam": "2026-11-26 10:20, Mirogoszcz"

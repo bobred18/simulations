@@ -23,7 +23,8 @@
   "availability": {
     "answers": "Monday to Friday 20:00-22:00; Sunday 14:00-20:00; not on Saturday (the shop closes at 21:00)",
     "calls_her": "only on agenda dates",
-    "pattern": "phone_only"
+    "pattern": "phone_only",
+    "social": "none"
   },
   "dials": {
     "assertiveness": 65,

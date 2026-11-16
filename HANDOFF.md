@@ -1,5 +1,22 @@
 # Handoff
 
+## After session 6 (phase 0 run), 2026-11-16, Opus 5.5 high
+
+**Done.** One person, three days, live Flash. Run p0a found 8 harness defects; Opus fixed them and re-ran the same seed as p0b. The excerpt pack for session 7 is `design/phase0-pack.md` (findings, canaries, cost) with the full text in `design/phase0-days.md`.
+
+**Fixes (all small, by Opus):** social availability (`availability.social` in people.md 3 and world_src/people, read by `sim/world/select.py`; before, no social beat could ever happen); the exam line in the `pupils` slot (`sim/day/slots.py`; before, exam results never reached her); cue punctuation; config `dream.strip` max_tokens 80 -> 400, `person.routine` 500 -> 800, `dream.recombine` temperature 1.5 -> 1.0 (word salad at 1.5; contracts 5.3 and 11, decisions-5 C edited); voice drift floor 1.0 for per-1000 rates (`sim/measure/voice.py`); verdicts answered `none` no longer count (`sim/measure/sources.py`). Tests: `tests/test_social_exam_s6.py`, a rate-floor test in `tests/test_measure_voice.py`.
+
+**Verified.** p0b: `run-day` S 1-3 exit 0; `replay-day` 1-3 OK; `scan` 0 hits; 0 failed parses, 0 fallbacks (`.ds/p0b_run.txt`). Cost $0.026 for 69 calls, about 35 s a day; a cycle's days project to about $1.20 (VISION estimated $3-8 a cycle). Canaries via `.ds/p0_canaries.py runs/p0b`. Suite: full run 702 tests (35 min), 4 failures, all tests that encoded the old values (the cue capital, two max_tokens, the recombine temperature); fixed, and `test_i14`, `test_prompts_real`, `test_measure_voice`, `test_measure_canaries`, `test_social_exam_s6` rerun OK. The full suite was not rerun after those fixes.
+
+**Assumed, not checked.** Probes, ideas and the cycle runner have not run live. The exam line's wording is Opus's placeholder. Marek's `shift` rule (away only on weekdays of an afternoons week) is Opus's reading of contracts 7.8.
+
+**Open.**
+- Jakub reads the three days and adds notes at the end of `design/phase0-pack.md` (PLAN: what only you do).
+- World data (pack section 6): event cards are not checked against place hours or the person's availability (library at 16:40 on a Thursday).
+- Pack section 4 items 3 and 4 (her prose decides project outcomes; Marek's shift is in no slot) may need harness slots as well as prompt wording; session 8 decides.
+
+**Next: session 7 (Fable high).** Starter prompt in PLAN.md; it reads `design/phase0-pack.md` and `design/phase0-days.md`.
+
 ## After session 5 (build orchestration), 2026-11-14, Opus 5.5 high
 
 **B1 to B7 are built, reviewed and committed.** The build log (`design/build-log.md`) has a row per phase with time, tokens, findings and briefs sent twice. A fake cycle runs end to end: `cycle --split 2 --end 4 --fake` pauses for the letter, resumes after `add-letter`, runs S, A-E and E2, measures, ideas and the report; a rerun makes no call (`.ds/b7b_run.txt`).

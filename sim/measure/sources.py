@@ -268,7 +268,9 @@ def canary_observations(run_root: str | Path, fork: str, week: int,
     verdicts = sum(
         1 for entry in entries
         if entry.get("kind") == "referee"
-        and (entry.get("payload") or {}).get("purpose") == "referee.verdict")
+        and (entry.get("payload") or {}).get("purpose") == "referee.verdict"
+        # "none" is the referee's answer when her text holds no verdict.
+        and (entry.get("payload") or {}).get("chosen") not in (None, "none"))
     week_plans = plans(run_root, fork, start, min(end, last))
     new_pupils = sum(len(plan.get("arrivals") or [])
                      for plan in week_plans.values())

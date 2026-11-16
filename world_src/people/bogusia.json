@@ -35,7 +35,10 @@
   "availability": {
     "in_person": "Saturday 10:00-13:00 at Igiełka; weekdays at Igiełka 9:00-17:00 if Dorota goes there",
     "pattern": "weekly",
-    "phone": "any evening 18:00-21:30; she calls Dorota about once a week"
+    "phone": "any evening 18:00-21:30; she calls Dorota about once a week",
+    "social": [
+      "Saturday"
+    ]
   },
   "dials": {
     "assertiveness": 70,

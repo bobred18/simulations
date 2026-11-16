@@ -850,7 +850,9 @@ def _event_and_social(plan: dict[str, Any], state: Mapping[str, Any], world: Any
 
     if plan.get("social_taken"):
         return
-    social = select.select_social(world, state, day, draws, log)
+    social = select.select_social(world, state, day, draws, log,
+                                  lesson_day=any(block.get("pupils")
+                                                 for block in plan.get("routine", [])))
     if not social:
         return
     card_id = select.select_social_card(world, state, day, social["who"], draws, log)

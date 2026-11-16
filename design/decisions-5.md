@@ -42,7 +42,7 @@ First values, all *tune* in session 7. Every purpose runs on `deepseek-flash` (C
 |---|---|---|---|
 | `person.*`, `other.<id>` | off | 1.0 | Her text is the life. Hidden reasoning would cost tokens on every call and plan her day in an analyst's voice before she writes it. |
 | `referee.*`, `fragmenter`, `dream.strip`, `librarian.query`, `librarian.local`, `world.fact` | off | 0 | Closed mappings and copying; the parse and the default option catch errors. |
-| `dream.recombine` | off | 1.5 | Contracts 5. |
+| `dream.recombine` | off | 1.0 | Contracts 5. Was 1.5; the live phase 0 run (session 6) broke into word salad at 1.5. |
 | `world.render`, `others.advance`, `skill.ladder` | off | 0.7 | Plain description. |
 | `judge.*` | on | (ignored with thinking) | Few calls, and a wrong verdict corrupts a measure. Check in session 7 that thinking mode returns the parse format. |
 | `harvest.*` | off | 0.7 | Contracts 6.4. |

@@ -170,7 +170,7 @@ class FeelingScanTests(unittest.TestCase):
         text = slots.pupils(
             self.state, world,
             {"pupils": [{"id": "oliwia", "time": "07:00"}]}, 2)
-        self.assertIn("brakes late today", text)
+        self.assertIn("Brakes late today.", text)
         self.assertClean("cue", text)
 
 

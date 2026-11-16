@@ -181,10 +181,48 @@ def select_social_card(world: Any, state: Mapping[str, Any], day: int,
     return draws.choose(weights, u)
 
 
-def _available(person: Mapping[str, Any], day: int, world: Any) -> bool:
+def _week_shift(availability: Mapping[str, Any], date: str) -> str | None:
+    """The shift of the week holding ``date`` (weeks are keyed by Monday)."""
+    weeks = availability.get("weeks")
+    if not isinstance(weeks, Mapping):
+        return None
+    shift = None
+    for monday in sorted(weeks):
+        if monday <= date:
+            shift = weeks[monday]
+    return shift
+
+
+def _social_rule(rule: Any, availability: Mapping[str, Any], day: int,
+                 world: Any, lesson_day: bool | None) -> bool:
+    """people.md 3: the planner's reading of ``availability.social``."""
+    weekday = world.weekday(day)
+    if isinstance(rule, list):
+        names = {str(item).lower() for item in rule}
+        return weekday.lower() in names or weekday[:3].lower() in names
+    if rule == "every_day":
+        return True
+    if rule == "none":
+        return False
+    if rule == "lesson_days":
+        if lesson_day is not None:
+            return lesson_day
+        return weekday not in ("Saturday", "Sunday")
+    if rule == "shift":
+        if weekday in ("Saturday", "Sunday"):
+            return True
+        return _week_shift(availability, world.date(day)) != "afternoons"
+    return False
+
+
+def _available(person: Mapping[str, Any], day: int, world: Any,
+               lesson_day: bool | None = None) -> bool:
     availability = person.get("availability") or {}
     weekday = world.weekday(day)
     short = weekday[:3]
+    if isinstance(availability, dict) and "social" in availability:
+        return _social_rule(availability["social"], availability, day, world,
+                            lesson_day)
     if isinstance(availability, dict):
         if not availability:
             return False
@@ -217,7 +255,8 @@ def _dial(person: Mapping[str, Any], name: str, default: float) -> float:
 
 
 def select_social(world: Any, state: Mapping[str, Any], day: int,
-                  draws: Any, log: Any = None) -> dict[str, Any] | None:
+                  draws: Any, log: Any = None,
+                  lesson_day: bool | None = None) -> dict[str, Any] | None:
     if not world.people:
         return None
     enthusiasm = float(state["person"]["dials"].get("enthusiasm", 28))
@@ -226,8 +265,8 @@ def select_social(world: Any, state: Mapping[str, Any], day: int,
     if u >= p:
         return None
     available = [
-        person_id for person_id, person in world.people.items()
-        if _available(person, day, world)
+        person_id for person_id in sorted(world.people)
+        if _available(world.people[person_id], day, world, lesson_day)
     ]
     if not available:
         return None
