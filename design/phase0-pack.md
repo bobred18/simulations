@@ -73,3 +73,10 @@ Ordered by how much it would cost a three-week fork. Each item names the beat an
 ## For Jakub
 
 PLAN says you read the three days too. Add your notes under this line, or tell the next session in chat. Session 7 (Fable) reads this file, `design/phase0-days.md` and your notes.
+
+**Jakub's notes (2026-11-16, in chat, after reading the five fragments Opus picked):**
+1. Social scenes (Marek day 2, Zbigniew day 3): OK for now.
+2. Her prose naming what is wrong with the overlock (section 4 item 3): OK for now. Do not forbid it in the prompts yet.
+3. The model inventing minor people and logistics (section 4 item 4): fine. Keep it; do not hold her strictly to the plan's people.
+4. Free time on the overlock in 12 of 14 steps: a bit too obsessive, but keep it for now.
+5. Dreams: they seem odd but maybe not odd enough for a dream; dreams are among the strangest parts of the mind. "The worm is long as a bus" is the right kind of image. He would try it out first before changing it much.
