@@ -1033,7 +1033,7 @@ For each spark, the cold model gets the raw stimuli behind it (the card texts an
 
 - **Two judge runs (B7a):** `judge.near` runs twice, the second time with the 30 pitches in reverse order and their numbers kept. Per pitch the higher P and the higher S win; near = any P2, or P >= 1 with S2 (8.4). The lowest `d_lex` between the restatement and a pitch is logged beside the verdict, for audit only.
 - **No stimuli:** a spark with no stimuli has nothing to give the cold model. It skips the filter and survives, marked `filter: "no_stimuli"`.
-- **Calibration:** `calibration/near_pairs.json` holds 30 items (10 paraphrase, 10 near, 10 far), each a spark and 8 pitches with one partner. Paraphrase = the premise moved to another setting; near = the same structure on another subject; far = shared surface words only. `calibrate-near` runs both orders and writes `ideas/near_calibration.json`; it passes at agreement >= 0.8 and flips <= 0.1. Opus checked all 30 at the B7a review and rewrote 9 partners; Jakub checks 10 before the live run.
+- **Calibration:** `calibration/near_pairs.json` holds 30 items (10 paraphrase, 10 near, 10 far), each a spark and 8 pitches with one partner. Paraphrase = the premise moved to another setting; near = the same structure on another subject; far = shared surface words only. `calibrate-near` runs both orders and writes `ideas/near_calibration.json`; it passes at agreement >= 0.8 and flips <= 0.1. Opus checked all 30 at the B7a review and rewrote 9 partners; Jakub checked 10 on 2026-11-16 and accepted the near rule (same structure on another subject = near). Whether `near` should survive instead is a later call for Fable on the 3-day test output.
 
 ### 9.3 The lens
 
