@@ -38,7 +38,7 @@
 4. The gas man in the voice slot.
 5. MOOD (watch only).
 
-**Next.** Jakub decides whether phase 0 is done. Then he writes letter 1 (`letters/day-06.md`: English, as Kuba, plain text, 1,000 words or fewer, no request for ideas; people.md §5), and session 9 runs the phase 1 cycle.
+**Next.** Letter 1 is written and committed (`letters/day-06.md`, Jakub's text, 193 words; session 9 passes `--letters-dir letters`). Jakub decides whether phase 0 is done; Opus recommends fixing open items 1-3 before session 9 (see the end of the session 8 conversation).
 
 ## After session 7 (read the three days), 2026-11-16, Fable 5.2 high
 
