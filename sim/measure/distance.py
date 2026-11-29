@@ -22,6 +22,7 @@ measure can be added later beside ``lex`` and ``hab``.
 
 from __future__ import annotations
 
+import functools
 import math
 import re
 from typing import Any, Iterable, Mapping, Sequence
@@ -55,21 +56,43 @@ def _index_entries(index: Mapping[str, Any] | None) -> list[tuple[str, str]]:
     return entries
 
 
-def mask_names(text: str, index: Mapping[str, Any] | None) -> str:
-    """Replace town person and place names with ``person`` / ``place``."""
+def _entries_key(index: Mapping[str, Any] | None) -> tuple[tuple[str, str], ...]:
+    """The masking entries as a hashable key (the cache keys below use it)."""
+    return tuple(_index_entries(index))
+
+
+@functools.lru_cache(maxsize=64)
+def _patterns(entries: tuple[tuple[str, str], ...]
+              ) -> tuple[tuple[re.Pattern[str], str], ...]:
+    return tuple(
+        (re.compile(r"(?<!\w)" + re.escape(name) + r"(?!\w)"), mask)
+        for name, mask in entries
+    )
+
+
+def _mask(text: str, entries: tuple[tuple[str, str], ...]) -> str:
     masked = str(text).lower()
-    for name, mask in _index_entries(index):
-        pattern = re.compile(r"(?<!\w)" + re.escape(name) + r"(?!\w)")
+    for pattern, mask in _patterns(entries):
         masked = pattern.sub(f" {mask} ", masked)
     return masked
 
 
-def terms(text: str, index: Mapping[str, Any] | None = None) -> list[str]:
-    """Content-word unigrams followed by adjacent content-word bigrams."""
-    words = content_words(mask_names(text, index))
+def mask_names(text: str, index: Mapping[str, Any] | None) -> str:
+    """Replace town person and place names with ``person`` / ``place``."""
+    return _mask(text, _entries_key(index))
+
+
+@functools.lru_cache(maxsize=8192)
+def _terms(text: str, entries: tuple[tuple[str, str], ...]) -> tuple[str, ...]:
+    words = content_words(_mask(text, entries))
     unigrams = list(words)
     bigrams = [f"{words[i]} {words[i + 1]}" for i in range(len(words) - 1)]
-    return unigrams + bigrams
+    return tuple(unigrams + bigrams)
+
+
+def terms(text: str, index: Mapping[str, Any] | None = None) -> list[str]:
+    """Content-word unigrams followed by adjacent content-word bigrams."""
+    return list(_terms(str(text), _entries_key(index)))
 
 
 def _counts(terms_list: Iterable[str]) -> dict[str, int]:
@@ -79,16 +102,29 @@ def _counts(terms_list: Iterable[str]) -> dict[str, int]:
     return counts
 
 
-def tfidf(text: str, corpus: Sequence[str],
-          index: Mapping[str, Any] | None = None) -> dict[str, float]:
-    """The TF-IDF vector of one text against a corpus."""
-    documents = [_counts(terms(item, index)) for item in corpus]
-    total = len(documents)
+@functools.lru_cache(maxsize=64)
+def _document_frequency(corpus: tuple[str, ...],
+                        entries: tuple[tuple[str, str], ...]
+                        ) -> tuple[int, dict[str, int]]:
+    """``(N, df)`` for a corpus; cached because every pair shares the corpus.
+
+    Callers only read the returned dict.  Before session 9 this was rebuilt
+    for every text, which made the cycle-1 divergence step run for hours.
+    """
+    documents = [_counts(_terms(str(item), entries)) for item in corpus]
     df: dict[str, int] = {}
     for document in documents:
         for term in document:
             df[term] = df.get(term, 0) + 1
-    counts = _counts(terms(text, index))
+    return len(documents), df
+
+
+def tfidf(text: str, corpus: Sequence[str],
+          index: Mapping[str, Any] | None = None) -> dict[str, float]:
+    """The TF-IDF vector of one text against a corpus."""
+    entries = _entries_key(index)
+    total, df = _document_frequency(tuple(str(item) for item in corpus), entries)
+    counts = _counts(_terms(str(text), entries))
     vector: dict[str, float] = {}
     for term, count in counts.items():
         idf = math.log((total + 1.0) / (df.get(term, 0) + 1.0)) + _IDF_SMOOTHING

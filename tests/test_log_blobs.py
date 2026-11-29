@@ -68,7 +68,8 @@ class LogTests(unittest.TestCase):
         writer = log.LogWriter(self.path)
         invalid = [
             ("model_call", {"call_id": "S/01/wake/0/0"}),
-            ("draw", {"scope": "world", "key": "k", "u": 1.0, "used_for": "x"}),
+            ("draw", {"scope": "world", "key": "k", "u": 1.5, "used_for": "x"}),
+            ("draw", {"scope": "world", "key": "k", "u": -0.1, "used_for": "x"}),
             ("state_op", {"op": "set", "path": "x", "before": 1, "after": 2}),
             ("fetch", {"cache_key": "k", "hit": False}),
             ("fact", {"entity": "e"}),
@@ -89,6 +90,16 @@ class LogTests(unittest.TestCase):
                      {"entity": "e", "attribute": "a", "fact_id": "f",
                       "created": "2026-11-11"})
         self.assertEqual(len(log.read_log(self.path)), 3)
+
+    def test_draw_near_one_reads_back(self) -> None:
+        # Run c1, E2 day 14: a draw of 0.9999978 was written as 1.0 (4
+        # decimals) and the reader refused the log.
+        writer = log.LogWriter(self.path)
+        writer.write(1, "free", 4, "draw",
+                     {"scope": "life:", "key": "k", "u": 0.9999978,
+                      "used_for": "recall tie"})
+        entries = log.read_log(self.path)
+        self.assertEqual(entries[0]["payload"]["u"], 1.0)
 
     def test_read_missing_log_is_empty(self) -> None:
         self.assertEqual(log.read_log(self.path), [])

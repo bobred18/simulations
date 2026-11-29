@@ -105,8 +105,10 @@ def validate_payload(kind: str, payload: Any) -> list[str]:
         if "used_for" in payload and not isinstance(payload["used_for"], str):
             errors.append("payload.used_for: expected string")
         if "u" in payload:
-            if not _is_number(payload["u"]) or not (0.0 <= payload["u"] < 1.0):
-                errors.append("payload.u: expected number in [0, 1)")
+            # Draws are in [0, 1), but the log rounds floats to 4 decimals
+            # (canon), so a draw in [0.99995, 1) reads back as 1.0.
+            if not _is_number(payload["u"]) or not (0.0 <= payload["u"] <= 1.0):
+                errors.append("payload.u: expected number in [0, 1]")
         if "forced" in payload and not isinstance(payload["forced"], str):
             errors.append("payload.forced: expected string")
 
