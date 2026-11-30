@@ -147,7 +147,7 @@ fork(parent: str, at_day: int, child: str, diet: str, salt: str = "", twin_of: s
 
 ### 2.6 Versions
 
-`run.json` holds `harness_version` (the git commit), `prompts_hash`, `world_hash`, `config_hash` and `measure_version`. Every snapshot carries the first four. Replay refuses a mismatch in any of them. Measurements run offline, so `measure_version` may differ; habituation runs inside the day, so it belongs to the harness version.
+`run.json` holds `harness_version` (`src-sha256:` and a sha256 over the path and bytes of every `sim/**/*.py`, CRLF read as LF; until T32 it was the git commit, so a docs commit broke replay of older runs), `prompts_hash`, `world_hash`, `config_hash` and `measure_version`. Every snapshot carries the first four. Replay refuses a mismatch in any of them. Measurements run offline, so `measure_version` may differ; habituation runs inside the day, so it belongs to the harness version.
 
 ### 2.7 Canonical form
 

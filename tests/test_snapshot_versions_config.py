@@ -70,6 +70,50 @@ class VersionTests(unittest.TestCase):
                     run.check_versions(base, other)
                 self.assertIn(field, caught.exception.fields)
 
+    def test_harness_version_hashes_sim_code_not_git(self) -> None:
+        # T32: it was git HEAD, so a letter or docs commit broke replay of
+        # run c1 mid-run.  Now only the Python files under sim/ count.
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp)
+            (repo / "sim" / "core").mkdir(parents=True)
+            (repo / "sim" / "core" / "a.py").write_bytes(b"x = 1\n")
+            (repo / "sim" / "b.py").write_bytes(b"y = 2\n")
+            first = run.harness_version(repo)
+            self.assertTrue(first.startswith(run.HARNESS_PREFIX))
+            self.assertEqual(run.harness_version(repo), first)
+
+            # Docs, config, design files, caches and git state do not count.
+            (repo / "HANDOFF.md").write_text("notes\n", encoding="utf-8")
+            (repo / "config").mkdir()
+            (repo / "config" / "default.json").write_text("{}", encoding="utf-8")
+            (repo / "sim" / "README.md").write_text("doc\n", encoding="utf-8")
+            (repo / "sim" / "__pycache__").mkdir()
+            (repo / "sim" / "__pycache__" / "c.py").write_bytes(b"z = 3\n")
+            (repo / ".git").mkdir()
+            (repo / ".git" / "HEAD").write_text("ref: x\n", encoding="utf-8")
+            self.assertEqual(run.harness_version(repo), first)
+
+            # CRLF line endings hash like LF.
+            (repo / "sim" / "b.py").write_bytes(b"y = 2\r\n")
+            self.assertEqual(run.harness_version(repo), first)
+
+            # A code change, a new module or a rename changes it.
+            (repo / "sim" / "b.py").write_bytes(b"y = 3\n")
+            changed = run.harness_version(repo)
+            self.assertNotEqual(changed, first)
+            (repo / "sim" / "b.py").write_bytes(b"y = 2\n")
+            (repo / "sim" / "d.py").write_bytes(b"")
+            self.assertNotEqual(run.harness_version(repo), first)
+            (repo / "sim" / "d.py").unlink()
+            (repo / "sim" / "b.py").rename(repo / "sim" / "e.py")
+            self.assertNotEqual(run.harness_version(repo), first)
+
+    def test_harness_version_of_this_repo_is_stable(self) -> None:
+        version = run.harness_version()
+        self.assertTrue(version.startswith(run.HARNESS_PREFIX))
+        self.assertEqual(len(version), len(run.HARNESS_PREFIX) + 64)
+        self.assertEqual(run.harness_version(), version)
+
 
 class ConfigTests(unittest.TestCase):
     def test_default_config_and_hash(self) -> None:

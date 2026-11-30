@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
-import subprocess
 import time
 from pathlib import Path
 from typing import Any, Callable
@@ -186,33 +186,38 @@ def world_missing(world_dir: str | Path) -> list[str]:
     return sorted(missing)
 
 
+HARNESS_PREFIX = "src-sha256:"
+
+
 def harness_version(repo_root: str | Path | None = None) -> str:
-    """git HEAD, plus '+dirty' when sim/ or config/ has uncommitted changes."""
+    """A hash of the harness code: every ``sim/**/*.py`` file (T32).
+
+    It was git HEAD (plus ``+dirty``), so any commit, even one that touched
+    only a letter or a design note, changed it and made replay of every
+    older run fail with VersionMismatch (run c1, session 9).  Now it hashes
+    the relative path and bytes of each Python file under ``sim/``, sorted
+    by path, with CRLF read as LF so a Windows checkout hashes the same.
+    ``__pycache__`` is skipped.  ``config/`` is not part of it: a run
+    reads its frozen ``world/config.json``, which ``config_hash`` covers,
+    as ``prompts_hash`` and ``world_hash`` cover the rest of ``world/``.
+    """
     if repo_root is None:
         repo_root = Path(__file__).resolve().parents[2]
-    root = Path(repo_root)
-    try:
-        head = subprocess.run(
-            ["git", "rev-parse", "HEAD"],
-            cwd=root,
-            capture_output=True,
-            text=True,
-            timeout=15,
-            check=False,
-        )
-        commit = head.stdout.strip() if head.returncode == 0 else "unknown"
-        status = subprocess.run(
-            ["git", "status", "--porcelain", "--", "sim", "config"],
-            cwd=root,
-            capture_output=True,
-            text=True,
-            timeout=15,
-            check=False,
-        )
-        dirty = bool(status.stdout.strip())
-    except (OSError, subprocess.SubprocessError):
+    source = Path(repo_root) / "sim"
+    files = sorted(
+        (path.relative_to(source).as_posix(), path)
+        for path in source.rglob("*.py")
+        if "__pycache__" not in path.relative_to(source).parts
+    )
+    if not files:
         return "unknown"
-    return commit + ("+dirty" if dirty else "")
+    digest = hashlib.sha256()
+    for name, path in files:
+        relative = name.encode("utf-8")
+        data = path.read_bytes().replace(b"\r\n", b"\n")
+        digest.update(len(relative).to_bytes(4, "big") + relative)
+        digest.update(len(data).to_bytes(8, "big") + data)
+    return HARNESS_PREFIX + digest.hexdigest()
 
 
 # ---------------------------------------------------------------------------
