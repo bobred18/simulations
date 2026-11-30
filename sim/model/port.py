@@ -175,8 +175,12 @@ class ModelPort:
             raise ValueError("ModelPort needs run_dir to store request blobs")
         # Every process's spend counts: refresh from run.json before each call.
         # The tiny read window is the one call per process the cap allows.
-        if (self.run_dir / "run.json").is_file():
-            self.meter.spent_nusd = run.read_cost(self.run_dir)
+        try:
+            record = run.read_run(self.run_dir)
+        except FileNotFoundError:
+            record = None  # Standalone calls use the supplied meter.
+        if record is not None:
+            self.meter.spent_nusd = int(record.get("cost_nusd", 0))
         self.meter.check()
         writer = self._writer_for(fork_id, day)
         request_blob = blobs.put(self.run_dir, request)
@@ -220,13 +224,12 @@ class ModelPort:
 
         writer.write(day, beat, step, "model_call", payload)
         self.meter.add(cost_nusd)
-        self._add_run_cost(cost_nusd)
+        if record is not None:
+            self._add_run_cost(cost_nusd)
         return result.text
 
     def _add_run_cost(self, cost_nusd: int) -> None:
         if self.run_dir is None:
-            return
-        if not (self.run_dir / "run.json").exists():
             return
         cycle_config = self.config.get("cycle") or {}
         timeout = float(cycle_config.get("lock_timeout_seconds",

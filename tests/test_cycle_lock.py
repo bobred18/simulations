@@ -10,6 +10,7 @@ import textwrap
 import time
 import unittest
 from pathlib import Path
+from unittest.mock import DEFAULT, patch
 
 from sim.core import run
 from tests.support import make_run_dir
@@ -102,6 +103,23 @@ CAP_CALLER = textwrap.dedent(
 
 
 class CostLockTests(unittest.TestCase):
+    def test_reader_recovers_when_replacing_run_json_briefly_hides_it(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = make_run_dir(Path(temp))
+            run.add_cost(root, 123)
+            for reader, expected in ((run.read_run, run.read_run(root)), (run.read_cost, 123)):
+                with self.subTest(reader=reader.__name__), patch.object(
+                    run.fsutil, "read_json", wraps=run.fsutil.read_json,
+                    side_effect=[FileNotFoundError(), DEFAULT],
+                ):
+                    self.assertEqual(reader(root), expected)
+
+    def test_missing_run_has_zero_cost_and_no_record(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaises(FileNotFoundError):
+                run.read_run(temp)
+            self.assertEqual(run.read_cost(temp), 0)
+
     def test_four_processes_add_eight_hundred_million_without_loss(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             root = make_run_dir(Path(temp), run_id="lock", budget=1.0)

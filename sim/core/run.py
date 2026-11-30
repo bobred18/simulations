@@ -264,12 +264,12 @@ def write_run(run_dir: str | Path, record: dict[str, Any]) -> bytes:
 
 
 def read_run(run_dir: str | Path) -> dict[str, Any]:
-    """Read run.json, retrying briefly if Windows denies the open."""
+    """Read run.json; Windows can briefly deny or miss the open during replacement."""
     path = _run(run_dir) / "run.json"
     for attempt in range(20):
         try:
             return fsutil.read_json(path)
-        except PermissionError:
+        except (PermissionError, FileNotFoundError):
             if attempt == 19:
                 raise
             time.sleep(0.005)
@@ -349,10 +349,11 @@ def update_run(run_dir: str | Path,
 
 def read_cost(run_dir: str | Path) -> int:
     """The run's spend in nano-dollars; 0 while run.json does not exist."""
-    path = _run(run_dir) / "run.json"
-    if not path.is_file():
+    try:
+        record = read_run(run_dir)
+    except FileNotFoundError:
         return 0
-    return int(read_run(run_dir).get("cost_nusd", 0))
+    return int(record.get("cost_nusd", 0))
 
 
 def add_cost(run_dir: str | Path, nusd: int, *,

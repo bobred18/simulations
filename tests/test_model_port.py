@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import errno
 import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from sim.core import blobs, canon, log, run
 from sim.core.config import load_config
@@ -165,6 +167,24 @@ class PortTests(unittest.TestCase):
         self.assertGreater(summed, 0)
         record = run.read_run(self.run_dir)
         self.assertEqual(record["cost_nusd"], meter.spent_nusd)
+
+    def test_existing_run_is_charged_when_stat_races_with_replacement(self) -> None:
+        run.add_cost(self.run_dir, 123)
+        port = self.port(FakeBackend(self.config, priced=True))
+        record_path = self.run_dir / "run.json"
+        original_stat = Path.stat
+
+        def stat(path, **kwargs):
+            if path == record_path:
+                raise FileNotFoundError(errno.ENOENT, "No such file", record_path)
+            return original_stat(path, **kwargs)
+
+        with patch.object(Path, "stat", stat):
+            port.complete("S/01/wake/0/0", "wake", [{"role": "user", "content": "hello"}])
+        charge = log.read_log(self.log_path())[0]["payload"]["cost_nusd"]
+        self.assertGreater(charge, 0)
+        self.assertEqual(run.read_cost(self.run_dir), 123 + charge)
+        self.assertEqual(port.meter.spent_nusd, 123 + charge)
 
     def test_fake_usage_counts_words(self) -> None:
         backend = FakeBackend(
