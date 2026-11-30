@@ -5,7 +5,6 @@ import os
 import tempfile
 import threading
 import unittest
-from datetime import date
 from pathlib import Path
 from unittest import mock
 
@@ -166,13 +165,19 @@ class PageCacheTests(unittest.TestCase):
             self.assertEqual(record, {"refused": "status", "url": "https://example.org/missing"})
 
     def test_recent_page_is_refused_and_cached_as_recent(self) -> None:
+        # T61: the cache dates a fetch in UTC.  The test used the local
+        # date.today(), which is a day ahead of UTC from 00:00 to 01:00 in
+        # Poland, so the page looked one day in the future and the test
+        # failed.  The cache clock is fixed here instead.
         with tempfile.TemporaryDirectory() as name:
             root = Path(name)
             fetcher = CountingFetcher(
-                make_page("https://example.org/news", "Fresh.", date.today().isoformat())
+                make_page("https://example.org/news", "Fresh.", "2026-11-30")
             )
             cache = WebCache(root, NoNetwork(), fetcher, live=True)
-            self.assertEqual(cache.page("https://example.org/news"), (None, False))
+            with mock.patch("sim.room.cache._now_iso",
+                            return_value="2026-11-30T23:30:00Z"):
+                self.assertEqual(cache.page("https://example.org/news"), (None, False))
             self.assertEqual(cache.page("https://example.org/news"), (None, True))
             self.assertEqual(fetcher.calls, 1)
             record = json.loads(cache.page_path("https://example.org/news").read_bytes())
