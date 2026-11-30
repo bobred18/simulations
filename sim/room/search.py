@@ -101,6 +101,17 @@ def _keep(urls: list[Result], config: Mapping[str, Any] | None) -> list[Result]:
     return [item for item in urls if not _is_news(item.url, domains)]
 
 
+def _any_word_query(q: str) -> str:
+    """``a OR b OR c`` over the query's distinct content words, else ``""``."""
+    words: list[str] = []
+    for word in content_words(q):
+        if word not in words:
+            words.append(word)
+    if len(words) < 2:
+        return ""
+    return " OR ".join(words)
+
+
 class WikipediaSearch:
     """The English Wikipedia search adapter over an injected fetcher."""
 
@@ -111,6 +122,24 @@ class WikipediaSearch:
         self.config = settings(config)
 
     def search(self, q: str) -> list[Result]:
+        """Search for every word first, then for any of them.
+
+        Wikipedia's search matches a page only when it holds every word, so
+        a long, specific want ("textima 517 overlock manual") finds nothing.
+        Run c1 had 16 of 16 web lookups end as ``none`` that way.  When the
+        strict search is empty and the query has two or more content words,
+        a second search joins them with ``OR`` and Wikipedia ranks the pages
+        that hold most of them first.
+        """
+        results = self._search(q)
+        if results:
+            return results
+        loose = _any_word_query(q)
+        if not loose:
+            return results
+        return self._search(loose)
+
+    def _search(self, q: str) -> list[Result]:
         limit = int(self.config["search_limit"])
         encoded = _quote(q)
         url = (

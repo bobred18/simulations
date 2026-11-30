@@ -413,6 +413,52 @@ class SearchAdapterTests(unittest.TestCase):
         WikipediaSearch(Capturing()).search("C++ & robin")
         self.assertIn("srsearch=C%2B%2B%20%26%20robin", calls[0])
 
+    def test_wikipedia_search_falls_back_to_any_word(self) -> None:
+        # T32 (run c1): Wikipedia's search needs every word, so all 16 web
+        # lookups ("textima 517 overlock manual") came back empty.
+        empty = json.dumps({"query": {"searchinfo": {"totalhits": 0}, "search": []}})
+        found = json.dumps({"query": {"search": [
+            {"title": "Overlock", "snippet": "An overlock is a stitch"},
+        ]}})
+        calls: list[str] = []
+
+        class Capturing:
+            def fetch(self, url: str, method: str = "GET", accept=None):
+                del method, accept
+                calls.append(url)
+                text = found if "%20OR%20" in url else empty
+                return Page(url, url, content_type="application/json", text=text)
+
+        results = WikipediaSearch(Capturing()).search(
+            "Textima 517 overlock manual the manual")
+        self.assertEqual([item.title for item in results], ["Overlock"])
+        self.assertEqual(len(calls), 2)
+        self.assertIn("srsearch=Textima%20517%20overlock%20manual", calls[0])
+        self.assertIn(
+            "srsearch=textima%20OR%20517%20OR%20overlock%20OR%20manual&", calls[1])
+
+    def test_wikipedia_search_no_fallback_for_one_word_or_a_hit(self) -> None:
+        calls: list[str] = []
+        hit = json.dumps({"query": {"search": [{"title": "Overlock"}]}})
+        empty = json.dumps({"query": {"search": []}})
+
+        class Capturing:
+            def __init__(self, text: str) -> None:
+                self.text = text
+
+            def fetch(self, url: str, method: str = "GET", accept=None):
+                del method, accept
+                calls.append(url)
+                return Page(url, url, content_type="application/json",
+                            text=self.text)
+
+        self.assertEqual(WikipediaSearch(Capturing(empty)).search("textima"), [])
+        self.assertEqual(len(calls), 1)
+        calls.clear()
+        results = WikipediaSearch(Capturing(hit)).search("overlock stitch")
+        self.assertEqual([item.title for item in results], ["Overlock"])
+        self.assertEqual(len(calls), 1)
+
     def test_news_domains_match_parents_and_subdomains(self) -> None:
         domains = ["onet.pl", "bbc.co.uk"]
         self.assertTrue(_is_news("https://www.onet.pl/story", domains))
