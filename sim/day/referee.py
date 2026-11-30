@@ -39,6 +39,27 @@ def event_default(card: Mapping[str, Any]) -> str | None:
     return options[0]["id"] if options else None
 
 
+def secret_label(person: Mapping[str, Any], secret: Mapping[str, Any]) -> str:
+    """What counts as telling a secret, from the person's file (prompts C).
+
+    The referee never sees the secret's text, so a bare id ("the manual
+    comes out") gave it nothing to match: in run c1 Rysiek said the manual
+    was in a box in his cellar, with eleven loopers, and the referee did not
+    tick ``secret_told:manual`` (T32).  The label now quotes the secret's
+    tells, the phrases that give it away, and allows the same thing said in
+    other words.
+    """
+    who = str(person.get("called") or person.get("name") or person.get("id", ""))
+    topic = str(secret.get("id", "")).replace("_", " ")
+    tells = [str(tell) for tell in secret.get("tells") or [] if str(tell)]
+    label = f'{who} gives away the secret "{topic}"'
+    if tells:
+        quoted = ", ".join(f'"{tell}"' for tell in tells)
+        label += (f": the talk holds words like {quoted}, "
+                  "or says the same thing in other words")
+    return label
+
+
 def social_options(state: Mapping[str, Any], world: Any, other_id: str,
                    config: Mapping[str, Any]) -> list[tuple[str, str]]:
     options: list[tuple[str, str]] = list(SOCIAL_FIXED)
@@ -56,7 +77,7 @@ def social_options(state: Mapping[str, Any], world: Any, other_id: str,
         if secret_state.get("revealed_day") is not None:
             continue
         options.append((f"secret_told:{secret['id']}",
-                        f"the {secret['id']} comes out"))
+                        secret_label(person, secret)))
     seen = {option_id for option_id, _label in options}
     for record in getattr(world, "trigger_index", []) or []:
         if record.get("who") != other_id:
@@ -177,6 +198,7 @@ def _named(answer: str, option_ids: Sequence[str]) -> bool:
 
 __all__ = [
     "SOCIAL_FIXED",
+    "secret_label",
     "call_project",
     "call_single",
     "call_social",

@@ -92,6 +92,48 @@ class RefereeTests(unittest.TestCase):
         self.assertFalse(payload["defaulted"])
         self.assertIn("nothing", payload["options"])
 
+    def test_secret_label_quotes_the_tells(self) -> None:
+        # T32 (run c1, E2 day 8): Rysiek said the manual was in a box in his
+        # cellar with eleven loopers, but the referee saw only "the manual
+        # comes out" and did not tick secret_told:manual.
+        import json
+        people_dir = Path(__file__).resolve().parents[1] / "world_src" / "people"
+        rysiek = json.loads((people_dir / "rysiek.json").read_text(encoding="utf-8"))
+
+        class OneWorld:
+            people = {"rysiek": rysiek}
+            trigger_index: list = []
+
+        options = dict(referee.social_options(
+            {"person": {"relationships": {}}, "others": {}},
+            OneWorld(), "rysiek", self.world.config))
+        label = options["secret_told:manual"]
+        self.assertTrue(label.startswith('Rysiek gives away the secret "manual"'))
+        for tell in ("in my cellar", "eleven loopers", "the needle bar sits high"):
+            self.assertIn(f'"{tell}"', label)
+        self.assertIn("other words", label)
+        self.assertNotIn("comes out", label)
+        # A revealed secret leaves the list.
+        revealed = {"person": {"relationships": {}}, "others": {"rysiek": {
+            "secrets": {"manual": {"revealed_day": 8}}}}}
+        ids = [option_id for option_id, _label in referee.social_options(
+            revealed, OneWorld(), "rysiek", self.world.config)]
+        self.assertNotIn("secret_told:manual", ids)
+        self.assertIn("secret_told:hands", ids)
+        # Every secret of every person gets its tells into its label.
+        for path in sorted(people_dir.glob("*.json")):
+            person = json.loads(path.read_text(encoding="utf-8"))
+            for secret in person.get("secrets", []):
+                with self.subTest(person=person["id"], secret=secret["id"]):
+                    text = referee.secret_label(person, secret)
+                    for tell in secret["tells"]:
+                        self.assertIn(tell, text)
+
+    def test_secret_label_without_tells_or_called(self) -> None:
+        label = referee.secret_label({"id": "x", "name": "Jan Nowak"},
+                                     {"id": "old_debt", "tells": []})
+        self.assertEqual(label, 'Jan Nowak gives away the secret "old debt"')
+
     def test_social_prose_is_nothing_and_logged_as_defaulted(self) -> None:
         options = referee.social_options(
             {"person": {"relationships": {}}, "others": {}},
