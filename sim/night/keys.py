@@ -8,7 +8,7 @@ id without the fork prefix; seed ids such as ``M01`` are already prefix-free.
 
 from __future__ import annotations
 
-from typing import Any, Mapping
+from typing import Any, Iterable, Mapping
 
 
 def fragment_draw_id(fragment: Mapping[str, Any] | str) -> str:
@@ -21,4 +21,25 @@ def fragment_draw_id(fragment: Mapping[str, Any] | str) -> str:
     return fragment_id.split("-", 1)[1]
 
 
-__all__ = ["fragment_draw_id"]
+def draw_id_map(fragments: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
+    """Map each fragment's draw id to the fragment (T34).
+
+    ``choose`` sorts its candidates by id.  With the full ids, a fork's own
+    fragments sort before or after the inherited ones depending on the fork's
+    name (children A and E of C: ``A-11-01 < C-08-01 < E-11-01``), so two
+    same-diet forks in the same state would pick differently from the same u.
+    Inherited fragments keep days <= the fork day and the child's start after
+    it, so draw ids stay unique; a clash means a broken state and raises.
+    """
+    mapped: dict[str, Any] = {}
+    for fragment in fragments:
+        draw_id = fragment_draw_id(fragment)
+        if draw_id in mapped:
+            raise ValueError(
+                f"fragments {mapped[draw_id]['id']!r} and {fragment['id']!r} "
+                f"share the draw id {draw_id!r}")
+        mapped[draw_id] = fragment
+    return mapped
+
+
+__all__ = ["draw_id_map", "fragment_draw_id"]

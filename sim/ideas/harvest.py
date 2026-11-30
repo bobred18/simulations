@@ -17,6 +17,7 @@ from typing import Any, Mapping, Sequence
 from sim.core import draws as draws_module
 from sim.ideas import sources
 from sim.ideas import store
+from sim.night.keys import draw_id_map
 from sim.model.port import ModelPort
 from sim.world.world import Draws, World
 
@@ -189,14 +190,16 @@ def collision_pairs(candidates: Sequence[Mapping[str, Any]], week: int,
     """Weighted pair picks without replacement, keyed by the week's draws.
 
     Candidates are sorted by id, and the pair set is rebuilt from that order,
-    so listing the same candidates in another order gives the same picks.
+    so listing the same candidates in another order gives the same picks.  The
+    id is the draw id (no fork prefix; T34), so two same-diet forks in the same
+    state pick the same pairs whatever their names (contracts 2.2).
     """
     ideas = (config or {}).get("ideas") or {}
     limit = int(ideas.get("collisions_per_week", 10))
     min_days = int(ideas.get("min_days_apart", 2))
-    ordered = sorted(
-        {_fragment_id(fragment): dict(fragment)
-         for fragment in candidates if _fragment_id(fragment)}.items())
+    unique = {_fragment_id(fragment): dict(fragment)
+              for fragment in candidates if _fragment_id(fragment)}
+    ordered = sorted(draw_id_map(unique.values()).items())
     pool: dict[str, float] = {}
     pairs: dict[str, tuple[dict[str, Any], dict[str, Any]]] = {}
     for left in range(len(ordered)):

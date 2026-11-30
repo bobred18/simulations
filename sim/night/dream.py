@@ -14,7 +14,7 @@ from typing import Any, Mapping, Sequence
 from sim.core import draws as draws_module, schema
 from sim.core.ops import StateRecorder
 from sim.night import decay
-from sim.night.keys import fragment_draw_id
+from sim.night.keys import draw_id_map, fragment_draw_id
 
 PIECE_RE = re.compile(r"^\s*(\d+)[.)]\s+(.+)$")
 NAME_WORD_RE = re.compile(r"[^\W\d_]{3,}", re.UNICODE)
@@ -52,16 +52,17 @@ def _weighted(fragments: Sequence[Mapping[str, Any]], draws: Any, key: str,
               used_for: str, weight_field: str, excluded: set[str]
               ) -> Mapping[str, Any] | None:
     pool = [fragment for fragment in fragments if fragment.get("id") not in excluded]
+    by_draw_id = draw_id_map(pool)
     weights = {
-        str(fragment["id"]): max(0.0, float(fragment.get(weight_field, 0.0)))
-        for fragment in pool
+        draw_id: max(0.0, float(fragment.get(weight_field, 0.0)))
+        for draw_id, fragment in by_draw_id.items()
     }
     weights = {key_id: value for key_id, value in weights.items() if value > 0}
     if not weights:
         return None
     chosen = draws.choose(weights, draws.life(
         key, used_for, beat="night", step=5))
-    return next(fragment for fragment in pool if fragment["id"] == chosen)
+    return by_draw_id[chosen]
 
 
 def select(state: Mapping[str, Any], day: int, draws: Any,

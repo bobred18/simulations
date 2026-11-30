@@ -103,7 +103,7 @@ u = int.from_bytes(sha256(f"{root_seed}|{scope}|{key}".encode()).digest()[:8], "
 
 - `scope` is `world` or `life:<salt>`. The salt belongs to the fork; it is the empty string by default.
 - `key` names the question: `weather:12:fog`, `exam:szymon:2026-11-12`, `events:9:is`, `recall:9:wake:old`.
-- A choice by weights: sort the candidates by id, then take the inverse of the cumulative weights at `u`.
+- A choice by weights: sort the candidates by id, then take the inverse of the cumulative weights at `u`. A fragment's id here, and in any draw key, is its id without the fork prefix (`E-09-02` -> `09-02`; `M01` stays), so the order does not depend on the fork's name (core review M2; T34).
 - A shuffle: sort by `draw(scope, key + ":" + item_id)`.
 - A draw depends only on its key. So the order of draws never matters, and a new draw never moves an old one (I8).
 
@@ -648,7 +648,7 @@ The person sees none of it. The steps run in this order. Dated money (the 10th's
 | `places` | place cards cut from town §2 to §7 | 60 each, at most 3 | |
 | `pupils` | for each pupil in the block: name, hours, cues, `if_asked`, her verdict if any | 50 each | |
 | `event` | `EventCard.text` | 120 | |
-| `dream` | `next_morning.dream` | 60 | wake only |
+| `dream` | `next_morning.dream` | 60 | wake only; a longer dream is cut to the budget (rule 6), never dropped (core review M3) |
 | `earlier_today` | her own outputs from earlier beats today, verbatim, oldest first | 400; 1,200 for the journal | drop the oldest first |
 | `room` | the step's offers, one plain line each | 150 | |
 | `answer` | the world's answer to the last step | 300 | habituation shortens it |
@@ -1012,7 +1012,7 @@ One measure for each use:
 - The harvester has no `FetchPort` (I18).
 - **Which forks (B7a, 2026-11-14):** every fork but the twin `E2` is harvested. `S` is harvested over the shared week with diet `S`; the other forks from the split day + 1, in chunks of 7 days.
 - **Quote check:** the week's texts carry ids (`w12` morning, `f12.3` free time, `l20` letter, `j12` journal, `d12` dream). Each quote must be an exact substring of a text it cites; a quote that fails is dropped and logged, and a spark with no quote left is dropped. A restatement over 40 words is cut and logged.
-- **Collision candidates:** the retrievable fragments in the state at the week's last day. At least one fragment of a pair is from this week; the other may be older, seed memories included. No shared person, no shared place, no shared feeling other than `none`. Picks without replacement, weight = product of saliences, life draws keyed `harvest:<week>:pair:<n>`.
+- **Collision candidates:** the retrievable fragments in the state at the week's last day. At least one fragment of a pair is from this week; the other may be older, seed memories included. No shared person, no shared place, no shared feeling other than `none`. Picks without replacement, weight = product of saliences, life draws keyed `harvest:<week>:pair:<n>`; candidates are ordered by fragment id without the fork prefix (2.2).
 - **Stimuli:** what reached her that day up to the beat of the source: plan cards (wake, routine, arrival, event, social, free), cards named by a state op's cause, the radio or shelf item (rebuilt from the logged draws and habituation; `tests/test_ideas_room_mirror.py` ties the copy to `sim/room`), lookups, and letters read that day. A collision spark carries the stimuli of both fragments; a seed fragment has none.
 - **Storage:** `ideas/cycle-NN/` holds one file per unit (harvest per fork-week, filter per spark, lens per spark, baseline, sheet) and `sparks.jsonl`. A unit file that exists is read, not redone, so a rerun makes no model call. Spark ids: `<fork>-wNN-lNN` (in life), `<fork>-wNN-hNN` (collision), `base-cNN-bNN` (baseline). Idea calls use the call-id prefix `ideas`.
 

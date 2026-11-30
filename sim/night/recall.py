@@ -13,7 +13,7 @@ from typing import Any, Iterable, Mapping, Sequence
 
 from sim.core.ops import StateRecorder
 from sim.night import decay
-from sim.night.keys import fragment_draw_id
+from sim.night.keys import draw_id_map, fragment_draw_id
 
 NEGATIVE_FEELINGS = ("shame", "anger", "fear", "grief", "pain")
 POSITIVE_FEELINGS = ("pride", "relief", "appetite")
@@ -76,16 +76,17 @@ def _weighted_pick(candidates: Sequence[Mapping[str, Any]], draws: Any,
                    weight_field: str = "strength") -> dict[str, Any] | None:
     if not candidates:
         return None
+    by_draw_id = draw_id_map(candidates)
     weights = {
-        str(fragment["id"]): max(0.0, float(fragment.get(weight_field, 0.0)))
-        for fragment in candidates
+        draw_id: max(0.0, float(fragment.get(weight_field, 0.0)))
+        for draw_id, fragment in by_draw_id.items()
     }
     weights = {key_id: value for key_id, value in weights.items() if value > 0}
     if not weights:
         return None
     u = draws.life(key, used_for, beat=beat, step=step)
     chosen = draws.choose(weights, u)
-    return next(fragment for fragment in candidates if fragment["id"] == chosen)
+    return by_draw_id[chosen]
 
 
 def _tie_break(tied: list[dict[str, Any]], draws: Any, day: int, beat: str,
