@@ -711,7 +711,7 @@ Things that can have happened:
 {options}
 ```
 
-`{options}` lists the six fixed ids and, for this person, one line each for `secret_told:<id>`, `asked:<want>`, `granted:<want>` and `refused:<want>`, with a label from their file that says what counts.
+`{options}` lists the six fixed ids and, for this person, one line each for `secret_told:<id>`, `asked:<want>`, `granted:<want>` and `refused:<want>`, with a label from their file that says what counts. A secret's label quotes its `tells` and allows the same thing said in other words (`referee.secret_label`, T32: the bare "the manual comes out" missed Rysiek telling it in run c1).
 
 ### output
 
@@ -1523,7 +1523,7 @@ How to work:
 - No name of a person or a place from the thought. Nothing about where the thought came from.
 - If the thought gives you two games, choose the stranger one that still works.
 
-Answer in exactly this form:
+Each LOOP line is one sentence of at most 25 words. Answer in exactly this form:
 TITLE: at most 6 words
 PITCH: at most 120 words
 LOOP:
@@ -1550,7 +1550,7 @@ The game is one that a single developer or a very small team could build. What c
 
 ### limits
 
-Title 6 words. Pitch 120 words. Each loop line 25 words.
+Title 6 words. Pitch 120 words. Each loop line 25 words. The parser never cuts in the middle of a sentence: a longer pitch or loop line is cut back to its last full sentence within its limit. A loop line whose first sentence runs past 25 words is kept whole up to 40 words; past 40 it ends at its last full sentence within 40, else at word 40 with "...". A pitch with no sentence end inside 120 words ends at word 120 with "...". (T32: in run c1 about a third of the loop lines ran past 25 words and were cut mid-sentence; the template did not state the line limit, and now it does.)
 
 ## baseline.spark
 

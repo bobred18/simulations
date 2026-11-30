@@ -20,11 +20,47 @@ PITCH_RE = re.compile(r"(?ms)^PITCH:\s*(.+?)^LOOP:\s*$")
 LOOP_RE = re.compile(r"(?m)^\s*([123])[.)]\s+(.+)$")
 
 
+SENTENCE_END_RE = re.compile(r"[.!?][\"'’”)\]]*$")
+LOOP_WORDS = 25
+LOOP_HARD_WORDS = 40
+
+
 def _cut_words(text: str, limit: int) -> str:
     words = str(text or "").split()
     if limit <= 0 or len(words) <= limit:
         return " ".join(words)
     return " ".join(words[:limit])
+
+
+def _last_sentence_end(words: list[str], limit: int) -> int:
+    """The word count up to the last sentence end within ``limit``, or 0."""
+    for index in range(min(limit, len(words)), 0, -1):
+        if SENTENCE_END_RE.search(words[index - 1]):
+            return index
+    return 0
+
+
+def _cut_sentences(text: str, limit: int, hard: int) -> str:
+    """Cut to ``limit`` words without breaking a sentence (T32).
+
+    Run c1 cut 47 of 150 loop lines at word 25, in the middle of a sentence.
+    Now a longer text is cut back to its last full sentence within
+    ``limit``.  When no sentence ends inside ``limit``, the text is kept
+    whole up to ``hard`` words; past that it ends at the last full sentence
+    within ``hard``, or at word ``hard`` with "...".
+    """
+    words = str(text or "").split()
+    if limit <= 0 or len(words) <= limit:
+        return " ".join(words)
+    end = _last_sentence_end(words, limit)
+    if end:
+        return " ".join(words[:end])
+    if len(words) <= hard:
+        return " ".join(words)
+    end = _last_sentence_end(words, hard)
+    if end:
+        return " ".join(words[:end])
+    return " ".join(words[:hard]) + "..."
 
 
 def parse_lens(answer: str) -> dict[str, Any]:
@@ -36,7 +72,7 @@ def parse_lens(answer: str) -> dict[str, Any]:
         return {"ok": False, "title": "", "pitch": "", "loop": [],
                 "detail": "missing TITLE, PITCH or LOOP"}
     title = _cut_words(title_match.group(1).strip(), 6)
-    pitch = _cut_words(pitch_match.group(1).strip(), 120)
+    pitch = _cut_sentences(pitch_match.group(1).strip(), 120, 120)
     tail = text[pitch_match.end():]
     loop: list[str] = []
     seen: set[int] = set()
@@ -45,7 +81,8 @@ def parse_lens(answer: str) -> dict[str, Any]:
         if number in seen:
             continue
         seen.add(number)
-        loop.append(_cut_words(match.group(2).strip(), 25))
+        loop.append(_cut_sentences(match.group(2).strip(), LOOP_WORDS,
+                                   LOOP_HARD_WORDS))
     if not title or not pitch or len(loop) != 3 or seen != {1, 2, 3}:
         return {"ok": False, "title": title, "pitch": pitch, "loop": loop,
                 "detail": "loop must have three numbered lines"}
