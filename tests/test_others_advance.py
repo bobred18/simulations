@@ -202,6 +202,13 @@ class OthersAdvanceTests(unittest.TestCase):
         text = slots.other_state(self.state, self.world, "marek", 3)
         self.assertIn("The van needs fuel.", text)
 
+    def test_advance_prompt_guides_minus_plus_and_zero(self) -> None:
+        template = self.world.prompt_spec("others.advance")["template"]
+        self.assertNotIn("most days are", template)
+        self.assertIn("Use -", template)
+        self.assertIn("Use +", template)
+        self.assertIn("Use 0", template)
+
 
 class FakeAdvanceTests(unittest.TestCase):
     def test_fake_others_advance_has_the_two_lines(self) -> None:

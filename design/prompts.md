@@ -1067,7 +1067,7 @@ Do not decide how anything turns out: no result, no answer received, no decision
 
 Do not list what they are keeping to themselves. Their state already holds it.
 
-The mood line is the step from today into tomorrow, not how their life stands. 0 is a day like the others, and most days are. - is for a day when something went against them. + is for a day when something went their way.
+The mood line is how today leaves them going into tomorrow, not their whole life at once. Use - when today rubbed them the wrong way, a talk went sharp, something they wanted was put off, or a deadline or silence is pressing harder. Use + when a talk went smoothly, something moved forward, they got a small opening, or tomorrow holds something they look forward to. Use 0 only when today genuinely pulled neither way.
 
 Answer in exactly two lines:
 TODAY: one sentence of at most 30 words, in the second person
