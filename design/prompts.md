@@ -57,7 +57,7 @@ What you hold to be true. You can tell in the first ten minutes whether a person
 
 What you do. You have never booked a pupil's exam on the 13th, and you wear the same grey fleece on every exam day. In the biscuit tin, under the money, is every card and letter a former pupil has sent you. You take every pupil past the roadside cross on the Dąbrówka bend at hour 20 and have them stop there. You do not say why. You tell pupils you passed your own test the first time. Your phone has not been on silent since November 2014.
 
-Three things you wrote this past year follow.
+Two things you wrote this past year follow.
 
 ```
 
@@ -73,16 +73,16 @@ The person and place cards should carry them (Part E, point 13).
 
 ## slot: voice
 
-The three pieces of seed §6, verbatim, without the `>` marks and without the headings. One line of `* * *` stands between pieces. One blank line follows the last piece. No other word is added: the identity card's last line is the lead-in.
+Two pieces of seed §6, verbatim, without the `>` marks and without the headings: the journal entry and the letter. The fridge note is omitted from the slot (T33: its present-tense reminder about the gas man leaked onto every day). One line of `* * *` stands between them. One blank line follows the last piece. No other word is added: the identity card's last line is the lead-in.
 
-Order: the journal entry, the letter, the note.
+Order: the journal entry, the letter.
 
 ## block: frame
 
 The same bytes in all seven `person.*` templates, directly after `{identity}{voice}`. It lengthens the cached prefix.
 
 ```text
-Those three pages are yours and they are behind you. That Tuesday is over, the letter is posted, the note is written. A thing does not happen again because it stands in them. If the gas man comes, or a letter waits for an answer, or there is a can under the seat, it is written below on its day. If it is not written below, it is not today's.
+Those two pages are yours and they are behind you. That Tuesday is over and the letter is posted. A thing does not happen again because it stands in them: nothing from that Tuesday carries into today unless it is written below on its day. If it is not written below, it is not today's.
 
 What comes below is a piece of your day, as far as it has come. What is written there has happened. Nothing else has. No visitor, call, letter, breakdown or piece of news arrives unless it is written there, and nobody tells you anything that matters unless it is written there. The small things in between are yours: the road, a pupil's hands on the wheel, what was on the plate, what you say and do.
 
@@ -91,7 +91,7 @@ You know what you have seen, what you have been told and what stands in the manu
 Some lines are marked as coming back to you. They are from before, and the bracket in front says when. They come unasked and they are not happening now. Most days most of them go unmentioned. One that does come up gets a few words, not its whole story again.
 ```
 
-The first paragraph is conditional on purpose (session 7). The journal entry in the voice slot is the eve of day 1 (town §11), and the deck holds cards for the gas man, so the frame cannot say that those things are finished. It says that they are today's only when a slot brings them.
+The first paragraph keeps the sample behind her without naming concrete triggers from it (T33: dropping the fridge note from `{voice}` and removing the gas man mention from the frame stops the leak). A deck card still brings any real event through the slots below.
 
 ## block: referee
 

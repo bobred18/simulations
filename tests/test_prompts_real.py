@@ -46,18 +46,23 @@ class CompiledPromptsBytesTests(unittest.TestCase):
         self.assertEqual(set(prompts["lines"]["gate"]), {"hide", "if_asked", "tell"})
         self.assertEqual(set(prompts["lines"]["mood"]), {"below", "above"})
 
-    def test_voice_is_the_three_seed_pieces_without_marks(self) -> None:
-        voice = _read_prompts()["slots"]["voice"]
+    def test_voice_is_the_two_seed_pieces_without_marks(self) -> None:
+        prompts = _read_prompts()
+        voice = prompts["slots"]["voice"]
         self.assertNotIn(">", voice)
         self.assertNotIn("A journal entry", voice)
-        self.assertEqual(voice.count("* * *"), 2)
-        for opening in ("Tuesday. 9 hours. Rio.", "Kuba,", "M. Soup in the blue pot."):
+        self.assertEqual(voice.count("* * *"), 1)
+        for opening in ("Tuesday. 9 hours. Rio.", "Kuba,"):
             self.assertIn(opening, voice)
+        # T33: the fridge note (gas man, blue pot) stays out of voice and frame.
+        self.assertNotIn("gas man", voice.lower())
+        self.assertNotIn("blue pot", voice.lower())
+        self.assertNotIn("gas man", prompts["blocks"]["frame"].lower())
 
     def test_identity_keeps_the_last_line_as_the_lead_in(self) -> None:
         identity = _read_prompts()["slots"]["identity"]
         self.assertTrue(identity.rstrip().endswith(
-            "Three things you wrote this past year follow."))
+            "Two things you wrote this past year follow."))
 
     def test_every_purpose_has_the_three_parts(self) -> None:
         for purpose, spec in _read_prompts()["purposes"].items():

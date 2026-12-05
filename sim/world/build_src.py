@@ -179,7 +179,7 @@ def identity_slot_text(prompts_text: str | None = None) -> str:
 def _voice_pieces(seed_text: str) -> list[str]:
     section = _section(seed_text, "## 6. Voice [MODEL READS]", "### Voice rules")
     pieces: list[str] = []
-    for heading in ("**A journal entry.**", "**A letter.**", "**A note on the fridge.**"):
+    for heading in ("**A journal entry.**", "**A letter.**"):
         start = section.index(heading) + len(heading)
         tail = section[start:]
         lines: list[str] = []
@@ -203,7 +203,7 @@ def _voice_pieces(seed_text: str) -> list[str]:
 
 
 def voice_slot_text(seed_text: str | None = None) -> str:
-    """The three voice pieces, joined by ``* * *``, with a trailing blank line."""
+    """The two voice pieces (journal and letter), joined by ``* * *``, with a trailing blank line."""
     text = SEED_MD.read_text(encoding="utf-8") if seed_text is None else seed_text
     pieces = _voice_pieces(text)
     if any(not piece for piece in pieces):
