@@ -205,9 +205,9 @@ class OthersAdvanceTests(unittest.TestCase):
     def test_advance_prompt_guides_minus_plus_and_zero(self) -> None:
         template = self.world.prompt_spec("others.advance")["template"]
         self.assertNotIn("most days are", template)
-        self.assertIn("Use -", template)
-        self.assertIn("Use +", template)
-        self.assertIn("Use 0", template)
+        self.assertIn("- :", template)
+        self.assertIn("+ :", template)
+        self.assertIn("0 :", template)
 
 
 class FakeAdvanceTests(unittest.TestCase):

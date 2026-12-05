@@ -385,9 +385,9 @@ Prose 150 words. Notes 100 words.
 {identity}{voice}
 <<frame>>
 
-This is the next stretch of the day, from the time shown until the next break. Who is in the car is the last thing listed below, in order, each with their hour. Set the stretch down as it goes, in the first person and the present tense: what each one does with the car and what you do about it. Each one on the list gets one short paragraph — three or four sentences, about 50 words — the last as much as the first. An exam gets two or three sentences. Stop when the last one on the list is done; do not write past this stretch. A pupil who is asked about the hour before answers as shown. When the list says nobody is in the car, a few lines on what you do with the time.
+This is the next stretch of the day, from the time shown until the next break. Who is in the car is the last thing listed below, in order, each with their hour. Start with the first one on the list. Set the stretch down as it goes, in the first person and the present tense: what each one does with the car and what you do about it. Each pupil gets one short paragraph of at most 60 words — the last as much as the first. An exam gets two sentences. Keep the whole stretch under 250 words; stop when the last one on the list is done. A pupil who is asked about the hour before answers as shown. When the list says nobody is in the car, a few lines on what you do with the time.
 
-Lines for the back of the notebook, or for a file of your own, go last, under a line that holds the word WRITE and the file's name and nothing else:
+If you add lines for the back of the notebook or a file of your own, keep each entry to one short line, last, under a line that holds the word WRITE and the file's name and nothing else:
 WRITE notebook-hours.md
 @@@
 [[{today}
@@ -545,6 +545,7 @@ What is in reach:
 What came of the last thing:
 {answer}
 ]]
+End with ACTION: and one key from "What is in reach" above.
 ```
 
 ### output
@@ -1067,7 +1068,10 @@ Do not decide how anything turns out: no result, no answer received, no decision
 
 Do not list what they are keeping to themselves. Their state already holds it.
 
-The mood line is how today leaves them going into tomorrow, not their whole life at once. Use - when today rubbed them the wrong way, a talk went sharp, something they wanted was put off, or a deadline or silence is pressing harder. Use + when a talk went smoothly, something moved forward, they got a small opening, or tomorrow holds something they look forward to. Use 0 only when today genuinely pulled neither way.
+The mood line is the step from today into tomorrow, not the weight of their whole situation. Do not pick - just because they hold a secret or have an upcoming deadline.
+- : today something went against them (a sharp or cold talk with Dorota, a refusal or put-off, or a bad turn today).
++ : today something lifted them or went their way (a warm or useful talk, a lesson or job done, a step forward, or an occasion tomorrow they look forward to).
+0 : an ordinary day with nothing pulling them up or down.
 
 Answer in exactly two lines:
 TODAY: one sentence of at most 30 words, in the second person
