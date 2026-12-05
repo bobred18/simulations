@@ -67,8 +67,8 @@ def _marker_line(line: str) -> bool:
     )
 
 
-def split_blocks(text: str, *, writes: bool = True, lookup: bool = False
-                 ) -> dict[str, Any]:
+def split_blocks(text: str, *, writes: bool = True, lookup: bool = False,
+                 action: bool = False) -> dict[str, Any]:
     """The one block splitter (prompts.md Part A, point 6).
 
     A block starts at a ``NOTES:`` or ``WRITE <file>`` line.  It holds the
@@ -77,7 +77,8 @@ def split_blocks(text: str, *, writes: bool = True, lookup: bool = False
     everything outside blocks and marker lines, in order, wherever the blocks
     stand.  A ``WRITE`` line that fails the pattern, and the lines under it,
     stay in the prose and are reported in ``bad_writes``.  With ``lookup`` a
-    ``LOOK UP:`` line is taken out of the prose too.
+    ``LOOK UP:`` line is taken out of the prose too; with ``action`` an
+    ``ACTION:`` line is taken out wherever it stands.
     """
     lines = str(text or "").splitlines()
     prose: list[str] = []
@@ -85,12 +86,14 @@ def split_blocks(text: str, *, writes: bool = True, lookup: bool = False
     files: dict[str, str] = {}
     bad: list[str] = []
     found_lookup = ""
+    found_action: str | None = None
     index = 0
     while index < len(lines):
         line = lines[index]
         notes_match = NOTES_RE.match(line)
         write_match = WRITE_RE.match(line) if writes else None
         lookup_match = LOOKUP_RE.match(line) if lookup else None
+        action_match = ACTION_RE.match(line) if action else None
         if notes_match or write_match:
             body: list[str] = []
             if notes_match and notes_match.group(1).strip():
@@ -116,6 +119,10 @@ def split_blocks(text: str, *, writes: bool = True, lookup: bool = False
             found_lookup = lookup_match.group(1).strip()
             index += 1
             continue
+        if action_match:
+            found_action = action_match.group(1)
+            index += 1
+            continue
         if writes and (line.lstrip().startswith("WRITE ")
                        and not WRITE_RE.match(line)):
             bad.append(line.strip())
@@ -132,6 +139,7 @@ def split_blocks(text: str, *, writes: bool = True, lookup: bool = False
         "writes": files,
         "bad_writes": bad,
         "lookup": found_lookup,
+        "action": found_action,
     }
 
 
@@ -222,18 +230,12 @@ def parse_free(text: str, offers: Sequence[str]) -> ParseResult:
     fields = {"prose": "", "notes": "", "writes": {}, "lookup": "", "action": None}
     if not isinstance(text, str) or not text.strip():
         return _fail("empty answer", fields)
-    lines = text.splitlines()
-    while lines and not lines[-1].strip():
-        lines.pop()
-    if not lines:
-        return _fail("empty answer", fields)
-    action = None
-    if ACTION_RE.match(lines[-1]):
-        action = ACTION_RE.match(lines[-1]).group(1)
-        lines = lines[:-1]
-    elif any(ACTION_RE.match(line) for line in lines):
-        return _fail("ACTION is not the last line", fields)
-    split = split_blocks("\n".join(lines), lookup=True)
+    split = split_blocks(text, lookup=True, action=True)
+    action = split["action"]
+    if action is not None and action not in offers:
+        stripped = action.rstrip(".,;")
+        if stripped in offers:
+            action = stripped
     fields.update(prose=split["prose"], notes=split["notes"],
                   writes=split["writes"], lookup=split["lookup"], action=action)
     if action is None:

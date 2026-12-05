@@ -84,6 +84,78 @@ class ParserTests(unittest.TestCase):
         self.assertFalse(unoffered.ok)
         self.assertTrue(parse.parse_free("I sat down.\nACTION: bed", ["bed"]).ok)
 
+    def test_free_accepts_lookup_or_notes_after_action(self) -> None:
+        after_lookup = (
+            "I sit down at the desk.\n\n"
+            "ACTION: computer\n\n"
+            "LOOK UP: Textima 517 service manual"
+        )
+        result = parse.parse_free(after_lookup, ["computer", "bed"])
+        self.assertTrue(result.ok)
+        self.assertEqual(result.fields["prose"], "I sit down at the desk.")
+        self.assertEqual(result.fields["action"], "computer")
+        self.assertEqual(result.fields["lookup"], "Textima 517 service manual")
+
+        after_notes = (
+            "I put the envelope down.\n"
+            "ACTION: notes\n"
+            "NOTES: Letter on the table."
+        )
+        result = parse.parse_free(after_notes, ["notes", "bed"])
+        self.assertTrue(result.ok)
+        self.assertEqual(result.fields["prose"], "I put the envelope down.")
+        self.assertEqual(result.fields["action"], "notes")
+        self.assertEqual(result.fields["notes"], "Letter on the table.")
+
+        between_notes_and_prose = (
+            "NOTES:\nFirst note.\n"
+            "ACTION: project:overlock\n"
+            "I check the plate."
+        )
+        result = parse.parse_free(between_notes_and_prose, ["project:overlock"])
+        self.assertTrue(result.ok)
+        self.assertEqual(result.fields["notes"], "First note.")
+        self.assertEqual(result.fields["action"], "project:overlock")
+        self.assertEqual(result.fields["prose"], "I check the plate.")
+
+        trailing_dot = parse.parse_free("I turn off the light.\nACTION: bed.", ["bed"])
+        self.assertTrue(trailing_dot.ok)
+        self.assertEqual(trailing_dot.fields["action"], "bed")
+
+    def test_free_fallback_keeps_blocks_and_lookup(self) -> None:
+        from sim.day.beats import DayRun
+
+        class StubPort:
+            def complete(self, call_id, purpose, messages, params=None):
+                return "computer"
+
+        class StubWorld:
+            def prompt_spec(self, purpose):
+                return {}
+
+            def render_prompt(self, purpose, slots):
+                return [{"role": "user", "content": str(slots)}]
+
+        run = object.__new__(DayRun)
+        run.port = StubPort()
+        run.log = MemoryLogWriter()
+        run.world = StubWorld()
+        run.fork_id = "S"
+        run.day = 2
+        fallback = run._free_fallback(
+            [{"key": "computer", "line": "the computer"}], step=3)
+        res = fallback(
+            "I go to the desk.\nNOTES: check 517\n"
+            "WRITE overlock.md\n517 plate\n\n"
+            "LOOK UP: Textima 517 lower looper\nACTION: bad_key"
+        )
+        self.assertTrue(res.ok)
+        self.assertEqual(res.fields["action"], "computer")
+        self.assertEqual(res.fields["prose"], "I go to the desk.")
+        self.assertEqual(res.fields["notes"], "check 517")
+        self.assertEqual(res.fields["writes"], {"overlock.md": "517 plate"})
+        self.assertEqual(res.fields["lookup"], "Textima 517 lower looper")
+
     def test_letter_not_tonight_and_reply(self) -> None:
         nothing = parse.parse_letter("NOT TONIGHT")
         self.assertTrue(nothing.ok)

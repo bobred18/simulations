@@ -516,10 +516,10 @@ The time is your own now. Near the end below is what is in reach, one line each,
 
 Set down the next thing you do, in the first person and the present tense. A few lines, up to about 100 words. One thing at a time. You write what you do. What comes of it you are told afterwards, so stop before the result. The bench answers a thing done to the machine: a part moved, changed or measured, a strip run through. Looking at it gets no answer. What you have tried there, and what came of each try, is written below. Those tries are made.
 
-The last line is ACTION: and the word in front of the thing you turn to, copied exactly.
-If it is the computer, the line before it reads LOOK UP: and then what you are after, in your own words.
-What you write on the pad stands after what you do, under a line that reads NOTES:
-What you write in a file of your own stands there too, under a line that holds WRITE and the file's name and nothing else, as in WRITE overlock.md
+What you write on the pad goes after what you do, under a line that reads NOTES:
+What you write in a file of your own goes there too, under a line that holds WRITE and the file's name and nothing else, as in WRITE overlock.md
+If you turn to the computer, put a line before the last that reads LOOK UP: and then what you are after, in your own words.
+The last line of every step reads ACTION: and one word from "What is in reach" below, copied exactly (such as ACTION: project:overlock or ACTION: computer).
 @@@
 [[What has been with you for a while:
 {preoccupations}
@@ -550,7 +550,7 @@ What came of the last thing:
 ### output
 
 Prose, optional blocks, then the action line. The template gives the order prose, `NOTES:` block, `WRITE` blocks, `LOOK UP:` line, `ACTION:` line. The parser does not depend on where the blocks stand (Part A, point 6): in phase 0 she put the `NOTES:` block first in 4 steps, and the old rule stored the prose after it as the note.
-- Action: `^ACTION:\s*(\S+)\s*$` on the last non-empty line. The key must be one of the step's offers. Else re-ask with the B.7 line, then `referee.free`.
+- Action: `^ACTION:\s*(\S+)\s*$`. Asked for as the last line; also accepted if `LOOK UP:`, `NOTES:` or `WRITE` follow it, so a trailing lookup or note is never lost (T33). The key must be one of the step's offers. Else re-ask with the B.7 line, then `referee.free` (which still extracts `NOTES:`, `WRITE` and `LOOK UP:`).
 - Lookup: `^LOOK UP:\s*(.+)$`. Its text goes to `librarian.query`. With `ACTION: computer` and no such line, the step's prose goes to the librarian.
 - Notes and file blocks: as in `person.wake` and `person.routine`. With `ACTION: notes` and no `NOTES:` block, the prose is stored as the note (contracts 4.5).
 - A project step's prose goes to `referee.project`.

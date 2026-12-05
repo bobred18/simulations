@@ -1179,11 +1179,12 @@ class DayRun:
                 default_id="window" if "window" in keys else keys[0],
                 call_step=1000 + step,
             )
+            split = parse.split_blocks(her_text or "", lookup=True, action=True)
             return parse.ParseResult(True, {
-                "prose": her_text or "",
-                "notes": "",
-                "writes": {},
-                "lookup": "",
+                "prose": split["prose"],
+                "notes": split["notes"],
+                "writes": split["writes"],
+                "lookup": split["lookup"],
                 "action": chosen,
                 "fallback": "referee.free",
             })
