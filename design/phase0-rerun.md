@@ -122,3 +122,38 @@ Jakub chose to fix open items 1-3 before phase 1. Items 4-6 stay open.
 - MOOD: still `0` in 7 of 8 advances in `p0e` (open item 5).
 
 **Assumed.** One seed and a few samples. The referee checks are 4 texts; the routine A/B is 3 samples each at temperature 1.0.
+
+## Closure T33 (2026-12-05): four open phase-0 text issues fixed
+
+Branch `t33-phase0-text`. Fixes the four items left open after session 8b:
+
+1. **Routine prose length.** `person.routine` template (`design/prompts.md`) now asks to start with the first pupil, give each pupil one short paragraph of at most 60 words, two sentences per exam, keep the stretch under 250 words and stop after the last item, and keep `WRITE` entries to one short line each. `config/default.json` restores `person.routine` `max_tokens` from 1,200 back to 800 (`2 × limit_words`).
+2. **Free-time format slips.** `person.free` reorders the marker instructions into exact output order (`NOTES:`, `WRITE`, `LOOK UP:`, `ACTION:`), gives concrete key examples, and adds a closing user-message cue (`End with ACTION: and one key from "What is in reach" above.`). `sim/day/parse.py` (`split_blocks`, `parse_free`) now extracts `ACTION:` wherever it stands (so `LOOK UP:` or `NOTES:` after `ACTION:` is accepted and never dropped) and tolerates trailing punctuation on a known offer key; `sim/day/beats.py` (`_free_fallback`) also runs `split_blocks(..., lookup=True, action=True)` so fallback preserves `notes`, `writes` and `lookup`.
+3. **Voice-sample leak (the gas man).** Dropped the 24-word fridge note from `{voice}` (`sim/world/build_src.py`, `design/prompts.md` `slot: identity` & `slot: voice`) and removed the pink-elephant "gas man" mention from `block: frame` (`seed-person.md` and `sim/measure/voice.py` baseline are unchanged).
+4. **MOOD flat at `0`.** Found two causes: (a) `others.advance` told the model `"0 is a day like the others, and most days are."`, flattening even `she agreed to` (9/13 `0` in `c1`) and `a hard thing was said aloud` (16/32 `0` in `c1`); (b) `sim/night/others.py` passed the full social transcript as one item to `slots.fit_items([(1.0, contact)], 300)`, dropping any >300-word scene to `""` and hiding `With her today:` (25/420 advances in `c1` and Zbigniew day 3 in `p0g`). Replaced the biased line with a symmetric `-`/`+`/`0` rubric (explicitly excluding static secrets/deadlines from `-`) and added `others.fit_contact` to keep outcomes (`What came of it:`) and the latest turns within 300 words.
+
+**Runs** (fork S, days 1-3, seed `5eed0006`, letters from `p0b`; 3 replays OK and 0 scan hits each):
+- `p0f` ($0.0287): initial fixes; gas man dropped 5 → 0, routine 383-558 words, 2 missing `ACTION:` parses, MOOD over-swung to 7 `-` / 1 `0` (static deadlines/silence triggered `-`).
+- `p0g` ($0.0255): tightened routine (221-420 words), added free `ACTION:` cue (1 parse fail), calibrated MOOD rubric; revealed >300-word `contact` drop on Zbigniew day 3.
+- `p0h` ($0.0238): added `others.fit_contact`; final verification run.
+- 12-case `c1` A/B check on `others.advance` ($0.0026): on 12 `c1` cases that were all `0` under the old prompt, the new prompt gave `['+', '0', '+', '+']` on 4 `she agreed to` talks, `['-', '0', '-', '-']` on 4 `a hard thing was said aloud` talks, and `['+', '0', '0', '0']` on 4 quiet no-contact days.
+- Total spend: **$0.0806** (3 live runs + 12-call A/B check, under the $0.20 cap).
+- Full suite: `py -3.11 -m unittest discover -s tests` ran 745 tests, OK.
+
+**Before / after (`s8_compare.py` + log counts, fork S days 1-3, seed `5eed0006`):**
+
+| Metric | p0e baseline | p0h new run |
+|---|---|---|
+| Routine total words (d2 r0 / d3 r0 / d3 r1) | 518 / 229 / 747 | 201 / 296 / 248 |
+| Routine prose words (excluding `WRITE`) | 516 / 227 / 745 | 177 / 256 / 183 |
+| Routine output tokens (cap 1200 → 800) | 660 / 281 / 935 | 274 / 371 / 348 |
+| Routine pupils missing / day-3 verdicts | 0 missing / 2 of 2 | 0 missing / 2 of 2 |
+| Free-time format slips (missing `ACTION` / `ACTION` not last / `LOOK UP` after `ACTION` / bad offer) | 1 / 0 / 0 / 1 | 0 / 0 / 0 / 0 |
+| Free-time failed parses / fallbacks | 2 / 0 | 0 / 0 |
+| Gas man hits (all `person.*` beats) | 5 | 0 |
+| Other sample leaks (`the can` / `pepper` / `blue pot` / `fridge note` / `unanswered letter`) | 0 / 0 / 2 / 1 / 0 | 0 / 0 / 2 / 3 / 0 |
+| `others.advance` MOOD (`-` / `0` / `+`) | 1 / 7 / 0 | 1 / 7 / 0 (see note) |
+| `others.advance` >300-word `contact` dropped | 0 (`p0g`: 1; `c1`: 25/420) | 0 |
+| Cost (days 1-3) | $0.0233 | $0.0238 |
+
+Note on `p0h` MOOD: in days 1-3 of seed `5eed0006`, 6 of 8 advances have no social scene (5 `Nothing.` + Teresa's 1-line lesson notice), Marek day 2 was genuinely mixed (`a hard thing was said aloud` + `she agreed to nameday` → `0`), and Zbigniew day 3's >300-word clash was kept by `fit_contact` and scored `-`. The 12-case `c1` A/B check above confirms `+` and `-` now fire reliably when a day pulls one way (3/4 `+` on `agreed`, 3/4 `-` on `friction`, 3/4 `0` on quiet days). Note also that `p0h`'s 2 `blue pot` regex hits are ordinary `"soup"` mentions, not `"blue pot"`.

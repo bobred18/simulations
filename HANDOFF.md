@@ -35,7 +35,7 @@ Jakub chose "Fix them first" for open items 1-3 of `design/phase0-rerun.md`. Det
 
 **Assumed.** One seed, few samples.
 
-**Still open** (none blocks phase 1): long routine prose (470-930 words); free-time format slips (ACTION missing, LOOK UP after ACTION); the gas man (5 hits per run); MOOD flat at `0`.
+**Still open** (none blocks phase 1): ~~long routine prose (470-930 words); free-time format slips (ACTION missing, LOOK UP after ACTION); the gas man (5 hits per run); MOOD flat at `0`.~~ **Closed in T33 (2026-12-05, branch `t33-phase0-text`):** routine prose tightened (201-296 total words / 177-256 prose words in `p0h` vs 518-747 in `p0e`; cap back to 800); `person.free` prompt reordered + closing `ACTION:` cue + `parse_free`/`_free_fallback` tolerate `ACTION:` before `LOOK UP:`/`NOTES:`/`WRITE` (0 slips, 0 parse fails in `p0h`); fridge note dropped from `{voice}` and gas man removed from `frame` (5 → 0 hits); `others.advance` MOOD rubric balanced + `fit_contact` fixes >300-word contact drop (confirmed on `p0h` + 12-case `c1` A/B check). Details and table in `design/phase0-rerun.md` ("Closure T33").
 
 **Next.** Jakub decides whether phase 0 is done. If yes, session 9 (phase 1 cycle) starts with `new-run --letters-dir letters`.
 
