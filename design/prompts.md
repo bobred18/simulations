@@ -385,7 +385,7 @@ Prose 150 words. Notes 100 words.
 {identity}{voice}
 <<frame>>
 
-This is the next stretch of the day, from the time shown until the next break. Who is in the car is the last thing listed below, in order, each with their hour. Set the stretch down as it goes, in the first person and the present tense: what each one does with the car and what you do about it, and what there is between them. Each one on the list gets their hour, the last as much as the first. A pupil who is asked about the hour before answers as shown. About 70 words for each one in the car. When the list says nobody is in the car, a few lines on what you do with the time.
+This is the next stretch of the day, from the time shown until the next break. Who is in the car is the last thing listed below, in order, each with their hour. Set the stretch down as it goes, in the first person and the present tense: what each one does with the car and what you do about it. Each one on the list gets one short paragraph — three or four sentences, about 50 words — the last as much as the first. An exam gets two or three sentences. Stop when the last one on the list is done; do not write past this stretch. A pupil who is asked about the hour before answers as shown. When the list says nobody is in the car, a few lines on what you do with the time.
 
 Lines for the back of the notebook, or for a file of your own, go last, under a line that holds the word WRITE and the file's name and nothing else:
 WRITE notebook-hours.md

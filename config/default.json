@@ -439,7 +439,7 @@
     },
     "person.routine": {
       "model": "deepseek-flash",
-      "params": {"temperature": 1.0, "max_tokens": 1200, "thinking": {"type": "disabled"}}
+      "params": {"temperature": 1.0, "max_tokens": 800, "thinking": {"type": "disabled"}}
     },
     "person.event": {
       "model": "deepseek-flash",

@@ -154,10 +154,9 @@ class RealPromptConfigTests(unittest.TestCase):
     def test_max_tokens_is_twice_the_limit(self) -> None:
         purposes = self.config["purposes"]
         # Session 6 (live phase 0): the strip's limit is per piece (up to 5
-        # pieces) and the routine's leaves out its WRITE blocks; both were
-        # cut mid-text at 2 x limit.  Session 8b: p0c's day 3 routine reached
-        # 800 in Teresa's lesson, so the routine gets 1200.
-        overrides = {"dream.strip": 400, "person.routine": 1200}
+        # pieces), so it was cut mid-text at 2 x limit.  T33 tightened
+        # person.routine back to 2 x 400 = 800.
+        overrides = {"dream.strip": 400}
         for purpose in CALLED_PURPOSES:
             limit = self.prompts["purposes"][purpose]["limit_words"]
             with self.subTest(purpose=purpose):
