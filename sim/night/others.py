@@ -52,8 +52,8 @@ def outcome_words(outcome_id: str) -> str:
     return outcome_id.replace("_", " ")
 
 
-def contact_text(day_texts: Sequence[Mapping[str, Any]], who: str) -> str:
-    """Today's scene lines with her, plus the referee's outcomes in words."""
+def _contact_lines(day_texts: Sequence[Mapping[str, Any]], who: str) -> list[str]:
+    """Today's scene turns and lessons with her, plus referee outcomes."""
     lines: list[str] = []
     outcomes: list[str] = []
     for entry in day_texts:
@@ -75,7 +75,32 @@ def contact_text(day_texts: Sequence[Mapping[str, Any]], who: str) -> str:
     if outcomes:
         lines.append("What came of it: " + "; ".join(
             outcome_words(outcome) for outcome in outcomes) + ".")
-    return "\n".join(lines)
+    return lines
+
+
+def contact_text(day_texts: Sequence[Mapping[str, Any]], who: str) -> str:
+    """Today's scene lines with her, plus the referee's outcomes in words."""
+    return "\n".join(_contact_lines(day_texts, who))
+
+
+def fit_contact(day_texts: Sequence[Mapping[str, Any]], who: str,
+                budget: int = 300) -> str:
+    """Render ``contact`` within ``budget`` words without dropping long scenes.
+
+    Passing the full transcript as one ``fit_items`` entry drops any scene over
+    300 words to ``""``, hiding ``With her today:`` from ``others.advance``.
+    Keep the ``What came of it:`` line at highest priority and keep the latest
+    turns within budget.
+    """
+    lines = _contact_lines(day_texts, who)
+    if not lines:
+        return NO_CONTACT_LINE
+    items = [
+        (1000.0 if line.startswith("What came of it:") else float(index + 1), line)
+        for index, line in enumerate(lines)
+    ]
+    fitted = slots.fit_items(items, budget)
+    return fitted or slots._cut_words(lines[-1], budget)
 
 
 def _decay_memory(state: Any, day: int, world: Any, rec: Any) -> None:
@@ -185,13 +210,12 @@ def _advance_one(state: Any, day: int, world: Any, port: Any, log: Any,
     other = state["others"][who]
     gates = secrets_module.gate_for(state, world, draws, day, who,
                                     beat="night", step=6)
-    contact = contact_text(day_texts, who)
+    contact = fit_contact(day_texts, who, budget=300)
     agenda = _agenda_tomorrow(world, person, day)
     values = {
         "o_life": slots.fit_items([(1.0, person.get("life", ""))], 300),
         "o_state": slots.other_state(state, world, who, day, gates=gates),
-        "contact": (slots.fit_items([(1.0, contact)], 300) if contact
-                    else NO_CONTACT_LINE),
+        "contact": contact,
         "agenda": slots.fit_items([(1.0, agenda)], 120) if agenda else "",
     }
     messages = world.render_prompt("others.advance", values)
@@ -243,6 +267,7 @@ __all__ = [
     "TODAY_RE",
     "advance_others",
     "contact_text",
+    "fit_contact",
     "outcome_words",
     "selected_people",
 ]

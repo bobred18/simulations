@@ -186,6 +186,22 @@ class OthersAdvanceTests(unittest.TestCase):
         self.assertIn("a hard thing was said aloud", text)
         self.assertEqual(others.contact_text([], "marek"), "")
 
+    def test_long_contact_scene_trims_oldest_turns_and_keeps_outcomes(self) -> None:
+        day_texts = [
+            {"beat": "social", "who": "zbigniew",
+             "speaker": "her" if i % 2 == 0 else "them",
+             "text": f"Turn {i} " + " ".join(["word"] * 45),
+             "outcomes": ["friction_aloud"]}
+            for i in range(8)
+        ]
+        fitted = others.fit_contact(day_texts, "zbigniew", budget=300)
+        self.assertTrue(fitted)
+        self.assertLessEqual(len(fitted.split()), 300)
+        self.assertIn("What came of it: a hard thing was said aloud.", fitted)
+        self.assertIn("Turn 7", fitted)
+        self.assertNotIn("Turn 0", fitted)
+        self.assertEqual(others.fit_contact([], "zbigniew"), others.NO_CONTACT_LINE)
+
     def test_o_memory_mixes_seeds_and_their_own_fragments(self) -> None:
         day_texts = [{"beat": "social", "who": "marek", "speaker": "her",
                       "ref": "S/03/social/0/0",
